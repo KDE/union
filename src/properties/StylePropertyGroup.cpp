@@ -417,7 +417,7 @@ std::unique_ptr<StylePropertyGroup> StylePropertyGroup::empty()
 
 QString StylePropertyGroup::dataModelHash()
 {
-    return u"6cda83ebb6e8638336fc46169392fbc1149121accc253813f8eb4f4889c971db"_s;
+    return u"6042a45343fd78137286b5830be37b84c4ed9f6749fe1a1970e5c8c3f5b56217"_s;
 }
 
 bool Union::Properties::operator==(const StylePropertyGroup &left, const StylePropertyGroup &right)
