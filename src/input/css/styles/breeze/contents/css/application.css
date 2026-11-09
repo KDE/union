@@ -213,7 +213,6 @@ pane
 }
 
 frame,
-groupbox,
 framemenu,
 framewindow
 {
@@ -306,16 +305,37 @@ scrollview {
 }
 
 groupbox {
-    padding: var(--small-spacing);
+    width: 200px;
+    padding: var(--large-spacing);
+    spacing: var(--small-spacing);
+
+    background-color: var(--window-background-color);
     border: 1px solid var(--window-border-color);
     border-radius: var(--corner-radius);
-    color: var(--window-text-color);
-    background-color: var(--window-background-color);
-    text-alignment: content center start 1;
-    spacing: var(--small-spacing);
-    width: 200px;
-    & > indicator {
+
+    &::part(text) {
+        padding: var(--large-spacing);
+        color: var(--window-text-color);
+        layout-alignment: content center start 1;
+        text-align: center;
+    }
+
+    &::part(indicator) {
         layout-alignment: content center start 0;
+    }
+
+    &.flat {
+        background: none;
+        border: none;
+
+        &::part(text) {
+            font-weight: bold;
+            font-size: 110%;
+        }
+    }
+
+    .inactive & {
+        border-color: var(--window-inactive-border-color);
     }
 }
 
