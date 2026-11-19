@@ -3,80 +3,111 @@
 
 #include "MenuElement.h"
 
+#include <QMenu>
+
+#include "MenuItemElement.h"
+
 using namespace Qt::StringLiterals;
 using namespace Union::Widgets;
 
-MenuElement::MenuElement(const QStyleOption *option, const UnionStyle *style, const QWidget *widget)
-    : AbstractElement(option, style, widget)
-{
-    update(option);
-    if (m_elementProperties && m_styleOption) {
-        m_shadowRenderer = std::make_unique<ShadowRenderer>(m_elementProperties);
-        m_shadowWidget = qobject_cast<QWidget *>(m_styleOption->styleObject);
-    }
-}
+static TypeMapping::Registration menuRegistration{[] {
+    TypeMapping::registerWidgetToElement<MenuElement, QMenu>();
+}};
 
-MenuElement::~MenuElement()
+MenuElement::MenuElement(const UnionStyle *style, QWidget *widget)
+    : AbstractElement(style, widget)
 {
 }
 
 void MenuElement::update(const QStyleOption *option)
 {
+    auto e = ensureElement();
+    e->setType(ElementString::Menu);
     AbstractElement::update(option);
-    updateSubElementList();
-    layout();
-}
-
-void MenuElement::draw(QPainter *painter, DrawEnums enums) const
-{
-    if (!m_isValid) {
+    if (auto menuOption = qstyleoption_cast<const QStyleOptionMenuItem *>(option)) {
+        auto subElement = m_items.value(menuOption->text, nullptr);
+        if (!subElement) {
+            subElement = emplaceChildElement<MenuItemElement>(style(), widget());
+            m_items.insert(menuOption->text, subElement);
+        }
+        subElement->update(option);
         return;
     }
-    switch (enums.PrimitiveElement) {
-    case QStyle::PE_PanelMenu:
-        drawBackground(painter);
-        if (m_shadowRenderer && m_shadowWidget) {
-            m_shadowRenderer->drawShadow(m_shadowWidget);
+}
+
+bool MenuElement::draw(const QStyleOption *option, QPainter *painter, DrawVariant what) const
+{
+    bool handled = false;
+    std::visit(overloaded{//
+                          [](std::nullopt_t) { },
+                          [&](QStyle::ControlElement control) {
+                              switch (control) {
+                              case QStyle::CE_MenuItem:
+                                  if (auto menuOption = qstyleoption_cast<const QStyleOptionMenuItem *>(option)) {
+                                      auto subElement = m_items.value(menuOption->text);
+                                      if (subElement) {
+                                          subElement->draw(option, painter, what);
+                                          handled = true;
+                                      }
+                                  }
+                                  break;
+                              default:
+                                  break;
+                              }
+                          },
+                          [](QStyle::ComplexControl) { },
+                          [&](QStyle::PrimitiveElement primitive) {
+                              switch (primitive) {
+                              case QStyle::PE_PanelMenu:
+                                  drawBackground(painter);
+                                  handled = true;
+                                  break;
+                              case QStyle::PE_FrameMenu:
+                                  drawBackground(painter, UnionPainter::Parts::FrameOnly);
+                                  handled = true;
+                                  break;
+                              default:
+                                  break;
+                              }
+                          }},
+               what);
+    return handled;
+}
+
+std::optional<QSizeF> MenuElement::contentsSize(const QStyleOption *option, QSizeF contentsSizeFromStyle, QStyle::ContentsType contentsType) const
+{
+    if (contentsType == QStyle::CT_MenuItem) {
+        auto menuOption = qstyleoption_cast<const QStyleOptionMenuItem *>(option);
+        auto subElement = menuOption ? m_items.value(menuOption->text, nullptr) : nullptr;
+        if (subElement) {
+            return subElement->contentsSize(option, contentsSizeFromStyle, contentsType);
         }
-        break;
-    case QStyle::PE_FrameMenu:
-        drawFrame(painter);
-        if (m_shadowRenderer && m_shadowWidget) {
-            m_shadowRenderer->drawShadow(m_shadowWidget);
-        }
-        break;
     }
-}
 
-void MenuElement::updateSubElementList()
-{
-    m_subElementList.clear();
-    m_subElementList.append(ElementString::Frame);
-}
-
-QSizeF MenuElement::contentsSize(QSizeF contentsSizeFromStyle) const
-{
     return contentsSizeFromStyle;
 }
 
-qreal MenuElement::pixelMetric(QStyle::PixelMetric pixelMetric) const
+std::optional<qreal> MenuElement::pixelMetric(const QStyleOption *option, QStyle::PixelMetric pixelMetric) const
 {
+    if (pixelMetric == QStyle::PM_MenuButtonIndicator) {
+        auto menuOption = qstyleoption_cast<const QStyleOptionMenuItem *>(option);
+        auto subElement = menuOption ? m_items.value(menuOption->text, nullptr) : nullptr;
+        if (subElement) {
+            return subElement->pixelMetric(option, pixelMetric);
+        }
+    }
+
     switch (pixelMetric) {
     case QStyle::PM_MenuVMargin:
-        return averageVPadding();
+        return propertyWrapper().averageVPadding();
     case QStyle::PM_MenuHMargin:
-        return averageHPadding();
+        return propertyWrapper().averageHPadding();
     case QStyle::PM_MenuPanelWidth: // This is actually border width according docs
-        return averageBorderSize();
+        return propertyWrapper().averageBorderSize();
     case QStyle::PM_MenuDesktopFrameWidth:
         return 0; // Fusion also returns 0, likely unused
     default:
         break;
     }
-    return 0;
-}
-
-QString MenuElement::fallbackElementName([[maybe_unused]] const QStyleOption *opt) const
-{
-    return ElementString::Menu;
+    return std::nullopt;
 }

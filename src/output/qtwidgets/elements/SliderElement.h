@@ -4,63 +4,41 @@
 #pragma once
 
 #include "AbstractElement.h"
+#include "IndicatorSubElement.h"
 
 namespace Union
 {
 namespace Widgets
 {
 
-class SliderElement;
-
-namespace ElementCache
-{
-namespace detail
-{
-/* clang-format off */
-        template<> struct EnumToType<QStyle::ComplexControl, QStyle::CC_Slider> : public TypeHelper<SliderElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::ContentsType, QStyle::CT_Slider> : public TypeHelper<SliderElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::PixelMetric, QStyle::PM_SliderLength> : public TypeHelper<SliderElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::PixelMetric, QStyle::PM_SliderThickness> : public TypeHelper<SliderElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::PixelMetric, QStyle::PM_SliderControlThickness> : public TypeHelper<SliderElement, QStyleOption>{};
-/* clang-format on */
-}
-}
-
 class SliderElement : public AbstractElement
 {
     Q_OBJECT
 
 public:
-    SliderElement(const QStyleOption *option, const UnionStyle *style, const QWidget *widget = nullptr);
-    ~SliderElement() override;
+    SliderElement(const UnionStyle *style, QWidget *widget);
 
     void update(const QStyleOption *option) override;
-    void layout() override;
-    void draw(QPainter *painter, DrawEnums enums) const override;
+    bool draw(const QStyleOption *option, QPainter *painter, DrawVariant what = std::nullopt) const override;
 
-    QRectF subControlRect(QStyle::SubControl subControl) const override;
-    QSizeF contentsSize(QSizeF contentsSizeFromStyle) const override;
-    qreal pixelMetric(QStyle::PixelMetric pixelMetric) const override;
+    std::optional<QRectF> subControlRect(const QStyleOption *option, QStyle::SubControl subControl) const override;
+    std::optional<QSizeF> contentsSize(const QStyleOption *option, QSizeF contentsSizeFromStyle, QStyle::ContentsType contentsType) const override;
+    std::optional<qreal> pixelMetric(const QStyleOption *option, QStyle::PixelMetric pixelMetric) const override;
 
 private:
-    Union::IdentifierList elementHints() const override;
-    void drawBackground(QPainter *painter) const override;
-    QString fallbackElementName(const QStyleOption *opt) const override;
-    const QStyleOptionSlider *m_sliderOption = nullptr;
     bool m_isHorizontal;
     bool m_isInverted;
     bool m_isReverse;
-    QList<QRectF> tickLines() const;
+    QList<QRectF> tickLines(const QStyleOption *option) const;
     qreal controlThickness() const;
     QSizeF tickMarkSize() const;
+    void drawTickmarks(const QStyleOptionSlider *sliderOption, QPainter *painter) const;
 
-    Union::ElementList m_tickElementList;
-    Union::StylePropertyGroupPtr m_tickProperties = nullptr;
-    Union::StylePropertyGroupPtr m_highlightedTickProperties = nullptr;
-    Union::ElementList m_indicatorElementList;
-    Union::StylePropertyGroupPtr m_indicatorProperties = nullptr;
-    Union::ElementList m_contentElementList;
-    Union::StylePropertyGroupPtr m_contentProperties = nullptr;
+    std::shared_ptr<IndicatorSubElement> m_groove;
+    std::shared_ptr<IndicatorSubElement> m_handle;
+    std::shared_ptr<IndicatorSubElement> m_tickmark;
+    std::shared_ptr<IndicatorSubElement> m_highlightedTickmark;
+    std::shared_ptr<IndicatorSubElement> m_fill;
 };
 }
 }

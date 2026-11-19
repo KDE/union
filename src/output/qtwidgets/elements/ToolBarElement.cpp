@@ -3,214 +3,178 @@
 
 #include "ToolBarElement.h"
 
-#include "SharedNames.h"
+#include <QToolBar>
 
 using namespace Qt::StringLiterals;
 using namespace Union::Properties;
 using namespace Union::Widgets;
 
-ToolBarElement::ToolBarElement(const QStyleOption *option, const UnionStyle *style, const QWidget *widget)
-    : AbstractElement(option, style, widget)
-{
-    setFlag(AbstractElementFlag::DrawMnemonics);
-    update(option);
-}
+static TypeMapping::Registration toolBarRegistration{[] {
+    TypeMapping::registerWidgetToElement<ToolBarElement, QToolBar>();
+}};
 
-ToolBarElement::~ToolBarElement()
+ToolBarElement::ToolBarElement(const UnionStyle *style, QWidget *widget)
+    : AbstractElement(style, widget)
 {
 }
 
 void ToolBarElement::update(const QStyleOption *option)
 {
+    auto e = ensureElement();
+    e->setType(ElementString::ToolBar);
+
+    auto toolBarOption = qstyleoption_cast<const QStyleOptionToolBar *>(option);
+    if (!toolBarOption) {
+        return AbstractElement::update(option);
+    }
+
+    e->setHint(u"header"_s, toolBarOption->toolBarArea == Qt::TopToolBarArea);
+    e->setHint(u"footer"_s, toolBarOption->toolBarArea == Qt::BottomToolBarArea);
+    e->setHint(u"left"_s, toolBarOption->toolBarArea == Qt::LeftToolBarArea);
+    e->setHint(u"right"_s, toolBarOption->toolBarArea == Qt::RightToolBarArea);
+
     AbstractElement::update(option);
-    if (const auto newOpt = qstyleoption_cast<const QStyleOptionToolBar *>(option)) {
-        m_toolBarOption = newOpt;
-    }
-    updateSubElementList();
-    layout();
 }
 
-void ToolBarElement::draw(QPainter *painter, DrawEnums enums) const
+bool ToolBarElement::draw([[maybe_unused]] const QStyleOption *option, QPainter *painter, DrawVariant what) const
 {
-    if (!m_isValid) {
-        return;
-    }
-
-    switch (enums.ControlElement) {
-    case QStyle::CE_ToolBar:
-        drawBackground(painter);
-        break;
-    }
-
-    switch (enums.PrimitiveElement) {
-    case QStyle::PE_PanelToolBar:
-        drawBackground(painter);
-        break;
-    case QStyle::PE_IndicatorToolBarHandle:
-        drawHandle(painter);
-        break;
-    case QStyle::PE_IndicatorToolBarSeparator:
-        drawSeparator(painter);
-        break;
-    }
-}
-
-void ToolBarElement::layout()
-{
-    // Background uses toolbarOption, separators etc use styleOption
-    m_elementList = prepareElements(m_styleOption, m_widget);
-    if (!m_elementList.isEmpty()) {
-        m_elementProperties = queryProperties(m_elementList);
-        m_layoutMap = layoutMap(m_styleOption, m_subElementList);
-    }
-
-    m_handleElementList = prepareElements(m_styleOption, m_widget, {ElementString::Handle});
-    if (!m_handleElementList.isEmpty()) {
-        m_handleProperties = queryProperties(m_handleElementList);
-    }
-    m_separatorElementList = prepareElements(m_styleOption, m_widget, {ElementString::Separator});
-    if (!m_separatorElementList.isEmpty()) {
-        m_separatorProperties = queryProperties(m_separatorElementList);
-    }
-    m_extensionElementList = prepareElements(m_styleOption, m_widget, {ElementString::Extension});
-    if (!m_extensionElementList.isEmpty()) {
-        m_extensionProperties = queryProperties(m_extensionElementList);
-    }
-
-    if (!m_elementList.isEmpty()) {
-        m_isValid = true;
-    } else {
-        m_isValid = false;
-        qCWarning(UNION_QTWIDGETS) << "Could not find elementlist for this element!";
-    }
-}
-
-QRectF ToolBarElement::handleSeparatorRect(qreal extent) const
-{
-    if (!m_styleOption) {
-        return QRectF();
-    }
-    QRectF rect = m_styleOption->rect;
-    if (m_toolBarOption) {
-        switch (m_toolBarOption->toolBarArea) {
-        case Qt::LeftToolBarArea:
-        case Qt::RightToolBarArea:
-        case Qt::ToolBarArea_Mask:
-        case Qt::NoToolBarArea:
-            rect = centerRect(rect, rect.width(), extent);
-            break;
-        case Qt::TopToolBarArea:
-        case Qt::BottomToolBarArea:
-            rect = centerRect(rect, extent, rect.height());
-            break;
+    /* clang-format off */
+    bool handled = false;
+    std::visit(overloaded {
+        [](std::nullopt_t) { },
+        [](QStyle::ComplexControl) { },
+        [&](QStyle::ControlElement controlElement) {
+            if (controlElement == QStyle::CE_ToolBar) {
+                drawBackground(painter);
+                handled = true;
+            }
+        },
+        [&](QStyle::PrimitiveElement primitive) {
+            switch (primitive) {
+            case QStyle::PE_PanelToolBar:
+                drawBackground(painter);
+                handled = true;
+                break;
+            case QStyle::PE_IndicatorToolBarHandle:
+                handled = true;
+                break;
+            case QStyle::PE_IndicatorToolBarSeparator:
+                handled = true;
+                break;
+            default:
+                break;
+            }
         }
-    } else {
-        if (rect.height() > rect.width()) {
-            rect = centerRect(rect, extent, rect.height());
-        } else {
-            rect = centerRect(rect, rect.width(), extent);
-        }
-    }
-    return rect;
+    }, what);
+    return handled;
+    /* clang-format off */
 }
 
-void ToolBarElement::drawHandle(QPainter *painter) const
+std::optional<QRectF> Union::Widgets::ToolBarElement::subElementRect([[maybe_unused]] const QStyleOption *option, QStyle::SubElement subElement) const
 {
-    if (m_isValid && m_styleOption && m_handleProperties) {
-        UnionPainter unionPainter(painter, m_handleProperties);
-        unionPainter.setRect(handleSeparatorRect(extent(m_handleProperties)));
-        unionPainter.draw();
-    }
-}
-
-void ToolBarElement::drawSeparator(QPainter *painter) const
-{
-    if (m_isValid && m_styleOption && m_separatorProperties) {
-        UnionPainter unionPainter(painter, m_separatorProperties);
-        unionPainter.setRect(handleSeparatorRect(extent(m_separatorProperties)));
-        unionPainter.draw();
-    }
-}
-
-void ToolBarElement::updateSubElementList()
-{
-    m_subElementList.clear();
-    m_subElementList.append(ElementString::Frame);
-}
-
-Union::IdentifierList ToolBarElement::elementHints() const
-{
-    Union::IdentifierList hints;
-    if (!m_toolBarOption) {
-        return hints;
-    }
-
-    switch (m_toolBarOption->toolBarArea) {
-    case Qt::TopToolBarArea:
-        hints.append(u"header"_s);
-        break;
-    case Qt::BottomToolBarArea:
-        hints.append(u"footer"_s);
-        break;
-    case Qt::LeftToolBarArea:
-        hints.append(u"left"_s);
-        break;
-    case Qt::RightToolBarArea:
-        hints.append(u"right"_s);
-        break;
-    case Qt::ToolBarArea_Mask:
-    case Qt::NoToolBarArea:
-        break;
-    }
-
-    return hints;
-}
-
-qreal ToolBarElement::extent(Union::StylePropertyGroupPtr properties) const
-{
-    if (m_isValid && m_toolBarOption && properties) {
-        switch (m_toolBarOption->toolBarArea) {
-        case Qt::LeftToolBarArea:
-        case Qt::RightToolBarArea:
-            return width(properties);
-        case Qt::TopToolBarArea:
-        case Qt::BottomToolBarArea:
-            return height(properties);
-        default:
-            return 0;
-            break;
-        }
-    }
-    if (properties) {
-        return width(properties);
-    }
-    return 0;
-}
-
-qreal ToolBarElement::pixelMetric(QStyle::PixelMetric pixelMetric) const
-{
-    switch (pixelMetric) {
-    case QStyle::PM_ToolBarSeparatorExtent:
-        return extent(m_separatorProperties);
-    case QStyle::PM_ToolBarFrameWidth:
-        return averageBorderSize(m_elementProperties);
-    case QStyle::PM_ToolBarHandleExtent:
-        return extent(m_handleProperties);
-    case QStyle::PM_ToolBarExtensionExtent:
-        return extent(m_extensionProperties);
-    case QStyle::PM_ToolBarItemSpacing:
-        return spacing();
-    case QStyle::PM_ToolBarItemMargin:
-        return averagePadding(m_elementProperties);
-    case QStyle::PM_ToolBarIconSize:
-        return iconSize(m_elementProperties).width();
+    switch (subElement) {
+    case QStyle::SE_ToolBarHandle:
+        return QRectF{};
     default:
         break;
     }
-    return 0;
+
+    return std::nullopt;
 }
 
-QString ToolBarElement::fallbackElementName([[maybe_unused]] const QStyleOption *opt) const
+std::optional<qreal> ToolBarElement::pixelMetric([[maybe_unused]] const QStyleOption *option, QStyle::PixelMetric pixelMetric) const
 {
-    return ElementString::ToolBar;
+    switch (pixelMetric) {
+    case QStyle::PM_ToolBarSeparatorExtent:
+        // TODO Toolbar separators
+        // return extent(m_separatorProperties);
+        break;
+    case QStyle::PM_ToolBarFrameWidth:
+        return propertyWrapper().averageBorderSize();
+    case QStyle::PM_ToolBarHandleExtent:
+        // TODO Toolbar handle
+        // return extent(m_handleProperties);
+        break;
+    case QStyle::PM_ToolBarExtensionExtent:
+        // TODO Toolbar extension (whatever that is?)
+        // return extent(m_extensionProperties);
+        break;
+    case QStyle::PM_ToolBarItemSpacing:
+        return propertyWrapper().spacing();
+    case QStyle::PM_ToolBarItemMargin:
+        return propertyWrapper().averagePadding();
+    case QStyle::PM_ToolBarIconSize:
+        return propertyWrapper().iconSize().width();
+    default:
+        break;
+    }
+    return std::nullopt;
 }
+
+// QRectF ToolBarElement::handleSeparatorRect(qreal extent) const
+// {
+//     if (!option) {
+//         return QRectF();
+//     }
+//     QRectF rect = option->rect;
+//     if (m_toolBarOption) {
+//         switch (m_toolBarOption->toolBarArea) {
+//         case Qt::LeftToolBarArea:
+//         case Qt::RightToolBarArea:
+//         case Qt::ToolBarArea_Mask:
+//         case Qt::NoToolBarArea:
+//             rect = centerRect(rect, rect.width(), extent);
+//             break;
+//         case Qt::TopToolBarArea:
+//         case Qt::BottomToolBarArea:
+//             rect = centerRect(rect, extent, rect.height());
+//             break;
+//         }
+//     } else {
+//         if (rect.height() > rect.width()) {
+//             rect = centerRect(rect, extent, rect.height());
+//         } else {
+//             rect = centerRect(rect, rect.width(), extent);
+//         }
+//     }
+//     return rect;
+// }
+
+// void ToolBarElement::drawHandle(QPainter *painter) const
+// {
+//     if (m_isValid && option && m_handleProperties) {
+//         UnionPainter unionPainter(painter, m_handleProperties);
+//         unionPainter.setRect(handleSeparatorRect(extent(m_handleProperties)));
+//         unionPainter.draw();
+//     }
+// }
+//
+// void ToolBarElement::drawSeparator(QPainter *painter) const
+// {
+//     if (m_isValid && option && m_separatorProperties) {
+//         UnionPainter unionPainter(painter, m_separatorProperties);
+//         unionPainter.setRect(handleSeparatorRect(extent(m_separatorProperties)));
+//         unionPainter.draw();
+//     }
+// }
+
+// qreal ToolBarElement::extent(Union::StylePropertyGroupPtr properties) const
+// {
+//     if (m_isValid && m_toolBarOption && properties) {
+//         switch (m_toolBarOption->toolBarArea) {
+//         case Qt::LeftToolBarArea:
+//         case Qt::RightToolBarArea:
+//             return width(properties);
+//         case Qt::TopToolBarArea:
+//         case Qt::BottomToolBarArea:
+//             return height(properties);
+//         default:
+//             return 0;
+//             break;
+//         }
+//     }
+//     if (properties) {
+//         return width(properties);
+//     }
+//     return 0;
+// }

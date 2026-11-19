@@ -5,283 +5,184 @@
 
 #include <QApplication>
 
+#include "IconSubElement.h"
+#include "IndicatorSubElement.h"
+#include "TextSubElement.h"
+
 using namespace Qt::StringLiterals;
 using namespace Union::Properties;
 using namespace Union::Widgets;
 
-MenuItemElement::MenuItemElement(const QStyleOption *option, const UnionStyle *style, const QWidget *widget)
-    : AbstractElement(option, style, widget)
-    , m_isSeparator(false)
-    , m_hasSubMenu(false)
-    , m_hasCheckBox(false)
-    , m_hasRadioButton(false)
-    , m_hasCheckableItems(false)
-    , m_shortcutText(QString())
+static TypeMapping::Registration menuitemRegistration{[] {
+    TypeMapping::registerFallbackElement<MenuItemElement, QStyle::ControlElement, QStyle::CE_MenuItem>();
+    TypeMapping::registerFallbackElement<MenuItemElement, QStyle::PixelMetric, QStyle::PM_MenuButtonIndicator>();
+}};
+
+MenuItemElement::MenuItemElement(const UnionStyle *style, QWidget *widget)
+    : AbstractElement(style, widget)
 {
     setFlag(AbstractElementFlag::DrawMnemonics);
-    update(option);
-}
-
-MenuItemElement::~MenuItemElement()
-{
 }
 
 void MenuItemElement::update(const QStyleOption *option)
 {
-    AbstractElement::update(option);
-    if (const auto newOpt = qstyleoption_cast<const QStyleOptionMenuItem *>(option)) {
-        m_menuItemOption = newOpt;
-    }
-    if (m_menuItemOption) {
-        m_isSeparator = (m_menuItemOption->menuItemType == QStyleOptionMenuItem::Separator);
-        m_hasSubMenu = (m_menuItemOption->menuItemType == QStyleOptionMenuItem::SubMenu);
-        m_hasCheckBox = (m_menuItemOption->checkType == QStyleOptionMenuItem::NonExclusive);
-        m_hasRadioButton = (m_menuItemOption->checkType == QStyleOptionMenuItem::Exclusive);
-        m_hasCheckableItems = m_menuItemOption->menuHasCheckableItems;
+    const auto menuItemOption = qstyleoption_cast<const QStyleOptionMenuItem *>(option);
+    // Inspect if we have all our menuItemOption stuff set
+    m_isSeparator = menuItemOption ? (menuItemOption->menuItemType == QStyleOptionMenuItem::Separator) : false;
+    m_hasSubMenu = menuItemOption ? (menuItemOption->menuItemType == QStyleOptionMenuItem::SubMenu) : false;
+    m_hasCheckBox = menuItemOption ? (menuItemOption->checkType == QStyleOptionMenuItem::NonExclusive) : false;
+    m_hasRadioButton = menuItemOption ? (menuItemOption->checkType == QStyleOptionMenuItem::Exclusive) : false;
+    m_hasText = menuItemOption ? !menuItemOption->text.isEmpty() : false;
+    m_hasIcon = menuItemOption ? !menuItemOption->icon.isNull() : false;
 
-        if (m_hasSubMenu) {
-            m_arrowElementList = prepareElements(m_menuItemOption, m_widget, {ElementString::MenuItem, ElementString::Arrow});
-            m_arrowProperties = queryProperties(m_arrowElementList);
-            m_subMenuArrow = m_style->unionIcon(m_arrowProperties, u"arrow-right-symbolic"_s);
-        }
-        if (m_hasCheckBox || m_hasRadioButton) {
-            QStyleOptionButton button;
-            button.initFrom(m_widget);
-            m_checkElementList =
-                prepareElements(&button, m_widget, {m_hasCheckBox ? ElementString::CheckBox : ElementString::RadioButton, ElementString::Indicator});
-            m_checkProperties = queryProperties(m_checkElementList);
-        }
-
-        if (!QApplication::testAttribute(Qt::AA_DontShowIconsInMenus)) {
-            setIcon(m_menuItemOption->icon);
-        }
-        setText(m_menuItemOption->text);
-    }
-    updateSubElementList();
-    layout();
-}
-
-void MenuItemElement::draw(QPainter *painter, DrawEnums enums) const
-{
-    if (!m_isValid) {
-        return;
-    }
-
-    switch (enums.ControlElement) {
-    case QStyle::CE_MenuItem:
-        drawBackground(painter);
-        if (m_hasCheckBox || m_hasRadioButton) {
-            UnionPainter unionPainter(painter, m_checkProperties);
-            unionPainter.setRect(visualRect(m_layoutMap[ElementString::Indicator].rect));
-            unionPainter.draw();
-        }
-        drawIcon(painter);
-        drawText(painter);
-        drawSubMenuArrow(painter);
-        break;
-    }
-}
-
-void MenuItemElement::updateSubElementList()
-{
-    m_subElementList.clear();
-    QString itemText = text();
+    // Setup type
+    auto e = ensureElement();
     if (m_isSeparator) {
-        if (hasText()) {
-            m_subElementList.append(ElementString::Text);
-        }
+        e->setType(ElementString::MenuSeparator);
     } else {
-        if (m_hasCheckableItems) {
-            m_subElementList.append(ElementString::Indicator);
-        }
-        // We only have maxIconWidth if there are any icons in the menu
-        // Checking for this allows us to reserve for the icon space
-        if ((m_menuItemOption && m_menuItemOption->maxIconWidth > 0) || hasIcon()) {
-            m_subElementList.append(ElementString::Icon);
-        }
-        if (hasText()) {
-            m_subElementList.append(ElementString::Text);
-            const int tabPosition(itemText.indexOf(QLatin1Char('\t')));
-            if (tabPosition >= 0) {
-                m_subElementList.append(ElementString::ShortcutText);
-                m_shortcutText = itemText.mid(tabPosition + 1);
-                m_text = itemText.left(tabPosition);
-            } else {
-                m_shortcutText = QString();
-            }
-        } else {
-            m_shortcutText = QString();
-        }
-        if (m_hasSubMenu) {
-            m_subElementList.append(ElementString::Arrow);
-        }
+        e->setType(ElementString::MenuItem);
+    }
 
-        if (m_subElementList.empty()) {
-            m_isValid = false;
-            return;
+    // Setup hints
+    IdentifierList hints;
+    if (m_hasSubMenu) {
+        hints.append(u"with-submenu"_s);
+    }
+    if (m_isSeparator && m_hasText) {
+        hints.append(u"with-title"_s);
+    }
+    if (m_hasRadioButton) {
+        hints.append(u"exclusive"_s);
+    }
+    e->setHints(hints);
+
+    // Add icon
+    withFirstChild<IconSubElement>(m_hasIcon && !QApplication::testAttribute(Qt::AA_DontShowIconsInMenus), [&](auto element) {
+        element->setIcon(menuItemOption->icon);
+        if (element->propertyWrapper().width() > menuItemOption->maxIconWidth) {
+            element->setSize(QSize(menuItemOption->maxIconWidth, menuItemOption->maxIconWidth));
+        }
+    });
+
+    // Add checkbox
+    if (m_hasCheckBox || m_hasRadioButton) {
+        if (!m_indicatorElement) {
+            m_indicatorElement = emplaceChildElement<IndicatorSubElement>(style(), widget());
         }
     }
+
+    // Add submenu arrow
+    if (m_hasSubMenu) {
+        if (!m_arrowElement) {
+            m_arrowElement = emplaceChildElement<IndicatorSubElement>(style(), widget(), ElementString::Arrow);
+        }
+        m_arrowElement->setIcon(style()->unionIcon(properties(), u"arrow-right-symbolic"_s));
+    }
+
+    // Add text
+    withFirstChild<TextSubElement>(m_hasText, [&](auto element) {
+        element->setText(menuItemOption->text);
+    });
+
+    AbstractElement::update(option);
 }
 
-void MenuItemElement::layout()
+bool MenuItemElement::draw(const QStyleOption *option, QPainter *painter, DrawVariant what) const
 {
-    m_elementList = prepareElements(m_styleOption, m_widget, {ElementString::MenuItem});
-    m_separatorElementList = prepareElements(m_styleOption, m_widget, {ElementString::MenuSeparator});
-
-    if (!m_separatorElementList.isEmpty()) {
-        m_separatorProperties = queryProperties(m_separatorElementList);
-    }
-
-    if (!m_elementList.isEmpty()) {
-        m_elementProperties = queryProperties(m_elementList);
-        m_layoutMap = layoutMap(m_styleOption, m_subElementList);
-        // IconRect in MenuItemElements are the maximum size by default.
-        // Instead center the icon rectangle within the maximum size rect.
-        const auto iconsize = iconSize();
-        if (hasIcon() && (iconsize.width() > 0 && iconsize.height() > 0)) {
-            auto iconRect = m_layoutMap[ElementString::Icon].rect;
-            m_layoutMap[ElementString::Icon].rect = centerRect(iconRect, iconsize.width(), iconsize.height());
-        }
-        m_isValid = true;
-    } else {
-        m_isValid = false;
-    }
-
-    if (!m_shortcutText.isEmpty()) {
-        m_shortcutElementList = prepareElements(m_styleOption, m_widget, {ElementString::MenuItem, ElementString::ShortcutText});
-        m_shortcutProperties = queryProperties(m_shortcutElementList);
-    }
+    auto handled = false;
+    std::visit(overloaded{//
+                          [](std::nullopt_t) { },
+                          [](QStyle::ComplexControl) { },
+                          [&](QStyle::ControlElement controlElement) {
+                              switch (controlElement) {
+                              case QStyle::CE_MenuItem:
+                                  drawBackground(painter);
+                                  drawChildren<IconSubElement>(option, painter, std::nullopt);
+                                  drawChildren<TextSubElement>(option, painter, std::nullopt);
+                                  if ((m_hasCheckBox || m_hasRadioButton) && m_indicatorElement) {
+                                      m_indicatorElement->draw(option, painter, std::nullopt);
+                                  }
+                                  if (m_hasSubMenu && m_arrowElement) {
+                                      m_arrowElement->draw(option, painter, std::nullopt);
+                                  }
+                                  handled = true;
+                                  break;
+                              default:
+                                  break;
+                              }
+                          },
+                          [](QStyle::PrimitiveElement) { }},
+               what);
+    return handled;
 }
 
-QSizeF MenuItemElement::contentsSize(QSizeF contentsSizeFromStyle) const
+std::optional<QSizeF> MenuItemElement::contentsSize(const QStyleOption *option, QSizeF contentsSizeFromStyle, QStyle::ContentsType contentsType) const
 {
     QSizeF preferredSize = contentsSizeFromStyle;
-    // Handle separator separately (pun not intended)
-    if (m_menuItemOption && m_menuItemOption->menuItemType == QStyleOptionMenuItem::Separator) {
-        auto width = m_separatorProperties->safePropertyLookup(0.0, &StylePropertyGroup::layout, &LayoutPropertyGroup::width);
-        auto height = m_separatorProperties->safePropertyLookup(0.0, &StylePropertyGroup::layout, &LayoutPropertyGroup::height);
-        if (hasText()) {
-            if (preferredSize.width() > width) {
-                width = preferredSize.width();
+    if (const auto menuItemOption = qstyleoption_cast<const QStyleOptionMenuItem *>(option)) {
+        // Handle separator separately (pun not intended)
+        if (m_isSeparator) {
+            auto width = propertyWrapper().width();
+            auto height = propertyWrapper().height();
+            if (!menuItemOption->text.isEmpty()) {
+                if (preferredSize.width() > width) {
+                    width = preferredSize.width();
+                }
+                if (preferredSize.height() > height) {
+                    height = preferredSize.height();
+                }
             }
-            if (preferredSize.height() > height) {
-                height = preferredSize.height();
+            QSizeF separatorSize(width, height);
+            preferredSize = AbstractElement::contentsSize(option, separatorSize, contentsType).value_or(preferredSize);
+        } else {
+            QSizeF itemSize(contentsSizeFromStyle);
+            const qreal spacing = propertyWrapper().spacing();
+            if (!menuItemOption->text.isEmpty()) {
+                itemSize.rwidth() += spacing;
             }
+            if (!menuItemOption->icon.isNull()) {
+                itemSize.rwidth() += spacing;
+            }
+            if (m_hasSubMenu) {
+                itemSize.rwidth() += spacing;
+            }
+            if (menuItemOption->menuHasCheckableItems) {
+                const bool exclusive = (menuItemOption->checkType == QStyleOptionMenuItem::Exclusive);
+                const qreal labelSpacing =
+                    style()->pixelMetric(exclusive ? QStyle::PM_RadioButtonLabelSpacing : QStyle::PM_CheckBoxLabelSpacing, menuItemOption, widget()) + spacing;
+                itemSize.rwidth() += style()->pixelMetric(exclusive ? QStyle::PM_ExclusiveIndicatorWidth : QStyle::PM_IndicatorWidth, menuItemOption, widget())
+                    + spacing + labelSpacing;
+            }
+            if (!m_shortcutText.isEmpty()) {
+                itemSize.rwidth() += spacing;
+            }
+            preferredSize = AbstractElement::contentsSize(option, itemSize, contentsType).value_or(preferredSize);
         }
-        QSizeF separatorSize(width, height);
-        preferredSize = applyPaddingToSize(separatorSize, m_separatorProperties);
-    } else {
-        QSizeF itemSize(contentsSizeFromStyle);
-        const qreal spacing = m_elementProperties->safePropertyLookup(0.0, &StylePropertyGroup::layout, &LayoutPropertyGroup::spacing);
-        if (hasText()) {
-            itemSize.rwidth() += spacing;
-        }
-        if (hasIcon()) {
-            itemSize.rwidth() += m_layoutMap[ElementString::Icon].rect.width() + spacing;
-        }
-        if (m_hasSubMenu) {
-            itemSize.rwidth() += m_layoutMap[ElementString::Arrow].rect.width() + spacing;
-        }
-        if (m_menuItemOption && m_menuItemOption->menuHasCheckableItems) {
-            const bool exclusive = (m_menuItemOption->checkType == QStyleOptionMenuItem::Exclusive);
-            const qreal labelSpacing =
-                m_style->pixelMetric(exclusive ? QStyle::PM_RadioButtonLabelSpacing : QStyle::PM_CheckBoxLabelSpacing, m_menuItemOption, m_widget) + spacing;
-            itemSize.rwidth() += m_style->pixelMetric(exclusive ? QStyle::PM_ExclusiveIndicatorWidth : QStyle::PM_IndicatorWidth, m_menuItemOption, m_widget)
-                + spacing + labelSpacing;
-        }
-        if (!m_shortcutText.isEmpty()) {
-            itemSize.rwidth() += m_layoutMap[ElementString::ShortcutText].rect.width() + spacing;
-        }
-        preferredSize = applyPaddingToSize(itemSize);
     }
 
     return preferredSize;
 }
 
-void MenuItemElement::drawBackground(QPainter *painter) const
-{
-    // Draw the  separator rectangle full width if its set to fill
-    if (m_menuItemOption && (m_menuItemOption->menuItemType == QStyleOptionMenuItem::Separator)) {
-        QRectF rect = backgroundRectangle(m_menuItemOption, m_separatorProperties);
-        if (m_separatorProperties) {
-            auto alignment = m_separatorProperties->safePropertyLookup(Union::Properties::Alignment::Fill,
-                                                                       &StylePropertyGroup::layout,
-                                                                       &LayoutPropertyGroup::alignment,
-                                                                       &AlignmentPropertyGroup::horizontal);
-            if (alignment == Union::Properties::Alignment::Fill) {
-                rect = centerRect(rect,
-                                  m_separatorProperties->layout()->width().value_or(m_menuItemOption->rect.width()),
-                                  m_separatorProperties->layout()->height().value_or(1));
-            }
-        }
-        // Ensure the rectangle is resized according to the menu margins
-        UnionPainter unionPainter(painter, m_separatorProperties);
-        unionPainter.setRect(rect);
-        unionPainter.draw();
-    } else {
-        UnionPainter unionPainter(painter, m_elementProperties);
-        unionPainter.setRect(m_styleOption->rect);
-        unionPainter.draw();
-    }
-}
-
-void MenuItemElement::drawText(QPainter *painter) const
-{
-    if (hasText()) {
-        AbstractElement::drawText(painter);
-    }
-    // ShortcutText is just like a regular text element but handled with different name
-    // and has different coloration, so override the default colors
-    if (!m_shortcutText.isEmpty()) {
-        QRectF textRect = m_layoutMap[ElementString::ShortcutText].rect;
-        drawTextAtRect(painter, m_shortcutText, textRect, m_shortcutProperties);
-    }
-}
-
-void MenuItemElement::drawSubMenuArrow(QPainter *painter) const
-{
-    if (m_hasSubMenu && m_isValid) {
-        drawIconAtRect(painter, m_subMenuArrow, m_layoutMap[ElementString::Arrow].rect);
-    }
-}
-
-Union::IdentifierList MenuItemElement::elementHints() const
-{
-    Union::IdentifierList hints;
-    if (m_menuItemOption) {
-        if (m_hasSubMenu) {
-            hints.append(u"with-submenu"_s);
-        }
-        if (m_isSeparator && !m_menuItemOption->text.isEmpty()) {
-            hints.append(u"with-title"_s);
-        }
-    }
-    return hints;
-}
-
-qreal MenuItemElement::pixelMetric(QStyle::PixelMetric pixelMetric) const
+std::optional<qreal> MenuItemElement::pixelMetric([[maybe_unused]] const QStyleOption *option, QStyle::PixelMetric pixelMetric) const
 {
     switch (pixelMetric) {
     case QStyle::PM_MenuButtonIndicator:
         if (m_hasSubMenu) {
-            return m_layoutMap[ElementString::Arrow].rect.width();
+            return m_arrowElement->propertyWrapper().width();
         }
     default:
         break;
     }
-    return 0;
+    return std::nullopt;
 }
 
-Union::Element::States MenuItemElement::elementStates() const
+Union::Element::States MenuItemElement::states(const QStyleOption *option) const
 {
-    auto states = AbstractElement::elementStates();
-    states.setFlag(Union::Element::State::Checked, m_menuItemOption && m_menuItemOption->checked);
-    // Menuitems for some reason do not get mouseover, but they get selected instead
-    states.setFlag(Union::Element::State::Hovered, m_menuItemOption && m_menuItemOption->state.testFlag(QStyle::State_Selected));
+    Union::Element::States states = AbstractElement::states(option);
+    if (const auto menuItemOption = qstyleoption_cast<const QStyleOptionMenuItem *>(option)) {
+        states.setFlag(Union::Element::State::Checked, menuItemOption->checked);
+        // Menuitems for some reason do not get mouseover, but they get selected instead
+        states.setFlag(Union::Element::State::Hovered, menuItemOption->state.testFlag(QStyle::State_Selected));
+    }
     return states;
-}
-
-QString MenuItemElement::fallbackElementName([[maybe_unused]] const QStyleOption *opt) const
-{
-    return ElementString::MenuItem;
 }

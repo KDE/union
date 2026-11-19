@@ -3,78 +3,69 @@
 
 #include "ToolTipElement.h"
 
+#include <QToolTip>
+
 #include "FrameElement.h"
 
 using namespace Qt::StringLiterals;
 using namespace Union::Widgets;
 
-ToolTipElement::ToolTipElement(const QStyleOption *option, const UnionStyle *style, const QWidget *widget)
-    : AbstractElement(option, style, widget)
-{
-    update(option);
-}
+static TypeMapping::Registration toolTipRegistration{[] {
+    TypeMapping::registerNameToElement<ToolTipElement>("QTipLabel");
+}};
 
-ToolTipElement::~ToolTipElement()
+ToolTipElement::ToolTipElement(const UnionStyle *style, QWidget *widget)
+    : AbstractElement(style, widget)
 {
+    widget->setAttribute(Qt::WA_TranslucentBackground);
 }
 
 void ToolTipElement::update(const QStyleOption *option)
 {
+    auto e = ensureElement();
+    e->setType(ElementString::ToolTip);
+
+    if (auto frameOption = qstyleoption_cast<const QStyleOptionFrame *>(option)) {
+        e->setHints(FrameElement::frameHintsFor(frameOption));
+        e->setAttributes(FrameElement::frameAttributesFor(frameOption, widget()));
+    }
+
     AbstractElement::update(option);
-    if (const auto newOpt = qstyleoption_cast<const QStyleOptionFrame *>(option)) {
-        m_frameOption = newOpt;
-    }
-    layout();
-    if (m_styleOption) {
-        updateGraphicsEffect(m_styleOption->rect);
-    }
 }
 
-void ToolTipElement::draw(QPainter *painter, DrawEnums enums) const
+bool ToolTipElement::draw([[maybe_unused]] const QStyleOption *option, QPainter *painter, DrawVariant what) const
 {
-    if (!m_isValid) {
-        return;
+    if (std::holds_alternative<QStyle::PrimitiveElement>(what)) {
+        if (std::get<QStyle::PrimitiveElement>(what) == QStyle::PE_PanelTipLabel) {
+            drawBackground(painter);
+            return true;
+        }
     }
-    switch (enums.PrimitiveElement) {
-    case QStyle::PE_PanelTipLabel:
-        drawBackground(painter);
-        break;
-    }
+
+    return false;
 }
 
-void ToolTipElement::layout()
+std::optional<QRectF> Union::Widgets::ToolTipElement::subElementRect([[maybe_unused]] const QStyleOption *option, QStyle::SubElement element) const
 {
-    m_elementList = prepareElements(m_styleOption, m_widget, {ElementString::ToolTip});
-    if (!m_elementList.isEmpty()) {
-        m_elementProperties = queryProperties(m_elementList);
-        m_isValid = true;
-    } else {
-        m_isValid = false;
-    }
-}
-
-Union::IdentifierVariantHash ToolTipElement::elementAttributes() const
-{
-    return FrameElement::frameAttributesFor(m_frameOption, m_widget);
-}
-
-Union::IdentifierList ToolTipElement::elementHints() const
-{
-    return FrameElement::frameHintsFor(m_frameOption);
-}
-
-qreal ToolTipElement::pixelMetric(QStyle::PixelMetric pixelMetric) const
-{
-    switch (pixelMetric) {
-    case QStyle::PM_ToolTipLabelFrameWidth:
-        return averageBorderSize();
+    switch (element) {
+    case QStyle::SE_ShapedFrameContents:
+        return rect().marginsRemoved(propertyWrapper().padding());
+    case QStyle::SE_FrameLayoutItem:
+        return QRectF{};
     default:
         break;
     }
-    return 0;
+
+    return std::nullopt;
 }
 
-QString ToolTipElement::fallbackElementName([[maybe_unused]] const QStyleOption *opt) const
+std::optional<qreal> ToolTipElement::pixelMetric([[maybe_unused]] const QStyleOption *option, QStyle::PixelMetric pixelMetric) const
 {
-    return ElementString::ToolTip;
+    switch (pixelMetric) {
+    case QStyle::PM_ToolTipLabelFrameWidth:
+        return propertyWrapper().averageBorderSize();
+    default:
+        break;
+    }
+    return std::nullopt;
 }

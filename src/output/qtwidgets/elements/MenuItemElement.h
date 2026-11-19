@@ -4,65 +4,38 @@
 #pragma once
 
 #include "AbstractElement.h"
+#include "IndicatorSubElement.h"
 
 namespace Union
 {
 namespace Widgets
 {
 
-class MenuItemElement;
-
-namespace ElementCache
-{
-namespace detail
-{
-/* clang-format off */
-        template<> struct EnumToType<QStyle::ControlElement ,QStyle::CE_MenuItem> : public TypeHelper<MenuItemElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::ContentsType, QStyle::CT_MenuItem> : public TypeHelper<MenuItemElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::PixelMetric, QStyle::PM_MenuButtonIndicator> : public TypeHelper<MenuItemElement, QStyleOption>{};
-/* clang-format on */
-}
-}
-
 class MenuItemElement : public AbstractElement
 {
     Q_OBJECT
 
 public:
-    MenuItemElement(const QStyleOption *option, const UnionStyle *style, const QWidget *widget = nullptr);
-    ~MenuItemElement() override;
+    MenuItemElement(const UnionStyle *style, QWidget *widget);
 
     void update(const QStyleOption *option) override;
-    void layout() override;
-    void draw(QPainter *painter, DrawEnums enums) const override;
+    bool draw(const QStyleOption *option, QPainter *painter, DrawVariant what = std::nullopt) const override;
 
-    QSizeF contentsSize(QSizeF contentsSizeFromStyle) const override;
-    qreal pixelMetric(QStyle::PixelMetric pixelMetric) const override;
+    std::optional<QSizeF> contentsSize(const QStyleOption *option, QSizeF contentsSizeFromStyle, QStyle::ContentsType contentsType) const override;
+    std::optional<qreal> pixelMetric(const QStyleOption *option, QStyle::PixelMetric pixelMetric) const override;
+
+    Union::Element::States states(const QStyleOption *option) const override;
 
 private:
-    Union::IdentifierList elementHints() const override;
-    void drawBackground(QPainter *painter) const override;
-    void drawText(QPainter *painter) const override;
-    void drawSubMenuArrow(QPainter *painter) const;
-    void updateSubElementList() override;
-    Union::Element::States elementStates() const override;
-    QString fallbackElementName(const QStyleOption *opt) const override;
-    const QStyleOptionMenuItem *m_menuItemOption = nullptr;
-    Union::ElementList m_indicatorElementList;
-    Union::StylePropertyGroupPtr m_indicatorProperties;
-    Union::ElementList m_checkElementList;
-    Union::StylePropertyGroupPtr m_checkProperties;
-    Union::ElementList m_arrowElementList;
-    Union::StylePropertyGroupPtr m_arrowProperties;
-    Union::ElementList m_shortcutElementList;
-    Union::StylePropertyGroupPtr m_shortcutProperties;
-    Union::ElementList m_separatorElementList;
-    Union::StylePropertyGroupPtr m_separatorProperties;
-    bool m_isSeparator;
-    bool m_hasSubMenu;
-    bool m_hasCheckBox;
-    bool m_hasRadioButton;
-    bool m_hasCheckableItems;
+    std::shared_ptr<IndicatorSubElement> m_indicatorElement;
+    std::shared_ptr<IndicatorSubElement> m_arrowElement;
+
+    bool m_isSeparator = false;
+    bool m_hasSubMenu = false;
+    bool m_hasCheckBox = false;
+    bool m_hasRadioButton = false;
+    bool m_hasText = false;
+    bool m_hasIcon = false;
     QString m_shortcutText;
     QIcon m_subMenuArrow;
 };

@@ -4,52 +4,39 @@
 #pragma once
 
 #include "AbstractElement.h"
+#include "IconSubElement.h"
+#include "IndicatorSubElement.h"
+#include "TextSubElement.h"
 
 namespace Union
 {
 namespace Widgets
 {
 
-class TitleBarElement;
-
-namespace ElementCache
-{
-namespace detail
-{
-/* clang-format off */
-        template<> struct EnumToType<QStyle::ComplexControl, QStyle::CC_TitleBar> : public TypeHelper<TitleBarElement, QStyleOption>{};
-
-        template<> struct EnumToType<QStyle::PixelMetric, QStyle::PM_TitleBarHeight> : public TypeHelper<TitleBarElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::PixelMetric, QStyle::PM_TitleBarButtonSize> : public TypeHelper<TitleBarElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::PixelMetric, QStyle::PM_TitleBarButtonIconSize> : public TypeHelper<TitleBarElement, QStyleOption>{};
-/* clang-format on */
-}
-}
-
 class TitleBarElement : public AbstractElement
 {
     Q_OBJECT
 
 public:
-    TitleBarElement(const QStyleOption *option, const UnionStyle *style, const QWidget *widget = nullptr);
-    ~TitleBarElement() override;
+    TitleBarElement(const UnionStyle *style, QWidget *widget);
 
     void update(const QStyleOption *option) override;
-    void layout() override;
-    void draw(QPainter *painter, DrawEnums enums) const override;
+    bool draw(const QStyleOption *option, QPainter *painter, DrawVariant what = std::nullopt) const override;
 
-    QRectF subControlRect(QStyle::SubControl subControl) const override;
-    QSizeF contentsSize(QSizeF contentsSizeFromStyle) const override;
-
-    qreal pixelMetric(QStyle::PixelMetric pixelMetric) const override;
+    std::optional<QRectF> subControlRect(const QStyleOption *option, QStyle::SubControl subControl) const override;
+    std::optional<QSizeF> contentsSize(const QStyleOption *option, QSizeF contentsSizeFromStyle, QStyle::ContentsType contentsType) const override;
+    std::optional<qreal> pixelMetric(const QStyleOption *option, QStyle::PixelMetric pixelMetric) const override;
 
 private:
-    Union::IdentifierList elementHints() const override;
-    void updateSubElementList() override;
-    QString fallbackElementName(const QStyleOption *opt) const override;
-    const QStyleOptionTitleBar *m_titleBarOption = nullptr;
-    QIcon queryIcon(const QString &defaultIconName, const QStringList &targetHierarchy) const;
-    qreal buttonWidth() const;
+    std::shared_ptr<TextSubElement> m_text;
+    std::shared_ptr<IconSubElement> m_icon;
+    std::shared_ptr<IndicatorSubElement> m_normalButton;
+    std::shared_ptr<IndicatorSubElement> m_helpButton;
+    std::shared_ptr<IndicatorSubElement> m_minimizeButton;
+    std::shared_ptr<IndicatorSubElement> m_maximizeButton;
+    std::shared_ptr<IndicatorSubElement> m_closeButton;
+    std::shared_ptr<IndicatorSubElement> m_menuButton;
+    std::shared_ptr<IndicatorSubElement> m_shadeButton;
 };
 
 }

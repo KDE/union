@@ -3,123 +3,117 @@
 
 #include "DockWidgetElement.h"
 
+#include <QDockWidget>
+
+#include "TextSubElement.h"
+
 using namespace Qt::StringLiterals;
 using namespace Union::Properties;
 using namespace Union::Widgets;
 
-DockWidgetElement::DockWidgetElement(const QStyleOption *option, const UnionStyle *style, const QWidget *widget)
-    : AbstractElement(option, style, widget)
-{
-    setFlag(AbstractElementFlag::DrawMnemonics);
-    update(option);
-}
+static TypeMapping::Registration dockWidgetRegistration{[] {
+    TypeMapping::registerWidgetToElement<DockWidgetElement, QDockWidget>();
+}};
 
-DockWidgetElement::~DockWidgetElement()
+DockWidgetElement::DockWidgetElement(const UnionStyle *style, QWidget *widget)
+    : AbstractElement(style, widget)
 {
 }
 
 void DockWidgetElement::update(const QStyleOption *option)
 {
+    auto e = ensureElement();
+    e->setType(ElementString::DockWidget);
+
+    const auto dockOption = qstyleoption_cast<const QStyleOptionDockWidget *>(option);
+    if (dockOption) {
+        withFirstChild<TextSubElement>(!dockOption->title.isEmpty(), [&](auto element) {
+            element->setText(dockOption->title);
+        });
+
+        if (dockOption->closable) {
+            if (!m_closeIndicator) {
+                m_closeIndicator = emplaceChildElement<IndicatorSubElement>(style(), widget(), ElementString::CloseButton);
+            }
+        } else {
+            if (m_closeIndicator) {
+                removeChildElement(m_closeIndicator);
+                m_closeIndicator = nullptr;
+            }
+        }
+
+        if (dockOption->floatable) {
+            if (!m_floatIndicator) {
+                m_floatIndicator = emplaceChildElement<IndicatorSubElement>(style(), widget(), ElementString::FloatButton);
+            }
+        } else {
+            if (m_floatIndicator) {
+                removeChildElement(m_floatIndicator);
+                m_floatIndicator = nullptr;
+            }
+        }
+    }
     AbstractElement::update(option);
-    if (const auto newOpt = qstyleoption_cast<const QStyleOptionDockWidget *>(option)) {
-        m_dockWidgetOption = newOpt;
-    }
-    if (m_dockWidgetOption) {
-        setIcon(QIcon());
-        setText(m_dockWidgetOption->title);
-        updateSubElementList();
-    }
-    layout();
 }
 
-void DockWidgetElement::draw(QPainter *painter, DrawEnums enums) const
+bool DockWidgetElement::draw(const QStyleOption *option, QPainter *painter, DrawVariant what) const
 {
-    if (!m_isValid) {
-        return;
-    }
-
-    switch (enums.ControlElement) {
-    case QStyle::CE_DockWidgetTitle:
-        drawBackground(painter);
-        drawText(painter);
-        break;
-    }
-}
-
-void DockWidgetElement::updateSubElementList()
-{
-    m_subElementList.clear();
-    if (m_dockWidgetOption) {
-        if (m_dockWidgetOption->closable) {
-            m_subElementList.append(ElementString::CloseButton);
-        }
-        if (m_dockWidgetOption->floatable) {
-            m_subElementList.append(ElementString::FloatButton);
-        }
-        if (!m_dockWidgetOption->title.isEmpty()) {
-            m_subElementList.append(ElementString::Text);
+    if (std::holds_alternative<QStyle::ControlElement>(what)) {
+        if (std::get<QStyle::ControlElement>(what) == QStyle::CE_DockWidgetTitle) {
+            drawBackground(painter);
+            drawChildren<TextSubElement>(option, painter);
+            return true;
         }
     }
+
+    return false;
 }
 
-void DockWidgetElement::layout()
+std::optional<QRectF> DockWidgetElement::subElementRect([[maybe_unused]] const QStyleOption *option, QStyle::SubElement subElement) const
 {
-    m_elementList = prepareElements(m_styleOption, m_widget, {ElementString::DockWidget});
-    if (!m_elementList.isEmpty()) {
-        m_elementProperties = queryProperties(m_elementList);
-        m_layoutMap = layoutMap(m_styleOption, m_subElementList);
-        m_isValid = true;
-    } else {
-        m_isValid = false;
-        qCWarning(UNION_QTWIDGETS) << "Could not find elementlist for this element!";
+    if (subElement == QStyle::SE_DockWidgetTitleBarText) {
+        return visualRect(firstChildOfType<TextSubElement>());
+    } else if (subElement == QStyle::SE_DockWidgetFloatButton) {
+        return visualRect(m_floatIndicator);
+    } else if (subElement == QStyle::SE_DockWidgetCloseButton) {
+        return visualRect(m_closeIndicator);
     }
+    // else if (subElement == QStyle::SE_DockWidgetIcon) {
+    //    // The styleoption has no icon, yet there is whole thing for an icon? Wtf.
+    //    // return visualRect(m_layoutMap[ElementString::Icon].rect);
+    // }
+
+    return std::nullopt;
 }
 
-QRectF DockWidgetElement::subElementRect(QStyle::SubElement subElement) const
-{
-    if (m_isValid) {
-        if (subElement == QStyle::SE_DockWidgetTitleBarText) {
-            return visualRect(m_layoutMap[ElementString::Text].rect);
-        } else if (subElement == QStyle::SE_DockWidgetFloatButton) {
-            return visualRect(m_layoutMap[ElementString::FloatButton].rect);
-        } else if (subElement == QStyle::SE_DockWidgetCloseButton) {
-            return visualRect(m_layoutMap[ElementString::CloseButton].rect);
-        } else if (subElement == QStyle::SE_DockWidgetIcon) {
-            // The styleoption has no icon, yet there is whole thing for an icon? Wtf.
-            return visualRect(m_layoutMap[ElementString::Icon].rect);
-        }
-    }
-    return m_style->QCommonStyle::subElementRect(subElement, m_styleOption, m_widget);
-}
-
-qreal DockWidgetElement::pixelMetric(QStyle::PixelMetric pixelMetric) const
+std::optional<qreal> DockWidgetElement::pixelMetric([[maybe_unused]] const QStyleOption *option, QStyle::PixelMetric pixelMetric) const
 {
     switch (pixelMetric) {
     case QStyle::PM_DockWidgetFrameWidth:
-        return averageBorderSize();
+        return propertyWrapper().averageBorderSize();
     default:
         break;
     }
-    return 0;
+    return std::nullopt;
 }
 
-QIcon DockWidgetElement::standardPixmap(QStyle::StandardPixmap pixmap) const
+std::optional<QIcon> DockWidgetElement::standardPixmap([[maybe_unused]] const QStyleOption *option, QStyle::StandardPixmap pixmap) const
 {
     switch (pixmap) {
     case QStyle::SP_TitleBarNormalButton:
-        return m_style->unionIcon(queryProperties(prepareElements(m_styleOption, m_widget, {ElementString::DockWidget, ElementString::FloatButton})),
-                                  u"window-restore"_s);
+        if (m_floatIndicator) {
+            return style()->unionIcon(m_floatIndicator->properties(), u"window-restore"_s);
+        }
+        break;
     case QStyle::SP_TitleBarCloseButton:
     case QStyle::SP_DockWidgetCloseButton:
-        return m_style->unionIcon(queryProperties(prepareElements(m_styleOption, m_widget, {ElementString::DockWidget, ElementString::CloseButton})),
-                                  u"window-close-symbolic"_s);
+        if (m_closeIndicator) {
+            return style()->unionIcon(m_closeIndicator->properties(), u"window-close-symbolic"_s);
+        }
+        break;
     default:
         break;
     }
-    return QIcon();
-}
 
-QString DockWidgetElement::fallbackElementName([[maybe_unused]] const QStyleOption *opt) const
-{
-    return ElementString::DockWidget;
+    return std::nullopt;
 }

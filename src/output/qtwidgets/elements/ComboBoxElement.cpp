@@ -3,164 +3,158 @@
 
 #include "ComboBoxElement.h"
 
+#include <QComboBox>
+
+#include "IconSubElement.h"
+#include "IndicatorSubElement.h"
+#include "TextSubElement.h"
+
 using namespace Qt::StringLiterals;
 using namespace Union::Widgets;
 
-ComboBoxElement::ComboBoxElement(const QStyleOption *option, const UnionStyle *style, const QWidget *widget)
-    : AbstractElement(option, style, widget)
-    , m_editable(false)
-    , m_hasFrame(true)
+static TypeMapping::Registration comboBoxRegistration{[] {
+    TypeMapping::registerWidgetToElement<ComboBoxElement, QComboBox>();
+}};
+
+ComboBoxElement::ComboBoxElement(const UnionStyle *style, QWidget *widget)
+    : AbstractElement(style, widget)
 {
-    update(option);
 }
 
 void ComboBoxElement::update(const QStyleOption *option)
 {
-    AbstractElement::update(option);
-    if (const auto newOpt = qstyleoption_cast<const QStyleOptionComboBox *>(option)) {
-        m_comboBoxOption = newOpt;
+    auto e = ensureElement();
+    e->setType(ElementString::ComboBox);
+
+    if (!m_indicatorElement) {
+        m_indicatorElement = emplaceChildElement<IndicatorSubElement>(style(), widget());
     }
-    if (m_comboBoxOption) {
-        m_editable = m_comboBoxOption->editable;
-        m_hasFrame = m_comboBoxOption->frame;
 
-        setIndicator(QIcon());
-        m_indicatorElementList = prepareElements(m_comboBoxOption, m_widget, {ElementString::Indicator});
-        if (!m_indicatorElementList.isEmpty()) {
-            m_indicatorProperties = queryProperties(m_indicatorElementList);
-            if (m_indicatorProperties->icon()) {
-                setIndicator(m_style->unionIcon(m_indicatorProperties, QString()));
-            }
-        }
+    if (const auto comboOption = qstyleoption_cast<const QStyleOptionComboBox *>(option)) {
+        m_editable = comboOption->editable;
+        e->setHint(u"editable"_s, m_editable);
+        m_hasFrame = comboOption->frame;
+        e->setHint(u"flat"_s, !m_hasFrame);
 
-        setIcon(m_comboBoxOption->currentIcon);
-        setText(m_comboBoxOption->currentText);
-        updateSubElementList();
+        withFirstChild<TextSubElement>(!comboOption->currentText.isEmpty() && !m_editable, [&](auto element) {
+            element->setText(comboOption->currentText);
+        });
+
+        withFirstChild<IconSubElement>(!comboOption->currentIcon.isNull(), [&](auto element) {
+            element->setIcon(comboOption->currentIcon);
+            element->setSize(comboOption->iconSize);
+        });
+    }
+
+    if (widget()) {
         // Adding shadows to editable widgets seems to cause issues with the painter
         if (!m_editable) {
-            updateGraphicsEffect(m_comboBoxOption->rect);
+            if (!widget()->graphicsEffect()) {
+                widget()->setGraphicsEffect(new UnionGraphicsEffect(widget()));
+            }
+        } else if (qobject_cast<UnionGraphicsEffect *>(widget()->graphicsEffect())) {
+            widget()->setGraphicsEffect(nullptr);
         }
     }
-    layout();
+
+    AbstractElement::update(option);
 }
 
-ComboBoxElement::~ComboBoxElement()
+bool ComboBoxElement::draw(const QStyleOption *option, QPainter *painter, DrawVariant what) const
 {
-}
-
-void ComboBoxElement::draw(QPainter *painter, DrawEnums enums) const
-{
-    if (!m_isValid) {
-        return;
-    }
-
-    switch (enums.ControlElement) {
-    case QStyle::CE_ComboBoxLabel:
-        drawIcon(painter);
-        if (!isEditable()) {
-            drawText(painter);
+    /* clang-format off */
+    bool handled = false;
+    std::visit(overloaded {
+        [](std::nullopt_t) { },
+        [](QStyle::PrimitiveElement) { },
+        [&](QStyle::ControlElement controlElement) {
+            switch (controlElement) {
+            case QStyle::CE_ComboBoxLabel:
+                drawChildren<IconSubElement>(option, painter);
+                drawChildren<TextSubElement>(option, painter);
+                handled = true;
+                break;
+            default:
+                break;
+            }
+        },
+        [&](QStyle::ComplexControl complexControl) {
+            switch (complexControl) {
+            case QStyle::CC_ComboBox:
+                if (m_hasFrame) {
+                    drawBackground(painter);
+                } else {
+                    drawBackground(painter, UnionPainter::Parts::PanelOnly);
+                }
+                // We don't draw text here, as its drawn by the ComboBoxLabel in QComboBox
+                drawChildren<IndicatorSubElement>(option, painter);
+                handled = true;
+                break;
+            default:
+                break;
+            }
         }
-        break;
-    }
-
-    switch (enums.ComplexControl) {
-    case QStyle::CC_ComboBox:
-        if (m_hasFrame) {
-            drawBackground(painter);
-        } else {
-            drawPanel(painter);
-        }
-        drawIcon(painter);
-        drawIndicator(painter);
-        break;
-    }
+    }, what);
+    return handled;
+    /* clang-format on */
 }
 
-bool ComboBoxElement::isEditable() const
+std::optional<QSizeF>
+ComboBoxElement::contentsSize([[maybe_unused]] const QStyleOption *option, QSizeF contentsSizeFromStyle, QStyle::ContentsType contentsType) const
 {
-    return m_editable;
-}
-
-void ComboBoxElement::updateSubElementList()
-{
-    m_subElementList.clear();
-    m_subElementList.append(ElementString::Text);
-    if (hasIcon()) {
-        m_subElementList.append(ElementString::Icon);
+    if (contentsType != QStyle::CT_ComboBox) {
+        return std::nullopt;
     }
-    m_subElementList.append(ElementString::Indicator);
-}
 
-QSizeF ComboBoxElement::contentsSize(QSizeF contentsSizeFromStyle) const
-{
     // Follow the contents width
-    auto size = applyPaddingToSize(contentsSizeFromStyle);
-    const auto indicatorSize = applyPaddingToSize(m_layoutMap[ElementString::Indicator].rect.size());
-    size.rwidth() += indicatorSize.width() + spacing();
+    auto size = propertyWrapper().adjustSize(contentsSizeFromStyle, false);
+    size.rwidth() += propertyWrapper().spacing() + m_indicatorElement->rect().width();
     return size;
 }
 
-QRectF ComboBoxElement::subControlRect(QStyle::SubControl subControl) const
+std::optional<QRectF> ComboBoxElement::subControlRect([[maybe_unused]] const QStyleOption *option, QStyle::SubControl subControl) const
 {
-    if (m_isValid && m_comboBoxOption) {
-        switch (subControl) {
-        case QStyle::SC_ComboBoxFrame:
-            return visualRect(backgroundRectangle(m_comboBoxOption, m_elementProperties).toRect());
-        case QStyle::SC_ComboBoxListBoxPopup:
-            return visualRect(m_comboBoxOption->rect);
-        case QStyle::SC_ComboBoxArrow: {
-            auto rect = m_layoutMap[ElementString::Indicator].rect;
-            rect = rect.adjusted(-spacing(), 0, spacing(), 0);
-            return m_style->visualRect(m_comboBoxOption->direction, m_comboBoxOption->rect, rect);
-        }
-        case QStyle::SC_ComboBoxEditField: {
-            QRectF rect = m_comboBoxOption->rect.marginsRemoved(borderSize().toMargins());
-            rect.setWidth(rect.width() - subControlRect(QStyle::SC_ComboBoxArrow).width());
-            // When drawing the text editor, it has padding of its own.
-            // Remove our own padding and rely on the text editor padding.
-            auto paddingAdjustment = padding().left() + (hasIcon() ? spacing() : 0);
-            rect.moveLeft(m_layoutMap[ElementString::Text].rect.left() - paddingAdjustment - m_layoutMap[ElementString::Icon].rect.width());
-            return m_style->visualRect(m_comboBoxOption->direction, m_comboBoxOption->rect, rect);
-        }
-        default:
-            break;
-        }
+    switch (subControl) {
+    case QStyle::SC_ComboBoxFrame:
+        return UnionStyle::visualRect(direction(), rect(), propertyWrapper().backgroundRectangle(rect()));
+    case QStyle::SC_ComboBoxListBoxPopup:
+        return rect();
+    case QStyle::SC_ComboBoxArrow: {
+        auto r = m_indicatorElement->rect();
+        const auto spacing = propertyWrapper().spacing();
+        r.adjust(-spacing, 0, spacing, 0);
+        return UnionStyle::visualRect(direction(), rect(), r);
     }
-    return m_style->QCommonStyle::subControlRect(QStyle::CC_ComboBox, qstyleoption_cast<const QStyleOptionComplex *>(m_styleOption), subControl, m_widget);
-}
-
-Union::IdentifierList ComboBoxElement::elementHints() const
-{
-    Union::IdentifierList hints;
-    if (!m_comboBoxOption->frame) {
-        hints.append(u"flat"_s);
+    case QStyle::SC_ComboBoxEditField: {
+        QRectF r = rect().marginsRemoved(propertyWrapper().borderSize());
+        r.setWidth(r.width() - subControlRect(option, QStyle::SC_ComboBoxArrow).value_or(QRectF{}).width());
+        return UnionStyle::visualRect(direction(), rect(), r);
     }
-    if (m_comboBoxOption->editable) {
-        hints.append(u"editable"_s);
-    }
-    return hints;
-}
-
-void ComboBoxElement::drawText(QPainter *painter) const
-{
-    if (m_editable) {
-        return;
-    }
-    AbstractElement::drawText(painter);
-}
-
-qreal ComboBoxElement::pixelMetric(QStyle::PixelMetric pixelMetric) const
-{
-    switch (pixelMetric) {
-    case QStyle::PM_ComboBoxFrameWidth:
-        return averageBorderSize();
     default:
         break;
     }
-    return 0;
+
+    return std::nullopt;
 }
 
-QString ComboBoxElement::fallbackElementName([[maybe_unused]] const QStyleOption *opt) const
+std::optional<qreal> ComboBoxElement::pixelMetric([[maybe_unused]] const QStyleOption *option, QStyle::PixelMetric pixelMetric) const
 {
-    return ElementString::ComboBox;
+    switch (pixelMetric) {
+    case QStyle::PM_ComboBoxFrameWidth:
+        return propertyWrapper().averageBorderSize();
+    case QStyle::PM_SmallIconSize:
+        return 0;
+    default:
+        break;
+    }
+    return std::nullopt;
+}
+
+Union::Element::States Union::Widgets::ComboBoxElement::states(const QStyleOption *option) const
+{
+    auto states = AbstractElement::states(option);
+    // Do not use checked state for pressed comboboxes, use pressed instead.
+    states.setFlag(Union::Element::State::Checked, false);
+    states.setFlag(Union::Element::State::Pressed, option->state.testFlag(QStyle::State_On));
+    return states;
 }

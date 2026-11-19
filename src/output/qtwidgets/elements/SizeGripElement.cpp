@@ -8,61 +8,50 @@
 using namespace Qt::StringLiterals;
 using namespace Union::Widgets;
 
-SizeGripElement::SizeGripElement(const QStyleOption *option, const UnionStyle *style, const QWidget *widget)
-    : AbstractElement(option, style, widget)
-{
-    update(option);
-}
+static TypeMapping::Registration sizegripRegistration{[] {
+    TypeMapping::registerFallbackElement<SizeGripElement, QStyle::ControlElement, QStyle::CE_SizeGrip>();
+}};
 
-SizeGripElement::~SizeGripElement()
+SizeGripElement::SizeGripElement(const UnionStyle *style, QWidget *widget)
+    : AbstractElement(style, widget)
 {
-}
-
-void SizeGripElement::draw(QPainter *painter, DrawEnums enums) const
-{
-    if (!m_isValid) {
-        return;
-    }
-
-    switch (enums.ControlElement) {
-    case QStyle::CE_SizeGrip:
-        drawBackground(painter);
-        break;
-    }
 }
 
 void SizeGripElement::update(const QStyleOption *option)
 {
+    auto e = ensureElement();
+    e->setType(ElementString::SizeGrip);
     AbstractElement::update(option);
-    if (const auto newOpt = qstyleoption_cast<const QStyleOptionSizeGrip *>(option)) {
-        m_sizeGripOption = newOpt;
-    }
-    layout();
 }
 
-void SizeGripElement::layout()
+bool SizeGripElement::draw([[maybe_unused]] const QStyleOption *option, QPainter *painter, DrawVariant what) const
 {
-    m_elementList = prepareElements(m_styleOption, m_widget, {ElementString::SizeGrip});
-    if (!m_elementList.isEmpty()) {
-        m_elementProperties = queryProperties(m_elementList);
-        m_isValid = true;
-    } else {
-        m_isValid = false;
-    }
+    bool handled = false;
+    std::visit(overloaded{[](std::nullopt_t) { },
+                          [&](QStyle::ControlElement element) {
+                              switch (element) {
+                              case QStyle::CE_SizeGrip:
+                                  drawBackground(painter);
+                                  handled = true;
+                                  break;
+                              default:
+                                  break;
+                              }
+                          },
+                          [](QStyle::ComplexControl) { },
+                          [](QStyle::PrimitiveElement) { }},
+               what);
+    return handled;
 }
 
-qreal SizeGripElement::pixelMetric(QStyle::PixelMetric pixelMetric) const
+std::optional<qreal> SizeGripElement::pixelMetric([[maybe_unused]] const QStyleOption *option, QStyle::PixelMetric pixelMetric) const
 {
     switch (pixelMetric) {
     case QStyle::PM_SizeGripSize:
-        return width();
+        return propertyWrapper().width();
     default:
         break;
     }
-    return 0;
+    return std::nullopt;
 }
 
-QString SizeGripElement::fallbackElementName([[maybe_unused]] const QStyleOption *opt) const
-{
-    return ElementString::SizeGrip;
-}

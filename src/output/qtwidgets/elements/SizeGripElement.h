@@ -10,36 +10,16 @@ namespace Union
 namespace Widgets
 {
 
-class SizeGripElement;
-
-namespace ElementCache
-{
-namespace detail
-{
-/* clang-format off */
-        template<> struct EnumToType<QStyle::ControlElement, QStyle::CE_SizeGrip> : public TypeHelper<SizeGripElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::ContentsType, QStyle::CT_SizeGrip> : public TypeHelper<SizeGripElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::PixelMetric, QStyle::PM_SizeGripSize> : public TypeHelper<SizeGripElement, QStyleOption>{};
-/* clang-format on */
-}
-}
-
 class SizeGripElement : public AbstractElement
 {
     Q_OBJECT
 
 public:
-    SizeGripElement(const QStyleOption *option, const UnionStyle *style, const QWidget *widget = nullptr);
-    ~SizeGripElement() override;
+    SizeGripElement(const UnionStyle *style, QWidget *widget);
 
     void update(const QStyleOption *option) override;
-    void layout() override;
-    qreal pixelMetric(QStyle::PixelMetric pixelMetric) const override;
-    void draw(QPainter *painter, DrawEnums enums) const override;
-
-private:
-    QString fallbackElementName(const QStyleOption *opt) const override;
-    const QStyleOptionSizeGrip *m_sizeGripOption = nullptr;
+    bool draw(const QStyleOption *option, QPainter *painter, DrawVariant what = std::nullopt) const override;
+    std::optional<qreal> pixelMetric(const QStyleOption *option, QStyle::PixelMetric pixelMetric) const override;
 };
 }
 }

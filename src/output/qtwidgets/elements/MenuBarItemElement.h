@@ -10,36 +10,15 @@ namespace Union
 namespace Widgets
 {
 
-class MenuBarItemElement;
-
-namespace ElementCache
-{
-namespace detail
-{
-/* clang-format off */
-        template<> struct EnumToType<QStyle::ControlElement, QStyle::CE_MenuBarItem> : public TypeHelper<MenuBarItemElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::ContentsType, QStyle::CT_MenuBarItem> : public TypeHelper<MenuBarItemElement, QStyleOption>{};
-/* clang-format on */
-}
-}
-
 class MenuBarItemElement : public AbstractElement
 {
     Q_OBJECT
 
 public:
-    MenuBarItemElement(const QStyleOption *option, const UnionStyle *style, const QWidget *widget = nullptr);
-    ~MenuBarItemElement() override;
+    MenuBarItemElement(const UnionStyle *style, QWidget *widget);
 
     void update(const QStyleOption *option) override;
-    void draw(QPainter *painter, DrawEnums enums) const override;
-    void layout() override;
-
-private:
-    Union::IdentifierList elementHints() const override;
-    void updateSubElementList() override;
-    QString fallbackElementName(const QStyleOption *opt) const override;
-    const QStyleOptionMenuItem *m_menuItemOption = nullptr;
+    bool draw(const QStyleOption *option, QPainter *painter, DrawVariant what = std::nullopt) const override;
 };
 }
 }

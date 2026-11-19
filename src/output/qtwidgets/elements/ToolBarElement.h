@@ -10,58 +10,17 @@ namespace Union
 namespace Widgets
 {
 
-class ToolBarElement;
-
-namespace ElementCache
-{
-namespace detail
-{
-/* clang-format off */
-        template<> struct EnumToType<QStyle::ControlElement, QStyle::CE_ToolBar> : public TypeHelper<ToolBarElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::PrimitiveElement, QStyle::PE_IndicatorToolBarHandle> : public TypeHelper<ToolBarElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::PrimitiveElement, QStyle::PE_IndicatorToolBarSeparator> : public TypeHelper<ToolBarElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::PrimitiveElement, QStyle::PE_PanelToolBar> : public TypeHelper<ToolBarElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::PixelMetric, QStyle::PM_ToolBarSeparatorExtent> : public TypeHelper<ToolBarElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::PixelMetric, QStyle::PM_ToolBarFrameWidth> : public TypeHelper<ToolBarElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::PixelMetric, QStyle::PM_ToolBarHandleExtent> : public TypeHelper<ToolBarElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::PixelMetric, QStyle::PM_ToolBarExtensionExtent> : public TypeHelper<ToolBarElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::PixelMetric, QStyle::PM_ToolBarItemSpacing> : public TypeHelper<ToolBarElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::PixelMetric, QStyle::PM_ToolBarItemMargin> : public TypeHelper<ToolBarElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::PixelMetric, QStyle::PM_ToolBarIconSize> : public TypeHelper<ToolBarElement, QStyleOption>{};
-/* clang-format on */
-}
-}
-
 class ToolBarElement : public AbstractElement
 {
     Q_OBJECT
 
 public:
-    ToolBarElement(const QStyleOption *option, const UnionStyle *style, const QWidget *widget = nullptr);
-    ~ToolBarElement() override;
+    ToolBarElement(const UnionStyle *style, QWidget *widget);
 
     void update(const QStyleOption *option) override;
-    void layout() override;
-    void draw(QPainter *painter, DrawEnums enums) const override;
-    qreal pixelMetric(QStyle::PixelMetric pixelMetric) const override;
-
-private:
-    Union::IdentifierList elementHints() const override;
-    void updateSubElementList() override;
-    QString fallbackElementName(const QStyleOption *opt) const override;
-    void drawHandle(QPainter *painter) const;
-    void drawSeparator(QPainter *painter) const;
-    QRectF handleSeparatorRect(qreal extent) const;
-    const QStyleOptionToolBar *m_toolBarOption = nullptr;
-
-    Union::ElementList m_handleElementList;
-    Union::StylePropertyGroupPtr m_handleProperties;
-    Union::ElementList m_separatorElementList;
-    Union::StylePropertyGroupPtr m_separatorProperties;
-    Union::ElementList m_extensionElementList;
-    Union::StylePropertyGroupPtr m_extensionProperties;
-
-    qreal extent(Union::StylePropertyGroupPtr properties) const;
+    bool draw(const QStyleOption *option, QPainter *painter, DrawVariant what = std::nullopt) const override;
+    std::optional<QRectF> subElementRect(const QStyleOption *option, QStyle::SubElement subElement) const override;
+    std::optional<qreal> pixelMetric(const QStyleOption *option, QStyle::PixelMetric pixelMetric) const override;
 };
 }
 }

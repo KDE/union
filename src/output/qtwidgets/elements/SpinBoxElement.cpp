@@ -7,174 +7,126 @@ using namespace Qt::StringLiterals;
 using namespace Union::Properties;
 using namespace Union::Widgets;
 
-SpinBoxElement::SpinBoxElement(const QStyleOption *option, const UnionStyle *style, const QWidget *widget)
-    : AbstractElement(option, style, widget)
+static TypeMapping::Registration spinboxRegistration{[] {
+    TypeMapping::registerWidgetToElement<SpinBoxElement, QAbstractSpinBox>();
+    TypeMapping::registerFallbackElement<SpinBoxElement, QStyle::ComplexControl, QStyle::CC_SpinBox>();
+    TypeMapping::registerFallbackElement<SpinBoxElement,
+                                         QStyle::PrimitiveElement,
+                                         QStyle::QStyle::PE_IndicatorSpinPlus,
+                                         QStyle::PE_IndicatorSpinUp,
+                                         QStyle::PE_IndicatorSpinMinus,
+                                         QStyle::PE_IndicatorSpinDown>();
+}};
+
+SpinBoxElement::SpinBoxElement(const UnionStyle *style, QWidget *widget)
+    : AbstractElement(style, widget)
     , m_hasButtons(true)
     , m_hasFrame(true)
     , m_usesArrows(true)
 {
-    update(option);
-}
-
-SpinBoxElement::~SpinBoxElement()
-{
+    setFlags(AbstractElementFlag::ContentsSizeIncludesAveragePadding);
 }
 
 void SpinBoxElement::update(const QStyleOption *option)
 {
+    auto e = ensureElement();
+    e->setType(ElementString::SpinBox);
+    if (const auto spinboxOpt = qstyleoption_cast<const QStyleOptionSpinBox *>(option)) {
+        m_hasFrame = spinboxOpt->frame;
+        m_hasButtons = (spinboxOpt->buttonSymbols != QAbstractSpinBox::NoButtons);
+        m_usesArrows = (spinboxOpt->buttonSymbols == QAbstractSpinBox::UpDownArrows);
+        Union::IdentifierList hints;
+        // Force the constrained look, as no other spinbox look will work due to QStyle expectations.
+        hints.append(u"constrained"_s);
+        e->setHints(hints);
+
+        if (!m_increaseIcon) {
+            m_increaseIcon = emplaceChildElement<IndicatorSubElement>(style(), widget());
+            m_increaseIcon->setIcon(style()->unionIcon(properties(), m_usesArrows ? u"arrow-up-symbolic"_s : u"spinbox-increase"_s));
+        }
+        if (!m_decreaseIcon) {
+            m_decreaseIcon = emplaceChildElement<IndicatorSubElement>(style(), widget());
+            m_decreaseIcon->setIcon(style()->unionIcon(properties(), m_usesArrows ? u"arrow-down-symbolic"_s : u"spinbox-decrease"_s));
+        }
+    }
     AbstractElement::update(option);
-    if (const auto newOpt = qstyleoption_cast<const QStyleOptionSpinBox *>(option)) {
-        m_spinBoxOption = newOpt;
+
+    if (m_increaseIcon) {
+        m_increaseIcon->element()->setHint(u"increase"_s);
     }
-    if (m_spinBoxOption) {
-        m_hasFrame = m_spinBoxOption->frame;
-        m_hasButtons = (m_spinBoxOption->buttonSymbols != QAbstractSpinBox::NoButtons);
-        m_usesArrows = (m_spinBoxOption->buttonSymbols == QAbstractSpinBox::UpDownArrows);
+    if (m_decreaseIcon) {
+        m_decreaseIcon->element()->setHint(u"decrease"_s);
     }
-    updateSubElementList();
-    layout();
 }
 
-void SpinBoxElement::draw(QPainter *painter, DrawEnums enums) const
+bool SpinBoxElement::draw(const QStyleOption *option, QPainter *painter, DrawVariant what) const
 {
-    if (!m_isValid) {
-        return;
-    }
+    bool handled = false;
+    std::visit(overloaded{//
+                          [](std::nullopt_t) { },
+                          [](QStyle::ControlElement) { },
+                          [&](QStyle::ComplexControl complex) {
+                              switch (complex) {
+                              case QStyle::CC_SpinBox:
+                                  drawBackground(painter, m_hasFrame ? UnionPainter::Parts::All : UnionPainter::Parts::PanelOnly);
+                                  drawChildren(option, painter);
+                                  handled = true;
+                                  break;
+                              default:
+                                  break;
+                              }
+                          },
+                          [&](QStyle::PrimitiveElement primitive) {
+                              switch (primitive) {
+                              case QStyle::PE_IndicatorSpinPlus:
+                              case QStyle::PE_IndicatorSpinUp:
+                                  if (m_increaseIcon) {
+                                      m_increaseIcon->draw(option, painter, std::nullopt);
+                                      handled = true;
+                                  }
+                                  break;
+                              case QStyle::PE_IndicatorSpinMinus:
+                              case QStyle::PE_IndicatorSpinDown:
+                                  if (m_decreaseIcon) {
+                                      m_decreaseIcon->draw(option, painter, std::nullopt);
+                                      handled = true;
+                                  }
+                                  break;
+                              default:
+                                  break;
+                              }
+                          }},
+               what);
+    return handled;
+}
 
-    switch (enums.ComplexControl) {
-    case QStyle::CC_SpinBox:
-        if (m_hasFrame) {
-            drawBackground(painter);
-        } else {
-            drawPanel(painter);
-        }
-        // For spinbox we need to manually create the indicator buttons
+std::optional<QRectF> SpinBoxElement::subControlRect(const QStyleOption *option, QStyle::SubControl subControl) const
+{
+    switch (subControl) {
+    case QStyle::SC_SpinBoxUp:
         if (m_hasButtons) {
-            // Increase
-            auto up = *m_styleOption;
-            up.rect = subControlRect(QStyle::SC_SpinBoxUp).toRect();
-            m_style->drawPrimitive(m_usesArrows ? QStyle::PE_IndicatorSpinUp : QStyle::PE_IndicatorSpinPlus, &up, painter);
-            // Decrease
-            auto down = *m_styleOption;
-            down.rect = subControlRect(QStyle::SC_SpinBoxDown).toRect();
-            m_style->drawPrimitive(m_usesArrows ? QStyle::PE_IndicatorSpinDown : QStyle::PE_IndicatorSpinMinus, &down, painter);
+            return m_increaseIcon->rect();
+        } else {
+            return QRectF();
         }
-        break;
-    }
-
-    switch (enums.PrimitiveElement) {
-    case QStyle::PE_IndicatorSpinPlus:
-    case QStyle::PE_IndicatorSpinMinus:
-    case QStyle::PE_IndicatorSpinUp:
-    case QStyle::PE_IndicatorSpinDown:
-        drawSpinIndicator(painter, (QStyle::PrimitiveElement)enums.PrimitiveElement);
-        break;
-    }
-}
-
-void SpinBoxElement::updateSubElementList()
-{
-    m_subElementList.clear();
-    m_subElementList.append(ElementString::Indicator);
-}
-
-QSizeF SpinBoxElement::contentsSize(QSizeF contentsSizeFromStyle) const
-{
-    const int frameWidth = m_style->pixelMetric(QStyle::PM_SpinBoxFrameWidth, m_styleOption, m_widget);
-    auto size = contentsSizeFromStyle;
-    size += QSize(2 * frameWidth, 2 * frameWidth);
-    size.rwidth() += padding().left() + padding().right();
-    if (m_hasButtons) {
-        auto topButton = subControlRect(QStyle::SC_SpinBoxUp).size();
-        auto bottomButton = subControlRect(QStyle::SC_SpinBoxDown).size();
-        const auto height = topButton.height() + bottomButton.height();
-        const auto buttonWidth = topButton.expandedTo(bottomButton).width();
-        size.rwidth() += buttonWidth;
-        size.setHeight(height);
-    }
-
-    return size;
-}
-
-QRectF SpinBoxElement::subControlRect(QStyle::SubControl subControl) const
-{
-    if (m_isValid && m_spinBoxOption) {
-        QRectF rect = m_styleOption->rect;
-        // Based on QCommonStyle. We only draw the "constrained" look for now.
-        const QRectF buttonRect = m_layoutMap[ElementString::Indicator].rect;
-        QRectF bgRect = m_spinBoxOption->rect;
-
-        bgRect.setWidth(std::max(bgRect.width(), width()));
-        bgRect.setHeight(std::max(bgRect.height(), height()));
-
-        const bool noButtons = (m_spinBoxOption->buttonSymbols == QAbstractSpinBox::NoButtons);
-        const int y = m_spinBoxOption->rect.y();
-        const int x = m_spinBoxOption->rect.x() + m_spinBoxOption->rect.width() - buttonRect.width();
-
-        if (subControl == QStyle::SC_SpinBoxUp) {
-            rect = noButtons ? QRectF() : QRectF(x, y, buttonRect.width(), buttonRect.height());
+    case QStyle::SC_SpinBoxDown:
+        if (m_hasButtons) {
+            return m_decreaseIcon->rect();
+        } else {
+            return QRectF();
         }
-        if (subControl == QStyle::SC_SpinBoxDown) {
-            rect = noButtons ? QRectF() : QRectF(x, y + buttonRect.height(), buttonRect.width(), buttonRect.height());
-        }
-        if (subControl == QStyle::SC_SpinBoxEditField) {
-            rect = noButtons ? rect : rect.adjusted(0, 0, -buttonRect.width(), 0);
-        }
-        if (subControl == QStyle::SC_SpinBoxFrame) {
-            rect = bgRect;
-        }
-        rect = m_style->visualRect(m_spinBoxOption->direction, m_spinBoxOption->rect, rect);
-        return rect;
-    }
-    return m_style->QCommonStyle::subControlRect(QStyle::CC_SpinBox, qstyleoption_cast<const QStyleOptionSpinBox *>(m_styleOption), subControl, m_widget);
-}
-
-void SpinBoxElement::drawSpinIndicator(QPainter *painter, QStyle::PrimitiveElement primitive) const
-{
-    if (!m_isValid || !m_styleOption) {
-        return;
-    }
-
-    QIcon indicatorIcon;
-    switch (primitive) {
-    case QStyle::PE_IndicatorSpinPlus:
-        indicatorIcon = m_style->unionIcon(m_elementProperties, u"spinbox-increase"_s);
-        break;
-    case QStyle::PE_IndicatorSpinMinus:
-        indicatorIcon = m_style->unionIcon(m_elementProperties, u"spinbox-decrease"_s);
-        break;
-    case QStyle::PE_IndicatorSpinUp:
-        indicatorIcon = m_style->unionIcon(m_elementProperties, u"arrow-up-symbolic"_s);
-        break;
-    case QStyle::PE_IndicatorSpinDown:
-        indicatorIcon = m_style->unionIcon(m_elementProperties, u"arrow-down-symbolic"_s);
-        break;
     default:
-        return;
+        return style()->QCommonStyle::subControlRect(QStyle::CC_SpinBox, qstyleoption_cast<const QStyleOptionSpinBox *>(option), subControl, widget());
     }
-    drawIconAtRect(painter, indicatorIcon, m_styleOption->rect);
 }
 
-Union::IdentifierList SpinBoxElement::elementHints() const
-{
-    Union::IdentifierList hints;
-    // Force the constrained look, as no other spinbox look will work due to QStyle expectations.
-    hints.append(u"constrained"_s);
-    return hints;
-}
-
-qreal SpinBoxElement::pixelMetric(QStyle::PixelMetric pixelMetric) const
+std::optional<qreal> SpinBoxElement::pixelMetric([[maybe_unused]] const QStyleOption *option, QStyle::PixelMetric pixelMetric) const
 {
     switch (pixelMetric) {
     case QStyle::PM_SpinBoxFrameWidth:
-        return averageBorderSize();
+        return propertyWrapper().averageBorderSize();
     default:
         break;
     }
-    return 0;
-}
-
-QString SpinBoxElement::fallbackElementName([[maybe_unused]] const QStyleOption *opt) const
-{
-    return ElementString::SpinBox;
+    return std::nullopt;
 }

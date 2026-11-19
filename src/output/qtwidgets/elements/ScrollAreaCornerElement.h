@@ -10,32 +10,16 @@ namespace Union
 namespace Widgets
 {
 
-class ScrollAreaCornerElement;
-
-namespace ElementCache
-{
-namespace detail
-{
-/* clang-format off */
-        template<> struct EnumToType<QStyle::PrimitiveElement, QStyle::PE_PanelScrollAreaCorner> : public TypeHelper<ScrollAreaCornerElement, QStyleOption>{};
-/* clang-format on */
-}
-}
-
 class ScrollAreaCornerElement : public AbstractElement
 {
     Q_OBJECT
 
 public:
-    ScrollAreaCornerElement(const QStyleOption *option, const UnionStyle *style, const QWidget *widget = nullptr);
-    ~ScrollAreaCornerElement() override;
+    ScrollAreaCornerElement(const UnionStyle *style, QWidget *widget);
 
     void update(const QStyleOption *option) override;
-    void layout() override;
-    void draw(QPainter *painter, DrawEnums enums) const override;
+    bool draw(const QStyleOption *option, QPainter *painter, DrawVariant what = std::nullopt) const override;
 
-private:
-    QString fallbackElementName(const QStyleOption *opt) const override;
 };
 }
 }

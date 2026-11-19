@@ -30,21 +30,6 @@ void IndicatorSubElement::setIcon(const QIcon &icon)
     markDirty();
 }
 
-// QSize IndicatorSubElement::size() const
-// {
-//     return m_size;
-// }
-//
-// void IndicatorSubElement::setSize(QSize size)
-// {
-//     if (size == m_size) {
-//         return;
-//     }
-//
-//     m_size = size;
-//     markDirty();
-// }
-
 void IndicatorSubElement::update(const QStyleOption *option)
 {
     auto e = ensureElement();

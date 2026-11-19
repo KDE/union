@@ -3,50 +3,45 @@
 
 #include "RubberBandElement.h"
 
+#include <QRubberBand>
+#include <QStyleOptionRubberBand>
+
 using namespace Qt::StringLiterals;
 using namespace Union::Widgets;
 
-RubberBandElement::RubberBandElement(const QStyleOption *option, const UnionStyle *style, const QWidget *widget)
-    : AbstractElement(option, style, widget)
-{
-    update(option);
-}
+static TypeMapping::Registration rubberbandRegistration{[] {
+    TypeMapping::registerWidgetToElement<RubberBandElement, QRubberBand>();
+    TypeMapping::registerFallbackElement<RubberBandElement, QStyle::ControlElement, QStyle::CE_RubberBand>();
+}};
 
-RubberBandElement::~RubberBandElement()
+RubberBandElement::RubberBandElement(const UnionStyle *style, QWidget *widget)
+    : AbstractElement(style, widget)
 {
 }
 
 void RubberBandElement::update(const QStyleOption *option)
 {
+    auto e = ensureElement();
+    e->setType(ElementString::RubberBand);
     AbstractElement::update(option);
-    layout();
 }
 
-void RubberBandElement::draw(QPainter *painter, DrawEnums enums) const
+bool RubberBandElement::draw([[maybe_unused]] const QStyleOption *option, QPainter *painter, DrawVariant what) const
 {
-    if (!m_isValid) {
-        return;
-    }
-
-    switch (enums.ControlElement) {
-    case QStyle::CE_RubberBand:
-        drawBackground(painter);
-        break;
-    }
-}
-
-void RubberBandElement::layout()
-{
-    m_elementList = prepareElements(m_styleOption, m_widget, {ElementString::RubberBand});
-    if (!m_elementList.isEmpty()) {
-        m_elementProperties = queryProperties(m_elementList);
-        m_isValid = true;
-    } else {
-        m_isValid = false;
-    }
-}
-
-QString RubberBandElement::fallbackElementName([[maybe_unused]] const QStyleOption *opt) const
-{
-    return ElementString::RubberBand;
+    bool handled = false;
+    std::visit(overloaded{[](std::nullopt_t) { },
+                          [&](QStyle::ControlElement element) {
+                              switch (element) {
+                              case QStyle::CE_RubberBand:
+                                  drawBackground(painter);
+                                  handled = true;
+                                  break;
+                              default:
+                                  break;
+                              }
+                          },
+                          [](QStyle::ComplexControl) { },
+                          [](QStyle::PrimitiveElement) { }},
+               what);
+    return handled;
 }

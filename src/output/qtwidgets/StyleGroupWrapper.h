@@ -41,6 +41,8 @@ public:
 
     QSizeF iconSize() const;
 
+    QMarginsF margins() const;
+
     int textFlags(Qt::LayoutDirection direction) const;
     // QString elidedText(const QString &text, const QRectF &textRect, ) const;
 

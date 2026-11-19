@@ -3,76 +3,54 @@
 
 #include "StatusBarElement.h"
 
+#include <QStatusBar>
+
 using namespace Qt::StringLiterals;
 using namespace Union::Widgets;
 
-StatusBarElement::StatusBarElement(const QStyleOption *option, const UnionStyle *style, const QWidget *widget)
-    : AbstractElement(option, style, widget)
-{
-    update(option);
-}
-
-StatusBarElement::~StatusBarElement()
+static TypeMapping::Registration statusbarRegistration{[] {
+    TypeMapping::registerWidgetToElement<StatusBarElement, QStatusBar>();
+    TypeMapping::registerFallbackElement<StatusBarElement, QStyle::PrimitiveElement, QStyle::PE_PanelStatusBar, QStyle::PE_FrameStatusBarItem>();
+}};
+StatusBarElement::StatusBarElement(const UnionStyle *style, QWidget *widget)
+    : AbstractElement(style, widget)
 {
 }
 
 void StatusBarElement::update(const QStyleOption *option)
 {
+    auto e = ensureElement();
+    e->setType(ElementString::StatusBar);
+
+    if (!m_item) {
+        m_item = emplaceChildElement<IndicatorSubElement>(style(), widget(), ElementString::Item);
+    }
+
     AbstractElement::update(option);
-    updateSubElementList();
-    layout();
 }
 
-void StatusBarElement::draw(QPainter *painter, DrawEnums enums) const
+bool StatusBarElement::draw([[maybe_unused]] const QStyleOption *option, QPainter *painter, DrawVariant what) const
 {
-    if (!m_isValid) {
-        return;
-    }
-    switch (enums.PrimitiveElement) {
-    case QStyle::PE_PanelStatusBar:
-        drawBackground(painter);
-        break;
-    case QStyle::PE_FrameStatusBarItem:
-        drawItem(painter);
-        break;
-    }
-}
-
-void StatusBarElement::updateSubElementList()
-{
-    m_subElementList = {ElementString::Item};
-}
-
-void StatusBarElement::layout()
-{
-    // Background and content (items inside statusbar) is separate
-    m_elementList = prepareElements(m_styleOption, m_widget);
-    if (!m_elementList.isEmpty()) {
-        m_elementProperties = queryProperties(m_elementList);
-        m_layoutMap = layoutMap(m_styleOption, m_subElementList);
-    }
-
-    m_contentElementList = prepareElements(m_styleOption, m_widget, m_subElementList);
-    if (!m_contentElementList.isEmpty()) {
-        m_contentProperties = queryProperties(m_contentElementList);
-        m_isValid = true;
-    } else {
-        m_isValid = false;
-        qCWarning(UNION_QTWIDGETS) << "Could not find elementlist for this element!";
-    }
-}
-
-void StatusBarElement::drawItem(QPainter *painter) const
-{
-    if (!m_styleOption) {
-        return;
-    }
-    UnionPainter unionPainter(painter, m_contentProperties);
-    unionPainter.setRect(m_styleOption->rect);
-    unionPainter.draw();
-}
-
-QString StatusBarElement::fallbackElementName([[maybe_unused]] const QStyleOption *opt) const
-{
-    return ElementString::StatusBar;
+    bool handled = false;
+    std::visit(overloaded{[](std::nullopt_t) { },
+                          [](QStyle::ControlElement) { },
+                          [](QStyle::ComplexControl) { },
+                          [&](QStyle::PrimitiveElement primitive) {
+                              switch (primitive) {
+                              case QStyle::PE_PanelStatusBar:
+                                  drawBackground(painter);
+                                  handled = true;
+                                  break;
+                              case QStyle::PE_FrameStatusBarItem:
+                                  if (m_item) {
+                                      m_item->draw(option, painter, what);
+                                      handled = true;
+                                  }
+                                  break;
+                              default:
+                                  break;
+                              }
+                          }},
+               what);
+    return handled;
 }

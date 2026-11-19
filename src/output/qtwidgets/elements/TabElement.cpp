@@ -3,320 +3,293 @@
 
 #include "TabElement.h"
 
+#include "IconSubElement.h"
+#include "IndicatorSubElement.h"
+#include "TextSubElement.h"
+
 using namespace Qt::StringLiterals;
 using namespace Union::Properties;
 using namespace Union::Widgets;
 
-TabElement::TabElement(const QStyleOption *option, const UnionStyle *style, const QWidget *widget)
-    : AbstractElement(option, style, widget)
-    , m_isVertical(false)
-    , m_isStatic(false)
-    , m_shape(QTabBar::Shape::RoundedNorth)
-    , m_leftButtonSize(QSize())
-    , m_rightButtonSize(QSize())
+static TypeMapping::Registration tabRegistration{[] {
+    TypeMapping::registerFallbackElement<TabElement, QStyle::PrimitiveElement, QStyle::PE_IndicatorTabClose>();
+}};
+
+TabElement::TabElement(const UnionStyle *style, QWidget *widget)
+    : AbstractElement(style, widget)
 {
-    setFlag(AbstractElementFlag::ContentsSizeIncludesAveragePadding);
-    setFlag(AbstractElementFlag::DrawMnemonics);
-    update(option);
 }
 
-TabElement::~TabElement()
+void TabElement::setImmutable(bool immutable)
 {
+    m_isImmutable = immutable;
+}
+
+void Union::Widgets::TabElement::setDirection(Direction direction)
+{
+    m_direction = direction;
 }
 
 void TabElement::update(const QStyleOption *option)
 {
-    AbstractElement::update(option);
-    if (const auto newOpt = qstyleoption_cast<const QStyleOptionTab *>(option)) {
-        m_tabOption = newOpt;
+    auto e = ensureElement();
+    e->setType(ElementString::Tab);
+
+    e->setHint(u"immutable"_s, m_isImmutable);
+
+    if (!option) {
+        return AbstractElement::update(option);
     }
 
-    if (m_tabOption) {
-        m_shape = m_tabOption->shape;
-        m_isVertical = m_tabOption->shape == QTabBar::RoundedEast || m_tabOption->shape == QTabBar::RoundedWest || m_tabOption->shape == QTabBar::TriangularEast
-            || m_tabOption->shape == QTabBar::TriangularWest;
+    auto tabOption = qstyleoption_cast<const QStyleOptionTab *>(option);
+    if (tabOption) {
+        withFirstChild<TextSubElement>(!tabOption->text.isEmpty(), [&](auto element) {
+            element->setText(tabOption->text);
+        });
 
-        if (const auto tabBar = qobject_cast<const QTabBar *>(m_widget)) {
-            m_isStatic = m_tabOption->documentMode && tabBar && !tabBar->tabsClosable() && !tabBar->isMovable() && (tabBar->expanding() || m_isVertical);
-        } else {
-            m_isStatic = false;
+        withFirstChild<IconSubElement>(!tabOption->icon.isNull(), [&](auto element) {
+            element->setIcon(tabOption->icon);
+            element->setSize(tabOption->iconSize);
+        });
+
+        e->setHint(u"first"_s, tabOption->position == QStyleOptionTab::Beginning);
+        e->setHint(u"last"_s, tabOption->position == QStyleOptionTab::End);
+
+        m_leftButtonSize = tabOption->leftButtonSize;
+        m_rightButtonSize = tabOption->rightButtonSize;
+
+        auto tabBar = qobject_cast<QTabBar *>(widget());
+        if (tabBar) {
+            if (tabBar->tabsClosable()) {
+                auto indicator = firstChildOfType<IndicatorSubElement>();
+                if (!indicator) {
+                    emplaceChildElement<IndicatorSubElement>(style(), widget(), ElementString::CloseButton);
+                }
+            } else {
+                removeChildElement(firstChildOfType<IndicatorSubElement>());
+            }
         }
-
-        setIcon(m_tabOption->icon);
-        setText(m_tabOption->text);
-
-        m_leftButtonSize = m_tabOption->leftButtonSize;
-        m_rightButtonSize = m_tabOption->rightButtonSize;
-    } else if (m_styleOption) {
-        m_leftButtonSize = m_styleOption->rect.size();
-        m_rightButtonSize = m_styleOption->rect.size();
+    } else {
+        auto indicator = firstChildOfType<IndicatorSubElement>();
+        if (indicator) {
+            indicator->element()->setStates(states(option));
+            indicator->update(option);
+            return;
+        }
     }
 
-    updateSubElementList();
-    layout();
+    AbstractElement::update(option);
 }
 
-void TabElement::draw(QPainter *painter, DrawEnums enums) const
+void TabElement::doLayout()
 {
-    if (!m_isValid || !m_styleOption) {
-        return;
+    auto l = layout();
+    auto r = rect();
+    if (m_direction == Direction::Top || m_direction == Direction::Bottom) {
+        l.layout(this);
+    } else {
+        r = QRectF{r.x(), r.y(), r.height(), r.width()};
+        l.layout(this, r);
     }
 
+    const auto children = childElements();
+    for (auto child : children) {
+        child->setRect(UnionStyle::visualRect(direction(), r, l.m_layoutMap.value(child).rect));
+    }
+}
+
+bool TabElement::draw(const QStyleOption *option, QPainter *painter, DrawVariant what) const
+{
     // Rotate the painter if needed, remember to restore after
     // TODO: Tab buttons have some issues with shadows on vertical tabs
     // The effect painter gets upset at saveAndRotatePainter
     auto saveAndRotatePainter = [this](QPainter *painter) {
         painter->save();
-        QRect tabRect = m_styleOption->rect;
-        if (m_isVertical) {
-            int newX, newY, newRot;
-            if (m_shape == QTabBar::RoundedEast || m_shape == QTabBar::TriangularEast) {
-                newX = tabRect.width() + tabRect.x();
-                newY = tabRect.y();
-                newRot = 90;
-            } else {
-                newX = tabRect.x();
-                newY = tabRect.y() + tabRect.height();
-                newRot = -90;
-            }
-            QTransform m = QTransform::fromTranslate(newX, newY);
-            m.rotate(newRot);
-            painter->setTransform(m, true);
+
+        if (m_direction == Direction::Top || m_direction == Direction::Bottom) {
+            return;
         }
+
+        auto tabRect = rect();
+        qreal newX = 0.0;
+        qreal newY = 0.0;
+        qreal rotation = 0.0;
+
+        if (m_direction == Direction::Right) {
+            newX = tabRect.width() + tabRect.y();
+            newY = tabRect.y();
+            rotation = 90;
+        } else {
+            newX = -tabRect.y();
+            newY = tabRect.y() + tabRect.height();
+            rotation = -90;
+        }
+        QTransform m = QTransform::fromTranslate(newX, newY);
+        m.rotate(rotation);
+        painter->setTransform(m, true);
     };
 
-    switch (enums.ControlElement) {
-    case QStyle::CE_TabBarTab:
-        drawBackground(painter);
-        saveAndRotatePainter(painter);
-        drawIcon(painter);
-        drawText(painter);
-        drawIndicator(painter);
-        painter->restore();
-        break;
-    case QStyle::CE_TabBarTabShape:
-        drawBackground(painter);
-        break;
-    case QStyle::CE_TabBarTabLabel:
-        saveAndRotatePainter(painter);
-        drawIcon(painter);
-        drawText(painter);
-        painter->restore();
-        break;
-    }
+    bool handled = false;
+
+    /* clang-format off */
+    std::visit(overloaded {
+        [](std::nullopt_t) { },
+        [](QStyle::ComplexControl) { },
+        [&](QStyle::ControlElement controlElement) {
+            switch (controlElement) {
+            case QStyle::CE_TabBarTab: {
+                drawBackground(painter);
+                saveAndRotatePainter(painter);
+                // Skip painting the indicator, as it is handled by PE_IndicatorTabClose below.
+                drawChildren<IconSubElement>(option, painter);
+                drawChildren<TextSubElement>(option, painter);
+                painter->restore();
+                handled = true;
+                break;
+            }
+            case QStyle::CE_TabBarTabShape:
+                drawBackground(painter);
+                handled = true;
+                break;
+            case QStyle::CE_TabBarTabLabel:
+                saveAndRotatePainter(painter);
+                drawChildren<IconSubElement>(option, painter);
+                drawChildren<TextSubElement>(option, painter);
+                painter->restore();
+                handled = true;
+                break;
+            default:
+                break;
+            }
+        },
+        [&](QStyle::PrimitiveElement primitive) {
+            if (primitive == QStyle::PE_IndicatorTabClose) {
+                auto indicator = firstChildOfType<IndicatorSubElement>();
+                if (!indicator) {
+                    return;
+                }
+
+                // We get a painter in indicator coordinates for painting the indicator, but
+                // the indicator's rect is in tabbar coordinates. This means we need to adjust
+                // drawing to account for the translation by using 0 as position.
+                // We also need to handle rotation of the painter, but slightly differently from
+                // saveAndRotatePainter as we need to just rotate around the center.
+                painter->save();
+                auto indicatorSize = indicator->rect().size();
+                if (m_direction == Direction::Left || m_direction == Direction::Right) {
+                    painter->translate(indicatorSize.width() / 2, indicatorSize.height() / 2);
+                    if (m_direction == Direction::Left) {
+                        painter->rotate(-90);
+                    } else if (m_direction == Direction::Right) {
+                        painter->rotate(90);
+                    }
+                    painter->translate(-indicatorSize.width() / 2, -indicatorSize.height() / 2);
+                }
+
+                indicator->drawAtRect(painter, QRectF{QPointF{0, 0}, indicatorSize});
+                painter->restore();
+                handled = true;
+            }
+        }
+    }, what);
+    /* clang-format on */
+
+    return handled;
 }
 
-void TabElement::drawText(QPainter *painter) const
+std::optional<QSizeF> TabElement::contentsSize([[maybe_unused]] const QStyleOption *option, QSizeF contentsSizeFromStyle, QStyle::ContentsType contentsType) const
 {
-    if (hasText() && m_isValid) {
-        auto textContainer = m_style->subElementRect(QStyle::SE_TabBarTabText, m_styleOption, m_widget);
-        auto alignment = m_layoutMap[ElementString::Text].horizontalAlignment;
-        auto textRect = m_layoutMap[ElementString::Text].rect;
-
-        switch (alignment) {
-        case Alignment::Unspecified:
-        case Alignment::Start:
-            textRect.moveLeft(textContainer.left());
-            break;
-        case Alignment::End:
-            textRect.moveRight(textContainer.right());
-            break;
-        case Alignment::Center:
-        case Alignment::Fill:
-        case Alignment::StackCenter:
-        case Alignment::StackFill:
-            textRect.moveCenter(textContainer.center());
-            break;
-        }
-        drawTextAtRect(painter, m_text, visualRect(textRect));
-    }
-}
-
-void TabElement::updateSubElementList()
-{
-    m_subElementList.clear();
-    if (hasIcon()) {
-        m_subElementList.append(ElementString::Icon);
-    }
-    if (hasText()) {
-        m_subElementList.append(ElementString::Text);
-    }
-}
-
-void TabElement::layout()
-{
-    if (m_subElementList.isEmpty() || !m_styleOption) {
-        m_isValid = false;
-        return;
+    if (contentsType != QStyle::CT_TabBarTab) {
+        return std::nullopt;
     }
 
-    m_elementList = prepareElements(m_styleOption, m_widget, {ElementString::Tab});
-    if (!m_elementList.isEmpty()) {
-        m_elementProperties = queryProperties(m_elementList);
-        QRect tabRect = m_styleOption->rect;
-        // Reset the coordinates for vertical tabs
-        if (m_isVertical) {
-            tabRect.setRect(0, 0, tabRect.height(), tabRect.width());
-        }
+    // QTabBar adds hardcoded spacing between elements. First thing we need to do
+    // is replace that with the actual spacing we use.
+    auto hardcodedSpacing = 0;
+    const auto spacing = propertyWrapper().spacing();
+    auto actualSpacing = 0;
+    if (!m_leftButtonSize.isEmpty()) {
+        hardcodedSpacing += 4;
+        actualSpacing += spacing;
+    }
+    if (!m_rightButtonSize.isEmpty()) {
+        hardcodedSpacing += 4;
+        actualSpacing += spacing;
+    }
+    if (firstChildOfType<IconSubElement>()) {
+        hardcodedSpacing += 4;
+        actualSpacing += spacing;
+    }
 
-        // Leave space for the left and right button{
-        if (!m_rightButtonSize.isEmpty()) {
-            tabRect.setLeft(tabRect.left() + spacing() + (m_isVertical ? m_leftButtonSize.height() : m_leftButtonSize.width()));
-        }
-        if (!m_rightButtonSize.isEmpty()) {
-            tabRect.setRight(tabRect.right() - spacing() - (m_isVertical ? m_rightButtonSize.height() : m_rightButtonSize.width()));
-        }
-
-        // Needed for positioning the text and icon properly
-        if (m_tabOption) {
-            auto subopt = *m_tabOption;
-            subopt.rect = tabRect;
-            m_layoutMap = layoutMap(&subopt, m_subElementList);
-        } else {
-            m_layoutMap = layoutMap(m_styleOption, m_subElementList);
-        }
-        m_isValid = true;
+    if (m_direction == Direction::Top || m_direction == Direction::Bottom) {
+        contentsSizeFromStyle.rwidth() += actualSpacing - hardcodedSpacing;
     } else {
-        m_isValid = false;
+        contentsSizeFromStyle.rheight() += actualSpacing - hardcodedSpacing;
     }
+
+    return propertyWrapper().adjustSize(contentsSizeFromStyle, true);
 }
 
-QSizeF TabElement::contentsSize(QSizeF contentsSizeFromStyle) const
+std::optional<QRectF> TabElement::subElementRect([[maybe_unused]] const QStyleOption *option, QStyle::SubElement element) const
 {
-    // Follow what Breeze does here
-    if (m_isValid && m_styleOption) {
-        const bool leftButton = !m_leftButtonSize.isEmpty();
-        const bool rightButton = !m_rightButtonSize.isEmpty();
-        const bool text = hasText();
-        const bool icon = hasIcon();
-        const qreal offset = spacing();
-
-        // calculate width increment for horizontal tabs
-        int widthIncrement = 0;
-        if (icon && !(text || leftButton || rightButton)) {
-            widthIncrement -= offset;
+    switch (element) {
+    case QStyle::SE_TabBarTabText: {
+        auto text = firstChildOfType<TextSubElement>();
+        if (text) {
+            return text->rect();
         }
-        if (text && icon) {
-            widthIncrement += offset;
+        break;
+    }
+    case QStyle::SE_TabBarTabRightButton: {
+        auto indicator = firstChildOfType<IndicatorSubElement>();
+        if (indicator) {
+            auto r = indicator->rect();
+            auto tabRect = rect();
+            switch (m_direction) {
+            case Direction::Top:
+            case Direction::Bottom:
+                return r;
+            case Direction::Left: {
+                qreal x = r.y() - tabRect.y();
+                qreal y = (tabRect.height() - r.x() - r.height()) + tabRect.y();
+                r.moveTopLeft(QPointF{x, y});
+                return r;
+            }
+            case Direction::Right:
+                qreal x = r.y() - tabRect.y();
+                qreal y = r.x() + tabRect.y();
+                r.moveTopLeft(QPointF{x, y});
+                return r;
+            }
         }
-        if (leftButton && (text || icon)) {
-            widthIncrement += offset;
-        }
-        if (rightButton && (text || icon || leftButton)) {
-            widthIncrement += offset;
-        }
-
-        // add margins
-        auto size = contentsSizeFromStyle;
-
-        if (m_isVertical) {
-            size.rheight() += widthIncrement;
-        } else {
-            size.rwidth() += widthIncrement;
-        }
-        size = size.expandedTo(propertySize());
-
-        return applyPaddingToSize(size);
+        break;
     }
-
-    return contentsSizeFromStyle;
-}
-
-QRectF TabElement::subElementRect(QStyle::SubElement element) const
-{
-    return m_style->QCommonStyle::subElementRect(element, m_styleOption, m_widget);
-}
-
-// Padding of the tab content and the edge, only one value is taken so take the average
-int TabElement::hSpace() const
-{
-    if (m_isValid) {
-        auto pad = padding();
-        return (pad.left() + pad.right()) / 2;
-    }
-    return 0;
-}
-
-int TabElement::vSpace() const
-{
-    if (m_isValid) {
-        auto pad = padding();
-        return (pad.top() + pad.bottom()) / 2;
-    }
-    return 0;
-}
-
-Union::Element::States TabElement::elementStates() const
-{
-    auto states = AbstractElement::elementStates();
-    states.setFlag(Union::Element::State::Highlighted, false);
-    states.setFlag(Union::Element::State::Checked, m_styleOption->state.testFlag(QStyle::State_Selected));
-    return states;
-}
-
-Union::IdentifierVariantHash TabElement::elementAttributes() const
-{
-    Union::IdentifierVariantHash map;
-
-    const bool top = m_shape == QTabBar::RoundedNorth || m_shape == QTabBar::TriangularNorth;
-    const bool bottom = m_shape == QTabBar::RoundedSouth || m_shape == QTabBar::TriangularSouth;
-    const bool left = m_shape == QTabBar::RoundedWest || m_shape == QTabBar::TriangularWest;
-    const bool right = m_shape == QTabBar::RoundedEast || m_shape == QTabBar::TriangularEast;
-
-    if (top) {
-        map[u"direction"_s] = QVariant(u"top"_s);
-    }
-    if (bottom) {
-        map[u"direction"_s] = QVariant(u"bottom"_s);
-    }
-    if (left) {
-        map[u"direction"_s] = QVariant(u"left"_s);
-    }
-    if (right) {
-        map[u"direction"_s] = QVariant(u"right"_s);
-    }
-
-    if (hasIcon() && !hasText()) {
-        map[u"display"_s] = QVariant(u"icon-only"_s);
-    }
-    if (!hasIcon() && hasText()) {
-        map[u"display"_s] = QVariant(u"text-only"_s);
-    }
-
-    return map;
-}
-
-Union::IdentifierList TabElement::elementHints() const
-{
-    Union::IdentifierList hints;
-    if (m_isStatic) {
-        hints.append(u"immutable"_s);
-    }
-    const auto tabBar = qobject_cast<const QTabBar *>(m_widget);
-    if (m_tabOption && tabBar) {
-        if (m_tabOption->tabIndex == 0) {
-            hints.append(u"first"_s);
-        } else if (m_tabOption->tabIndex == tabBar->count() - 1) {
-            hints.append(u"last"_s);
-        }
-    }
-    return hints;
-}
-
-qreal TabElement::pixelMetric(QStyle::PixelMetric pixelMetric) const
-{
-    switch (pixelMetric) {
-    case QStyle::PM_TabBarTabHSpace:
-        return hSpace();
-    case QStyle::PM_TabBarTabVSpace:
-        return vSpace();
     default:
         break;
     }
-    return 0;
+
+    return std::nullopt;
 }
 
-QString TabElement::fallbackElementName([[maybe_unused]] const QStyleOption *opt) const
+Union::Element::States TabElement::states(const QStyleOption *option) const
 {
-    return ElementString::Tab;
+    auto states = AbstractElement::states(option);
+    states.setFlag(Union::Element::State::Highlighted, false);
+    states.setFlag(Union::Element::State::Checked, option->state.testFlag(QStyle::State_Selected));
+    return states;
+}
+
+std::optional<qreal> TabElement::pixelMetric([[maybe_unused]] const QStyleOption *option, QStyle::PixelMetric pixelMetric) const
+{
+    switch (pixelMetric) {
+    case QStyle::PM_TabBarTabHSpace: {
+        return propertyWrapper().averageHPadding() * 2;
+    }
+    case QStyle::PM_TabBarTabVSpace: {
+        return propertyWrapper().averageVPadding() * 2;
+    }
+    default:
+        break;
+    }
+    return std::nullopt;
 }

@@ -4,42 +4,24 @@
 #pragma once
 
 #include "AbstractElement.h"
+#include "IndicatorSubElement.h"
 
 namespace Union
 {
 namespace Widgets
 {
-class StatusBarElement;
-
-namespace ElementCache
-{
-namespace detail
-{
-/* clang-format off */
-        template<> struct EnumToType<QStyle::PrimitiveElement, QStyle::PE_PanelStatusBar> : public TypeHelper<StatusBarElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::PrimitiveElement, QStyle::PE_FrameStatusBarItem> : public TypeHelper<StatusBarElement, QStyleOption>{};
-/* clang-format on */
-}
-}
-
 class StatusBarElement : public AbstractElement
 {
     Q_OBJECT
 
 public:
-    StatusBarElement(const QStyleOption *option, const UnionStyle *style, const QWidget *widget = nullptr);
-    ~StatusBarElement() override;
+    StatusBarElement(const UnionStyle *style, QWidget *widget);
 
     void update(const QStyleOption *option) override;
-    void layout() override;
-    void draw(QPainter *painter, DrawEnums enums) const override;
+    bool draw(const QStyleOption *option, QPainter *painter, DrawVariant what = std::nullopt) const override;
 
 private:
-    void drawItem(QPainter *painter) const;
-    QString fallbackElementName(const QStyleOption *opt) const override;
-    void updateSubElementList() override;
-    Union::ElementList m_contentElementList;
-    Union::StylePropertyGroupPtr m_contentProperties = nullptr;
+    std::shared_ptr<IndicatorSubElement> m_item;
 };
 }
 }

@@ -5,46 +5,32 @@
 
 #include "AbstractElement.h"
 
+#include "TabElement.h"
+
 namespace Union
 {
 namespace Widgets
 {
-
-class TabWidgetElement;
-
-namespace ElementCache
-{
-namespace detail
-{
-/* clang-format off */
-        template<> struct EnumToType<QStyle::PrimitiveElement, QStyle::PE_FrameTabWidget> : public TypeHelper<TabWidgetElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::ContentsType, QStyle::CT_TabWidget> : public TypeHelper<TabWidgetElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::SubElement, QStyle::SE_TabWidgetLeftCorner> : public TypeHelper<TabWidgetElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::SubElement, QStyle::SE_TabWidgetRightCorner> : public TypeHelper<TabWidgetElement, QStyleOption>{};
-        /* clang-format on */
-}
-}
 
 class TabWidgetElement : public AbstractElement
 {
     Q_OBJECT
 
 public:
-    TabWidgetElement(const QStyleOption *option, const UnionStyle *style, const QWidget *widget = nullptr);
-    ~TabWidgetElement() override;
+    TabWidgetElement(const UnionStyle *style, QWidget *widget);
 
     void update(const QStyleOption *option) override;
-    void draw(QPainter *painter, DrawEnums enums) const override;
-    QRectF subElementRect(QStyle::SubElement element) const override;
+    bool draw(const QStyleOption *option, QPainter *painter, DrawVariant what = std::nullopt) const override;
+    std::optional<QRectF> subElementRect(const QStyleOption *option, QStyle::SubElement element) const override;
+    std::optional<qreal> pixelMetric(const QStyleOption *option, QStyle::PixelMetric pixelMetric) const override;
 
 private:
-    Union::IdentifierVariantHash elementAttributes() const override;
-    QString fallbackElementName(const QStyleOption *opt) const override;
-
-    const QStyleOptionTabWidgetFrame *m_tabFrameOption = nullptr;
-
-    QTabBar::Shape m_shape;
-    bool m_isVertical;
+    TabElement::Direction m_tabDirection = TabElement::Direction::Top;
+    // QTabBar::Shape m_shape;
+    // bool m_isVertical;
+    QSizeF m_tabBarSize;
+    QSizeF m_leftCornerSize;
+    QSizeF m_rightCornerSize;
 };
 
 }

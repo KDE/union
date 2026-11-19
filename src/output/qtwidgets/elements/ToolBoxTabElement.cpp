@@ -3,99 +3,74 @@
 
 #include "ToolBoxTabElement.h"
 
+#include <QToolBox>
+
+#include "IconSubElement.h"
+#include "TextSubElement.h"
+
 using namespace Qt::StringLiterals;
 using namespace Union::Widgets;
 
-ToolBoxTabElement::ToolBoxTabElement(const QStyleOption *option, const UnionStyle *style, const QWidget *widget)
-    : AbstractElement(option, style, widget)
+static TypeMapping::Registration toolboxRegistration{[] {
+    TypeMapping::registerWidgetToElement<ToolBoxTabElement, QToolBox>();
+    TypeMapping::
+        registerFallbackElement<ToolBoxTabElement, QStyle::ControlElement, QStyle::CE_ToolBoxTabShape, QStyle::CE_ToolBoxTabLabel, QStyle::CE_ToolBoxTab>();
+}};
+
+ToolBoxTabElement::ToolBoxTabElement(const UnionStyle *style, QWidget *widget)
+    : AbstractElement(style, widget)
 {
     setFlag(AbstractElementFlag::DrawMnemonics);
-    update(option);
-}
-
-ToolBoxTabElement::~ToolBoxTabElement()
-{
 }
 
 void ToolBoxTabElement::update(const QStyleOption *option)
 {
+    auto e = ensureElement();
+    e->setType(ElementString::Tab);
+    if (const auto toolboxOption = qstyleoption_cast<const QStyleOptionToolBox *>(option)) {
+        withFirstChild<IconSubElement>(!toolboxOption->icon.isNull(), [&](auto element) {
+            element->setIcon(toolboxOption->icon);
+        });
+        withFirstChild<TextSubElement>(!toolboxOption->text.isEmpty(), [&](auto element) {
+            element->setText(toolboxOption->text);
+        });
+    }
     AbstractElement::update(option);
-    if (const auto newOpt = qstyleoption_cast<const QStyleOptionToolBox *>(option)) {
-        m_toolBoxOption = newOpt;
-    }
-    if (m_toolBoxOption) {
-        setIcon(m_toolBoxOption->icon);
-        setText(m_toolBoxOption->text);
-    }
-    updateSubElementList();
-    layout();
 }
 
-void ToolBoxTabElement::draw(QPainter *painter, DrawEnums enums) const
+bool ToolBoxTabElement::draw(const QStyleOption *option, QPainter *painter, DrawVariant what) const
 {
-    if (!m_isValid) {
-        return;
-    }
-
-    switch (enums.ControlElement) {
-    case QStyle::CE_ToolBoxTabShape:
-        drawBackground(painter);
-        break;
-    case QStyle::CE_ToolBoxTabLabel:
-        drawIcon(painter);
-        drawText(painter);
-        break;
-    case QStyle::CE_ToolBoxTab:
-        drawBackground(painter);
-        drawIcon(painter);
-        drawText(painter);
-        break;
-    }
+    bool handled = false;
+    std::visit(overloaded{[](std::nullopt_t) { },
+                          [](QStyle::ComplexControl) { },
+                          [&](QStyle::ControlElement controlElement) {
+                              switch (controlElement) {
+                              case QStyle::CE_ToolBoxTabShape:
+                                  drawBackground(painter);
+                                  handled = true;
+                                  break;
+                              case QStyle::CE_ToolBoxTabLabel:
+                                  drawChildren(option, painter);
+                                  handled = true;
+                                  break;
+                              case QStyle::CE_ToolBoxTab:
+                                  drawBackground(painter);
+                                  drawChildren(option, painter);
+                                  handled = true;
+                                  break;
+                              default:
+                                  break;
+                              }
+                          },
+                          [](QStyle::PrimitiveElement) { }},
+               what);
+    return handled;
 }
 
-void ToolBoxTabElement::updateSubElementList()
+std::optional<QRectF> ToolBoxTabElement::subElementRect([[maybe_unused]] const QStyleOption *option, QStyle::SubElement element) const
 {
-    m_subElementList.clear();
-    if (hasIcon()) {
-        m_subElementList.append(ElementString::Icon);
+    if (element == QStyle::SE_ToolBoxTabContents) {
+        return rect();
     }
-    if (hasText()) {
-        m_subElementList.append(ElementString::Text);
-    }
-}
-
-void ToolBoxTabElement::layout()
-{
-    if (m_subElementList.isEmpty()) {
-        m_isValid = false;
-        return;
-    }
-    m_elementList = prepareElements(m_styleOption, m_widget, {ElementString::ToolBox, ElementString::Tab});
-    if (!m_elementList.isEmpty()) {
-        m_elementProperties = queryProperties(m_elementList);
-        m_layoutMap = layoutMap(m_styleOption, m_subElementList);
-        m_isValid = true;
-    } else {
-        m_isValid = false;
-    }
-}
-
-QRectF ToolBoxTabElement::subElementRect(QStyle::SubElement element) const
-{
-    if (m_isValid && m_toolBoxOption) {
-        if (element == QStyle::SE_ToolBoxTabContents) {
-            QRectF unifiedRect;
-            for (const auto &m : m_layoutMap) {
-                unifiedRect = unifiedRect.united(m.rect.toRect());
-            }
-            unifiedRect.setSize(applyPaddingToSize(unifiedRect.size()));
-        }
-        return visualRect(m_toolBoxOption->rect);
-    }
-    return m_style->subElementRect(element, m_styleOption, m_widget);
-}
-
-QString ToolBoxTabElement::fallbackElementName([[maybe_unused]] const QStyleOption *opt) const
-{
-    return ElementString::ToolBox;
+    return std::nullopt;
 }

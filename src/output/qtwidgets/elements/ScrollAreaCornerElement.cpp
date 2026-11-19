@@ -6,46 +6,35 @@
 using namespace Qt::StringLiterals;
 using namespace Union::Widgets;
 
-ScrollAreaCornerElement::ScrollAreaCornerElement(const QStyleOption *option, const UnionStyle *style, const QWidget *widget)
-    : AbstractElement(option, style, widget)
-{
-    update(option);
-}
-
-ScrollAreaCornerElement::~ScrollAreaCornerElement()
+ScrollAreaCornerElement::ScrollAreaCornerElement(const UnionStyle *style, QWidget *widget)
+    : AbstractElement(style, widget)
 {
 }
 
 void ScrollAreaCornerElement::update(const QStyleOption *option)
 {
+    auto e = ensureElement();
+    e->setType(ElementString::ScrollAreaCorner);
     AbstractElement::update(option);
-    layout();
 }
 
-void ScrollAreaCornerElement::draw(QPainter *painter, DrawEnums enums) const
+bool ScrollAreaCornerElement::draw([[maybe_unused]] const QStyleOption *option, QPainter *painter, DrawVariant what) const
 {
-    if (!m_isValid) {
-        return;
-    }
-    switch (enums.PrimitiveElement) {
-    case QStyle::PE_PanelScrollAreaCorner:
-        drawBackground(painter);
-        break;
-    }
+    bool handled = false;
+    std::visit(overloaded{[](std::nullopt_t) { },
+                          [](QStyle::ControlElement) { },
+                          [](QStyle::ComplexControl) { },
+                          [&](QStyle::PrimitiveElement primitive) {
+                              switch (primitive) {
+                              case QStyle::PE_PanelScrollAreaCorner:
+                                  drawBackground(painter);
+                                  handled = true;
+                                  break;
+                              default:
+                                  break;
+                              }
+                          }},
+               what);
+    return handled;
 }
 
-void ScrollAreaCornerElement::layout()
-{
-    m_elementList = prepareElements(m_styleOption, m_widget, {ElementString::ScrollAreaCorner});
-    if (!m_elementList.isEmpty()) {
-        m_elementProperties = queryProperties(m_elementList);
-        m_isValid = true;
-    } else {
-        m_isValid = false;
-    }
-}
-
-QString ScrollAreaCornerElement::fallbackElementName([[maybe_unused]] const QStyleOption *opt) const
-{
-    return ElementString::ScrollAreaCorner;
-}
