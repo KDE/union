@@ -3,162 +3,138 @@
 
 #include "ButtonElement.h"
 
+#include <QPushButton>
+
+#include "IconSubElement.h"
+#include "IndicatorSubElement.h"
+#include "TextSubElement.h"
+
 using namespace Qt::StringLiterals;
-using namespace Union::Properties;
 using namespace Union::Widgets;
+using namespace Union::Properties;
 
-ButtonElement::ButtonElement(const QStyleOption *option, const UnionStyle *style, const QWidget *widget)
-    : AbstractElement(option, style, widget)
-{
-    setFlag(AbstractElementFlag::DrawMnemonics);
-    update(option);
-}
+static OptionToElementRegistration<ButtonElement, QStyleOption::SO_Button> buttonOptionRegistration;
+static WidgetToElementRegistration<ButtonElement, QPushButton> buttonWidgetRegistration;
 
-ButtonElement::~ButtonElement()
+ButtonElement::ButtonElement(const UnionStyle *style, QWidget *widget)
+    : AbstractElement(style, widget)
 {
+    if (widget) {
+        widget->setGraphicsEffect(new UnionGraphicsEffect(widget));
+    }
 }
 
 void ButtonElement::update(const QStyleOption *option)
 {
-    AbstractElement::update(option);
-    if (const auto newOpt = qstyleoption_cast<const QStyleOptionButton *>(option)) {
-        m_buttonOption = newOpt;
+    auto e = ensureElement();
+    e->setType(ElementString::Button);
+
+    auto buttonOption = qstyleoption_cast<const QStyleOptionButton *>(option);
+    if (!buttonOption) {
+        return AbstractElement::update(option);
     }
-    if (m_buttonOption) {
-        if (m_buttonOption->features.testFlag(QStyleOptionButton::HasMenu)) {
-            m_indicatorElementList = prepareElements(m_buttonOption, m_widget, {ElementString::Indicator});
-            if (!m_indicatorElementList.isEmpty()) {
-                m_indicatorProperties = queryProperties(m_indicatorElementList);
-                setIndicator(m_style->unionIcon(m_indicatorProperties, QString()));
+
+    if (buttonOption->features.testFlag(QStyleOptionButton::ButtonFeature::DefaultButton)
+        || buttonOption->features.testFlag(QStyleOptionButton::ButtonFeature::AutoDefaultButton)) {
+        e->setState(Union::Element::State::Highlighted, true);
+    }
+
+    e->setHint(u"with-icon"_s, !buttonOption->icon.isNull());
+    e->setHint(u"flat"_s, buttonOption->features.testFlag(QStyleOptionButton::Flat));
+    e->setHint(u"with-menu"_s, buttonOption->features.testFlag(QStyleOptionButton::HasMenu));
+    e->setHint(u"command-link-button"_s, buttonOption->features.testFlag(QStyleOptionButton::CommandLinkButton));
+
+    withFirstChild<TextSubElement>(!buttonOption->text.isEmpty(), [&](auto element) {
+        element->setText(buttonOption->text);
+    });
+
+    withFirstChild<IconSubElement>(!buttonOption->icon.isNull(), [&](auto element) {
+        element->setIcon(buttonOption->icon);
+        element->setSize(buttonOption->iconSize);
+    });
+
+    withFirstChild<IndicatorSubElement>(buttonOption->features.testFlag(QStyleOptionButton::HasMenu), [](auto) { });
+
+    AbstractElement::update(option);
+}
+
+void ButtonElement::draw(const QStyleOption *option, QPainter *painter, DrawVariant what) const
+{
+    /* clang-format off */
+    std::visit(overloaded {
+        [](std::nullopt_t) { },
+        [&](QStyle::ControlElement element) {
+            switch (element) {
+            case QStyle::CE_PushButtonBevel:
+                drawBackground(painter);
+                break;
+            case QStyle::CE_PushButtonLabel:
+                drawChildren<TextSubElement>(option, painter, std::nullopt);
+                break;
+            case QStyle::CE_PushButton:
+                drawBackground(painter);
+                drawChildren(option, painter, std::nullopt);
+                break;
+            default:
+                break;
+            }
+        },
+        [](QStyle::ComplexControl) { },
+        [&](QStyle::PrimitiveElement primitive) {
+            switch (primitive) {
+            case QStyle::PE_FrameButtonBevel:
+            case QStyle::PE_FrameDefaultButton:
+                drawBackground(painter, UnionPainter::Parts::FrameOnly);
+                break;
+            case QStyle::PE_PanelButtonCommand:
+            case QStyle::PE_PanelButtonBevel:
+                drawBackground(painter);
+                break;
+            default:
+                break;
             }
         }
-        setIcon(m_buttonOption->icon);
-        setText(m_buttonOption->text);
-        updateSubElementList();
-        updateGraphicsEffect(m_buttonOption->rect);
-    }
-    layout();
+    }, what);
+    /* clang-format on */
 }
 
-void ButtonElement::draw(QPainter *painter, DrawEnums enums) const
+std::optional<QRectF> ButtonElement::subElementRect([[maybe_unused]] const QStyleOption *option, QStyle::SubElement element) const
 {
-    if (!m_isValid || !m_buttonOption) {
-        return;
+    if (element == QStyle::SE_PushButtonBevel || element == QStyle::SE_PushButtonFocusRect) {
+        return UnionStyle::visualRect(direction(), rect(), propertyWrapper().backgroundRectangle(rect()));
     }
-    switch (enums.ControlElement) {
-    case QStyle::CE_PushButtonBevel:
-        drawBackground(painter);
-        break;
-    case QStyle::CE_PushButtonLabel:
-        drawIcon(painter);
-        drawText(painter);
-        break;
-    case QStyle::CE_PushButton:
-        drawBackground(painter);
-        drawIcon(painter);
-        drawText(painter);
-        drawIndicator(painter);
-        break;
-    }
-    switch (enums.PrimitiveElement) {
-    case QStyle::PE_FrameButtonBevel:
-    case QStyle::PE_FrameDefaultButton:
-        drawFrame(painter);
-        break;
-    case QStyle::PE_PanelButtonCommand:
-    case QStyle::PE_PanelButtonBevel:
-        drawBackground(painter);
-        break;
-    }
+
+    return std::nullopt;
 }
 
-void ButtonElement::updateSubElementList()
+std::optional<QSizeF>
+ButtonElement::contentsSize([[maybe_unused]] const QStyleOption *option, QSizeF contentsSizeFromStyle, QStyle::ContentsType contentsType) const
 {
-    m_subElementList.clear();
-    if (m_buttonOption) {
-        if (m_buttonOption->features.testFlag(QStyleOptionButton::HasMenu)) {
-            m_subElementList.append(ElementString::Indicator);
-        }
-        if (!m_buttonOption->icon.isNull()) {
-            m_subElementList.append(ElementString::Icon);
-        }
-        if (!m_buttonOption->text.isEmpty()) {
-            m_subElementList.append(ElementString::Text);
-        }
+    if (contentsType != QStyle::CT_PushButton) {
+        return std::nullopt;
     }
+
+    auto size = AbstractElement::contentsSize(option, contentsSizeFromStyle, contentsType).value_or(QSizeF{});
+    // Since text and icon are parts of background, we need to apply the indicator width and spacing from background
+    // to get the proper contentSize
+    auto indicator = firstChildOfType<IndicatorSubElement>();
+    if (indicator) {
+        size.rwidth() += indicator->rect().width() + propertyWrapper().spacing();
+    }
+    return size;
 }
 
-QSizeF ButtonElement::contentsSize(QSizeF contentsSizeFromStyle) const
-{
-    if (m_buttonOption) {
-        auto size = applyPaddingToSize(contentsSizeFromStyle);
-        // Since text and icon are parts of background, we need to apply the indicator width and spacing from background
-        // to get the proper contentSize
-        if (hasIndicator()) {
-            size.rwidth() += m_layoutMap[ElementString::Indicator].rect.width() + spacing();
-        }
-        return size;
-    }
-    return contentsSizeFromStyle;
-}
-
-QRectF ButtonElement::subElementRect(QStyle::SubElement element) const
-{
-    if (m_buttonOption && m_isValid) {
-        if (element == QStyle::SE_PushButtonBevel || element == QStyle::SE_PushButtonFocusRect) {
-            return visualRect(backgroundRectangle(m_buttonOption, m_elementProperties));
-        }
-    }
-
-    return m_style->QCommonStyle::subElementRect(element, m_styleOption, m_widget);
-}
-
-Union::Element::States ButtonElement::elementStates() const
-{
-    auto states = AbstractElement::elementStates();
-    if (m_buttonOption) {
-        if (m_buttonOption->features.testFlag(QStyleOptionButton::ButtonFeature::DefaultButton)
-            || m_buttonOption->features.testFlag(QStyleOptionButton::ButtonFeature::AutoDefaultButton)) {
-            states.setFlag(Union::Element::State::Highlighted, true);
-        }
-    }
-    return states;
-}
-
-Union::IdentifierList ButtonElement::elementHints() const
-{
-    Union::IdentifierList hints;
-    if (!m_buttonOption) {
-        return hints;
-    }
-    if (m_buttonOption->features.testFlag(QStyleOptionButton::ButtonFeature::Flat)) {
-        hints.append(u"flat"_s);
-    }
-    if (m_buttonOption->features.testFlag(QStyleOptionButton::ButtonFeature::HasMenu)) {
-        hints.append(u"with-menu"_s);
-    }
-    if (m_buttonOption->features.testFlag(QStyleOptionButton::ButtonFeature::CommandLinkButton)) {
-        hints.append(u"command-link-button"_s);
-    }
-    return hints;
-}
-
-qreal ButtonElement::pixelMetric(QStyle::PixelMetric pixelMetric) const
+std::optional<qreal> ButtonElement::pixelMetric([[maybe_unused]] const QStyleOption *option, QStyle::PixelMetric pixelMetric) const
 {
     switch (pixelMetric) {
     case QStyle::PM_ButtonMargin:
-        return averagePadding();
+        return propertyWrapper().averagePadding();
     case QStyle::PM_ButtonDefaultIndicator:
-        return averageBorderSize();
+        return propertyWrapper().averageBorderSize();
     case QStyle::PM_ButtonIconSize:
-        return iconSize().width();
+        return propertyWrapper().iconSize().width();
     default:
         break;
     }
-    return 0;
-}
-
-QString ButtonElement::fallbackElementName([[maybe_unused]] const QStyleOption *opt) const
-{
-    return ElementString::Button;
+    return std::nullopt;
 }

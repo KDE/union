@@ -6,13 +6,8 @@
 using namespace Qt::StringLiterals;
 using namespace Union::Widgets;
 
-StatusBarElement::StatusBarElement(const QStyleOption *option, const UnionStyle *style, const QWidget *widget)
-    : AbstractElement(option, style, widget)
-{
-    update(option);
-}
-
-StatusBarElement::~StatusBarElement()
+StatusBarElement::StatusBarElement(const UnionStyle *style, QWidget *widget)
+    : AbstractElement(style, widget)
 {
 }
 
@@ -23,7 +18,7 @@ void StatusBarElement::update(const QStyleOption *option)
     layout();
 }
 
-void StatusBarElement::draw(QPainter *painter, DrawEnums enums) const
+void StatusBarElement::draw(const QStyleOption *option, QPainter *painter, DrawVariant what) const
 {
     if (!m_isValid) {
         return;
@@ -46,13 +41,13 @@ void StatusBarElement::updateSubElementList()
 void StatusBarElement::layout()
 {
     // Background and content (items inside statusbar) is separate
-    m_elementList = prepareElements(m_styleOption, m_widget);
+    m_elementList = prepareElements(option, widget());
     if (!m_elementList.isEmpty()) {
         m_elementProperties = queryProperties(m_elementList);
-        m_layoutMap = layoutMap(m_styleOption, m_subElementList);
+        m_layoutMap = layoutMap(option, m_subElementList);
     }
 
-    m_contentElementList = prepareElements(m_styleOption, m_widget, m_subElementList);
+    m_contentElementList = prepareElements(option, widget(), m_subElementList);
     if (!m_contentElementList.isEmpty()) {
         m_contentProperties = queryProperties(m_contentElementList);
         m_isValid = true;
@@ -64,11 +59,11 @@ void StatusBarElement::layout()
 
 void StatusBarElement::drawItem(QPainter *painter) const
 {
-    if (!m_styleOption) {
+    if (!option) {
         return;
     }
     UnionPainter unionPainter(painter, m_contentProperties);
-    unionPainter.setRect(m_styleOption->rect);
+    unionPainter.setRect(option->rect);
     unionPainter.draw();
 }
 

@@ -9,34 +9,18 @@ namespace Union
 {
 namespace Widgets
 {
-class ToolBoxTabElement;
-
-namespace ElementCache
-{
-namespace detail
-{
-/* clang-format off */
-        template<> struct EnumToType<QStyle::SubElement, QStyle::SE_ToolBoxTabContents> : public TypeHelper<ToolBoxTabElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::ControlElement, QStyle::CE_ToolBoxTabShape> : public TypeHelper<ToolBoxTabElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::ControlElement, QStyle::CE_ToolBoxTabLabel> : public TypeHelper<ToolBoxTabElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::ControlElement, QStyle::CE_ToolBoxTab> : public TypeHelper<ToolBoxTabElement, QStyleOption>{};
-/* clang-format on */
-}
-}
-
 class ToolBoxTabElement : public AbstractElement
 {
     Q_OBJECT
 
 public:
-    ToolBoxTabElement(const QStyleOption *option, const UnionStyle *style, const QWidget *widget = nullptr);
-    ~ToolBoxTabElement() override;
+    ToolBoxTabElement(const UnionStyle *style, QWidget *widget);
 
     void update(const QStyleOption *option) override;
     void layout() override;
-    void draw(QPainter *painter, DrawEnums enums) const override;
+    void draw(const QStyleOption *option, QPainter *painter, DrawVariant what = std::nullopt) const override;
 
-    QRectF subElementRect(QStyle::SubElement element) const override;
+    std::optional<QRectF> subElementRect(const QStyleOption *option, QStyle::SubElement element) const override;
 
 private:
     void updateSubElementList() override;

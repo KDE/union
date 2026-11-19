@@ -9,7 +9,6 @@ namespace Union
 {
 namespace Widgets
 {
-
 class IconSubElement : public AbstractElement
 {
     Q_OBJECT
@@ -24,7 +23,7 @@ public:
 
     void update(const QStyleOption *option) override;
 
-    void draw(QPainter *painter, DrawVariant what) const override;
+    void draw(const QStyleOption *option, QPainter *painter, DrawVariant what) const override;
 
 private:
     QIcon m_icon;

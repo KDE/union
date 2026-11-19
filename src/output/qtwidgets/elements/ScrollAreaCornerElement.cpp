@@ -6,13 +6,8 @@
 using namespace Qt::StringLiterals;
 using namespace Union::Widgets;
 
-ScrollAreaCornerElement::ScrollAreaCornerElement(const QStyleOption *option, const UnionStyle *style, const QWidget *widget)
-    : AbstractElement(option, style, widget)
-{
-    update(option);
-}
-
-ScrollAreaCornerElement::~ScrollAreaCornerElement()
+ScrollAreaCornerElement::ScrollAreaCornerElement(const UnionStyle *style, QWidget *widget)
+    : AbstractElement(style, widget)
 {
 }
 
@@ -22,7 +17,7 @@ void ScrollAreaCornerElement::update(const QStyleOption *option)
     layout();
 }
 
-void ScrollAreaCornerElement::draw(QPainter *painter, DrawEnums enums) const
+void ScrollAreaCornerElement::draw(const QStyleOption *option, QPainter *painter, DrawVariant what) const
 {
     if (!m_isValid) {
         return;
@@ -36,7 +31,7 @@ void ScrollAreaCornerElement::draw(QPainter *painter, DrawEnums enums) const
 
 void ScrollAreaCornerElement::layout()
 {
-    m_elementList = prepareElements(m_styleOption, m_widget, {ElementString::ScrollAreaCorner});
+    m_elementList = prepareElements(option, widget(), {ElementString::ScrollAreaCorner});
     if (!m_elementList.isEmpty()) {
         m_elementProperties = queryProperties(m_elementList);
         m_isValid = true;

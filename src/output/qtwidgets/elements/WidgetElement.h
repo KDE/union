@@ -10,34 +10,17 @@ namespace Union
 namespace Widgets
 {
 
-class WidgetElement;
-
-namespace ElementCache
-{
-namespace detail
-{
-/* clang-format off */
-        template<> struct EnumToType<QStyle::PrimitiveElement, QStyle::PE_Widget> : public TypeHelper<WidgetElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::StyleHint, QStyle::SH_FormLayoutWrapPolicy> : public TypeHelper<WidgetElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::StyleHint, QStyle::SH_FormLayoutFieldGrowthPolicy> : public TypeHelper<WidgetElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::StyleHint, QStyle::SH_FormLayoutFormAlignment> : public TypeHelper<WidgetElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::StyleHint, QStyle::SH_FormLayoutLabelAlignment> : public TypeHelper<WidgetElement, QStyleOption>{};
-/* clang-format on */
-}
-}
-
 class WidgetElement : public AbstractElement
 {
     Q_OBJECT
 
 public:
-    WidgetElement(const QStyleOption *option, const UnionStyle *style, const QWidget *widget = nullptr);
-    ~WidgetElement() override;
+    WidgetElement(const QStyleOption *option, const UnionStyle *style, QWidget *widget);
 
     void update(const QStyleOption *option) override;
-    void draw(QPainter *painter, DrawEnums enums) const override;
+    void draw(const QStyleOption *option, QPainter *painter, DrawVariant what = std::nullopt) const override;
 
-    int styleHint(QStyle::StyleHint styleHint) const override;
+    std::optional<int> styleHint(const QStyleOption *option, QStyle::StyleHint styleHint) const override;
 
 private:
     void drawKMultiTabBar(QPainter *painter) const;

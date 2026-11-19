@@ -6,13 +6,8 @@
 using namespace Qt::StringLiterals;
 using namespace Union::Widgets;
 
-TabCloseButtonElement::TabCloseButtonElement(const QStyleOption *option, const UnionStyle *style, const QWidget *widget)
-    : AbstractElement(option, style, widget)
-{
-    update(option);
-}
-
-TabCloseButtonElement::~TabCloseButtonElement()
+TabCloseButtonElement::TabCloseButtonElement(const UnionStyle *style, QWidget *widget)
+    : AbstractElement(style, widget)
 {
 }
 
@@ -24,26 +19,26 @@ void TabCloseButtonElement::update(const QStyleOption *option)
 
 void TabCloseButtonElement::layout()
 {
-    m_elementList = prepareElements(m_styleOption, m_widget, {ElementString::Tab, ElementString::CloseButton});
+    m_elementList = prepareElements(option, widget(), {ElementString::Tab, ElementString::CloseButton});
     if (!m_elementList.isEmpty()) {
         m_elementProperties = queryProperties(m_elementList);
-        if (!m_styleOption) {
+        if (!option) {
             QStyleOption opt;
-            if (m_widget) {
-                opt.initFrom(m_widget);
+            if (widget()) {
+                opt.initFrom(widget());
             }
             m_layoutMap[ElementString::Icon].rect = opt.rect;
         } else {
-            m_layoutMap[ElementString::Icon].rect = m_styleOption->rect;
+            m_layoutMap[ElementString::Icon].rect = option->rect;
         }
-        setIcon(m_style->unionIcon(m_elementProperties, (u"window-close-symbolic"_s)));
+        setIcon(style()->unionIcon(m_elementProperties, (u"window-close-symbolic"_s)));
         m_isValid = true;
     } else {
         m_isValid = false;
     }
 }
 
-void TabCloseButtonElement::draw(QPainter *painter, DrawEnums enums) const
+void TabCloseButtonElement::draw(const QStyleOption *option, QPainter *painter, DrawVariant what) const
 {
     if (!m_isValid) {
         return;
@@ -57,7 +52,7 @@ void TabCloseButtonElement::draw(QPainter *painter, DrawEnums enums) const
     }
 }
 
-qreal TabCloseButtonElement::pixelMetric(QStyle::PixelMetric metric) const
+std::optional<qreal> TabCloseButtonElement::pixelMetric(const QStyleOption *option, QStyle::PixelMetric metric) const
 {
     switch (metric) {
     case QStyle::PM_TabCloseIndicatorWidth:
@@ -67,5 +62,5 @@ qreal TabCloseButtonElement::pixelMetric(QStyle::PixelMetric metric) const
     default:
         break;
     }
-    return 0;
+    return std::nullopt;
 }

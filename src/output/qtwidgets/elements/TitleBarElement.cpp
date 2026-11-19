@@ -6,15 +6,10 @@
 using namespace Qt::StringLiterals;
 using namespace Union::Widgets;
 
-TitleBarElement::TitleBarElement(const QStyleOption *option, const UnionStyle *style, const QWidget *widget)
-    : AbstractElement(option, style, widget)
+TitleBarElement::TitleBarElement(const UnionStyle *style, QWidget *widget)
+    : AbstractElement(style, widget)
 {
     setFlag(AbstractElementFlag::DrawMnemonics);
-    update(option);
-}
-
-TitleBarElement::~TitleBarElement()
-{
 }
 
 void TitleBarElement::update(const QStyleOption *option)
@@ -31,7 +26,7 @@ void TitleBarElement::update(const QStyleOption *option)
     layout();
 }
 
-void TitleBarElement::draw(QPainter *painter, DrawEnums enums) const
+void TitleBarElement::draw(const QStyleOption *option, QPainter *painter, DrawVariant what) const
 {
     Q_UNUSED(enums);
     if (!m_isValid || !m_titleBarOption) {
@@ -107,11 +102,11 @@ void TitleBarElement::updateSubElementList()
 
 void TitleBarElement::layout()
 {
-    m_elementList = prepareElements(m_styleOption, m_widget, {ElementString::TitleBar});
+    m_elementList = prepareElements(option, widget(), {ElementString::TitleBar});
 
     if (!m_elementList.isEmpty()) {
         m_elementProperties = queryProperties(m_elementList);
-        m_layoutMap = layoutMap(m_styleOption, m_subElementList);
+        m_layoutMap = layoutMap(option, m_subElementList);
         m_isValid = true;
     } else {
         m_isValid = false;
@@ -119,12 +114,12 @@ void TitleBarElement::layout()
     }
 }
 
-QSizeF TitleBarElement::contentsSize(QSizeF contentsSizeFromStyle) const
+std::optional<QSizeF> TitleBarElement::contentsSize(const QStyleOption *option, QSizeF contentsSizeFromStyle, QStyle::ContentsType contentsType) const
 {
     return contentsSizeFromStyle;
 }
 
-QRectF TitleBarElement::subControlRect(QStyle::SubControl subControl) const
+std::optional<QRectF> TitleBarElement::subControlRect(const QStyleOption *option, QStyle::SubControl subControl) const
 {
     if (m_isValid) {
         switch (subControl) {
@@ -149,9 +144,9 @@ QRectF TitleBarElement::subControlRect(QStyle::SubControl subControl) const
         default:
             break;
         }
-        return {};
+        return std::nullopt;
     }
-    return m_style->subControlRect(QStyle::CC_TitleBar, qstyleoption_cast<const QStyleOptionComplex *>(m_styleOption), subControl, m_widget);
+    return style()->subControlRect(QStyle::CC_TitleBar, qstyleoption_cast<const QStyleOptionComplex *>(option), subControl, widget());
 }
 
 qreal TitleBarElement::buttonWidth() const
@@ -161,8 +156,8 @@ qreal TitleBarElement::buttonWidth() const
 
 QIcon TitleBarElement::queryIcon(const QString &defaultIconName, const QStringList &targetHierarchy) const
 {
-    auto props = queryProperties(prepareElements(m_styleOption, m_widget, targetHierarchy));
-    return m_style->unionIcon(props, defaultIconName);
+    auto props = queryProperties(prepareElements(option, widget(), targetHierarchy));
+    return style()->unionIcon(props, defaultIconName);
 }
 
 Union::IdentifierList TitleBarElement::elementHints() const
@@ -180,7 +175,7 @@ Union::IdentifierList TitleBarElement::elementHints() const
     return hints;
 }
 
-qreal TitleBarElement::pixelMetric(QStyle::PixelMetric pixelMetric) const
+std::optional<qreal> TitleBarElement::pixelMetric(const QStyleOption *option, QStyle::PixelMetric pixelMetric) const
 {
     switch (pixelMetric) {
     case QStyle::PM_TitleBarHeight:
@@ -192,7 +187,7 @@ qreal TitleBarElement::pixelMetric(QStyle::PixelMetric pixelMetric) const
     default:
         break;
     }
-    return 0;
+    return std::nullopt;
 }
 
 QString TitleBarElement::fallbackElementName([[maybe_unused]] const QStyleOption *opt) const

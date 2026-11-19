@@ -7,13 +7,8 @@ using namespace Qt::StringLiterals;
 using namespace Union::Properties;
 using namespace Union::Widgets;
 
-TabBarElement::TabBarElement(const QStyleOption *option, const UnionStyle *style, const QWidget *widget)
-    : AbstractElement(option, style, widget)
-{
-    update(option);
-}
-
-TabBarElement::~TabBarElement()
+TabBarElement::TabBarElement(const UnionStyle *style, QWidget *widget)
+    : AbstractElement(style, widget)
 {
 }
 
@@ -27,7 +22,7 @@ void TabBarElement::update(const QStyleOption *option)
     layout();
 }
 
-void TabBarElement::draw(QPainter *painter, DrawEnums enums) const
+void TabBarElement::draw(const QStyleOption *option, QPainter *painter, DrawVariant what) const
 {
     if (!m_isValid) {
         return;
@@ -46,7 +41,7 @@ void TabBarElement::drawBackground(QPainter *painter) const
     }
     UnionPainter unionPainter(painter, m_elementProperties);
     unionPainter.setParts(UnionPainter::Parts::FrameOnly);
-    unionPainter.setRect(m_styleOption->rect);
+    unionPainter.setRect(option->rect);
     unionPainter.draw();
 }
 
@@ -58,7 +53,7 @@ qreal TabBarElement::scrollButtonWidth() const
 Union::IdentifierList TabBarElement::elementHints() const
 {
     Union::IdentifierList hints;
-    if (m_widget && m_widget->inherits("KMultiTabBar")) {
+    if (widget() && widget()->inherits("KMultiTabBar")) {
         hints.append(u"KMultiTabBar"_s);
     }
     return hints;
@@ -91,7 +86,7 @@ Union::IdentifierVariantHash TabBarElement::elementAttributes() const
     return map;
 }
 
-qreal TabBarElement::pixelMetric(QStyle::PixelMetric pixelMetric) const
+std::optional<qreal> TabBarElement::pixelMetric(const QStyleOption *option, QStyle::PixelMetric pixelMetric) const
 {
     switch (pixelMetric) {
     case QStyle::PM_TabBarScrollButtonWidth:
@@ -103,10 +98,10 @@ qreal TabBarElement::pixelMetric(QStyle::PixelMetric pixelMetric) const
     default:
         break;
     }
-    return 0;
+    return std::nullopt;
 }
 
-int TabBarElement::styleHint(QStyle::StyleHint styleHint) const
+std::optional<int> TabBarElement::styleHint(const QStyleOption *option, QStyle::StyleHint styleHint) const
 {
     switch (styleHint) {
     case QStyle::SH_TabBar_Alignment:

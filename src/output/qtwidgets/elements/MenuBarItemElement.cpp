@@ -3,90 +3,40 @@
 
 #include "MenuBarItemElement.h"
 
+#include "IconSubElement.h"
+#include "TextSubElement.h"
+
 using namespace Qt::StringLiterals;
 using namespace Union::Widgets;
 
-MenuBarItemElement::MenuBarItemElement(const QStyleOption *option, const UnionStyle *style, const QWidget *widget)
-    : AbstractElement(option, style, widget)
-{
-    setFlag(AbstractElementFlag::DrawMnemonics);
-    update(option);
-}
-
-MenuBarItemElement::~MenuBarItemElement()
+MenuBarItemElement::MenuBarItemElement(const UnionStyle *style, QWidget *widget)
+    : AbstractElement(style, widget)
 {
 }
 
 void MenuBarItemElement::update(const QStyleOption *option)
 {
+    auto e = ensureElement();
+    e->setType(ElementString::MenuBarItem);
+
+    auto menuItemOption = qstyleoption_cast<const QStyleOptionMenuItem *>(option);
+    if (menuItemOption) {
+        withFirstChild<TextSubElement>(!menuItemOption->text.isEmpty(), [&](auto element) {
+            element->setText(menuItemOption->text);
+        });
+
+        withFirstChild<IconSubElement>(!menuItemOption->icon.isNull(), [&](auto element) {
+            element->setIcon(menuItemOption->icon);
+        });
+    }
+
     AbstractElement::update(option);
-    if (const auto newOpt = qstyleoption_cast<const QStyleOptionMenuItem *>(option)) {
-        m_menuItemOption = newOpt;
-    }
-    if (m_menuItemOption) {
-        setIndicator(QIcon());
-        setIcon(m_menuItemOption->icon);
-        setText(m_menuItemOption->text);
-    }
-    updateSubElementList();
-    layout();
 }
 
-void MenuBarItemElement::draw(QPainter *painter, DrawEnums enums) const
+void MenuBarItemElement::draw(const QStyleOption *option, QPainter *painter, DrawVariant what) const
 {
-    if (!m_isValid) {
-        return;
-    }
-
-    switch (enums.ControlElement) {
-    case QStyle::CE_MenuBarItem:
-        m_style->drawControl(QStyle::CE_MenuBarEmptyArea, m_styleOption, painter, m_widget);
+    if (auto controlElement = std::get_if<QStyle::ControlElement>(&what); *controlElement == QStyle::CE_MenuBarItem) {
         drawBackground(painter);
-        drawIcon(painter);
-        drawText(painter);
-        drawIndicator(painter);
-        break;
-    case QStyle::CE_MenuBarEmptyArea:
-        break;
+        drawChildren(option, painter, what);
     }
-}
-
-void MenuBarItemElement::updateSubElementList()
-{
-    m_subElementList.clear();
-    m_subElementList.append(ElementString::Text);
-    if (m_menuItemOption && !m_menuItemOption->icon.isNull()) {
-        m_subElementList.append(ElementString::Icon);
-    }
-}
-
-void MenuBarItemElement::layout()
-{
-    m_elementList = prepareElements(m_styleOption, m_widget, {ElementString::MenuBarItem});
-    if (!m_elementList.isEmpty()) {
-        m_elementProperties = queryProperties(m_elementList);
-        m_layoutMap = layoutMap(m_styleOption, m_subElementList);
-        m_isValid = true;
-    } else {
-        m_isValid = false;
-    }
-}
-
-Union::IdentifierList MenuBarItemElement::elementHints() const
-{
-    Union::IdentifierList hints;
-    if (m_menuItemOption) {
-        if (m_menuItemOption->checked) {
-            hints.append(u"with-submenu"_s);
-        }
-        if (m_menuItemOption->menuItemType == QStyleOptionMenuItem::Separator && !m_menuItemOption->text.isEmpty()) {
-            hints.append(u"with-title"_s);
-        }
-    }
-    return hints;
-}
-
-QString MenuBarItemElement::fallbackElementName([[maybe_unused]] const QStyleOption *opt) const
-{
-    return ElementString::MenuBarItem;
 }

@@ -9,37 +9,23 @@ namespace Union
 {
 namespace Widgets
 {
-
-class MenuBarElement;
-
-namespace ElementCache
-{
-namespace detail
-{
-/* clang-format off */
-        template<> struct EnumToType<QStyle::ControlElement, QStyle::CE_MenuBarEmptyArea> : public TypeHelper<MenuBarElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::PrimitiveElement, QStyle::PE_PanelMenuBar> : public TypeHelper<MenuBarElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::ContentsType, QStyle::CT_MenuBar> : public TypeHelper<MenuBarElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::PixelMetric, QStyle::PM_MenuBarVMargin> : public TypeHelper<MenuBarElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::PixelMetric, QStyle::PM_MenuBarHMargin> : public TypeHelper<MenuBarElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::PixelMetric, QStyle::PM_MenuBarPanelWidth> : public TypeHelper<MenuBarElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::PixelMetric, QStyle::PM_MenuBarItemSpacing> : public TypeHelper<MenuBarElement, QStyleOption>{};
-/* clang-format on */
-}
-}
+class MenuBarItemElement;
 
 class MenuBarElement : public AbstractElement
 {
     Q_OBJECT
 
 public:
-    MenuBarElement(const QStyleOption *option, const UnionStyle *style, const QWidget *widget = nullptr);
-    ~MenuBarElement() override;
+    MenuBarElement(const UnionStyle *style, QWidget *widget);
 
     void update(const QStyleOption *option) override;
-    void draw(QPainter *painter, DrawEnums enums) const override;
-    QString fallbackElementName(const QStyleOption *opt) const override;
-    qreal pixelMetric(QStyle::PixelMetric pixelMetric) const override;
+    void draw(const QStyleOption *option, QPainter *painter, DrawVariant what = std::nullopt) const override;
+    std::optional<QSizeF> contentsSize(const QStyleOption *option, QSizeF contentsSizeFromStyle, QStyle::ContentsType contentsType) const override;
+    std::optional<int> styleHint(const QStyleOption *option, QStyle::StyleHint styleHint) const override;
+    std::optional<qreal> pixelMetric(const QStyleOption *option, QStyle::PixelMetric pixelMetric) const override;
+
+private:
+    QHash<QString, std::shared_ptr<MenuBarItemElement>> m_items;
 };
 }
 }

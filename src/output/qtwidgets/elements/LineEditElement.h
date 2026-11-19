@@ -10,48 +10,27 @@ namespace Union
 namespace Widgets
 {
 
-
-class LineEditElement;
-
-namespace ElementCache
-{
-namespace detail
-{
-/* clang-format off */
-    template<> struct EnumToType<QStyle::SubElement, QStyle::SE_LineEditContents> : public TypeHelper<LineEditElement, QStyleOption>{};
-    template<> struct EnumToType<QStyle::PrimitiveElement, QStyle::PE_FrameLineEdit> : public TypeHelper<LineEditElement, QStyleOption>{};
-    template<> struct EnumToType<QStyle::PrimitiveElement, QStyle::PE_PanelLineEdit> : public TypeHelper<LineEditElement, QStyleOption>{};
-    template<> struct EnumToType<QStyle::ContentsType, QStyle::CT_LineEdit> : public TypeHelper<LineEditElement, QStyleOption>{};
-    template<> struct EnumToType<QStyle::PixelMetric, QStyle::PM_LineEditIconMargin> : public TypeHelper<LineEditElement, QStyleOption>{};
-    template<> struct EnumToType<QStyle::PixelMetric, QStyle::PM_LineEditIconSize> : public TypeHelper<LineEditElement, QStyleOption>{};
-/* clang-format on */
-}
-}
-
 class LineEditElement : public AbstractElement
 {
     Q_OBJECT
 
 public:
-    LineEditElement(const QStyleOption *option, const UnionStyle *style, const QWidget *widget = nullptr);
-    ~LineEditElement() override;
+    LineEditElement(const UnionStyle *style, QWidget *widget);
 
     void update(const QStyleOption *option) override;
-    void draw(QPainter *painter, DrawEnums enums) const override;
-    void drawBackground(QPainter *painter) const override;
-    qreal pixelMetric(QStyle::PixelMetric pixelMetric) const override;
-    QSizeF contentsSize(QSizeF contentsSizeFromStyle) const override;
+    void draw(const QStyleOption *option, QPainter *painter, DrawVariant what = std::nullopt) const override;
+    std::optional<QSizeF> contentsSize(const QStyleOption *option, QSizeF contentsSizeFromStyle, QStyle::ContentsType contentsType) const override;
+    std::optional<QRectF> subElementRect(const QStyleOption *option, QStyle::SubElement element) const override;
+    std::optional<qreal> pixelMetric(const QStyleOption *option, QStyle::PixelMetric pixelMetric) const override;
 
-    QRectF subElementRect(QStyle::SubElement element) const override;
+protected:
+    void drawBackground(QPainter *painter, UnionPainter::Parts parts = UnionPainter::Parts::All) const override;
 
 private:
-    void updateSubElementList() override;
-    Union::IdentifierVariantHash elementAttributes() const override;
-    Union::IdentifierList elementHints() const override;
-    QString fallbackElementName(const QStyleOption *opt) const override;
-    QMarginsF iconPadding() const;
-    const QStyleOptionFrame *m_frameOption = nullptr;
-    bool m_hasFrame;
+    // QMarginsF iconPadding() const;
+    // const QStyleOptionFrame *m_frameOption = nullptr;
+    bool m_hasFrame = true;
+    std::optional<QBrush> m_backgroundBrush;
 };
 }
 }

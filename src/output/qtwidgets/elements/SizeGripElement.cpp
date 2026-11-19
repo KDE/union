@@ -8,17 +8,12 @@
 using namespace Qt::StringLiterals;
 using namespace Union::Widgets;
 
-SizeGripElement::SizeGripElement(const QStyleOption *option, const UnionStyle *style, const QWidget *widget)
-    : AbstractElement(option, style, widget)
-{
-    update(option);
-}
-
-SizeGripElement::~SizeGripElement()
+SizeGripElement::SizeGripElement(const UnionStyle *style, QWidget *widget)
+    : AbstractElement(style, widget)
 {
 }
 
-void SizeGripElement::draw(QPainter *painter, DrawEnums enums) const
+void SizeGripElement::draw(const QStyleOption *option, QPainter *painter, DrawVariant what) const
 {
     if (!m_isValid) {
         return;
@@ -42,7 +37,7 @@ void SizeGripElement::update(const QStyleOption *option)
 
 void SizeGripElement::layout()
 {
-    m_elementList = prepareElements(m_styleOption, m_widget, {ElementString::SizeGrip});
+    m_elementList = prepareElements(option, widget(), {ElementString::SizeGrip});
     if (!m_elementList.isEmpty()) {
         m_elementProperties = queryProperties(m_elementList);
         m_isValid = true;
@@ -51,7 +46,7 @@ void SizeGripElement::layout()
     }
 }
 
-qreal SizeGripElement::pixelMetric(QStyle::PixelMetric pixelMetric) const
+std::optional<qreal> SizeGripElement::pixelMetric(const QStyleOption *option, QStyle::PixelMetric pixelMetric) const
 {
     switch (pixelMetric) {
     case QStyle::PM_SizeGripSize:
@@ -59,7 +54,7 @@ qreal SizeGripElement::pixelMetric(QStyle::PixelMetric pixelMetric) const
     default:
         break;
     }
-    return 0;
+    return std::nullopt;
 }
 
 QString SizeGripElement::fallbackElementName([[maybe_unused]] const QStyleOption *opt) const

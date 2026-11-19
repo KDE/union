@@ -57,7 +57,7 @@ void IndicatorSubElement::update(const QStyleOption *option)
     AbstractElement::update(option);
 }
 
-void IndicatorSubElement::draw(QPainter *painter, [[maybe_unused]] DrawVariant what) const
+void IndicatorSubElement::draw([[maybe_unused]] const QStyleOption *option, QPainter *painter, [[maybe_unused]] DrawVariant what) const
 {
     drawBackground(painter);
 

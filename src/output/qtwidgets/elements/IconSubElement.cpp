@@ -46,6 +46,10 @@ void IconSubElement::setSize(QSize size)
 
 void IconSubElement::update(const QStyleOption *option)
 {
+    if (!option) {
+        return AbstractElement::update(option);
+    }
+
     m_color = option->palette.text().color();
     if (option->palette.resolveMask() <= 0) {
         auto unionColor = safePropertyLookup(properties(), Union::Color{}, &StylePropertyGroup::text, &TextPropertyGroup::color);
@@ -59,7 +63,7 @@ void IconSubElement::update(const QStyleOption *option)
     AbstractElement::update(option);
 }
 
-void IconSubElement::draw(QPainter *painter, [[maybe_unused]] DrawVariant what) const
+void IconSubElement::draw([[maybe_unused]] const QStyleOption *option, QPainter *painter, [[maybe_unused]] DrawVariant what) const
 {
     if (m_icon.isNull()) {
         return;

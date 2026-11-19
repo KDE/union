@@ -11,144 +11,134 @@ using namespace Qt::StringLiterals;
 using namespace Union::Properties;
 using namespace Union::Widgets;
 
-LineEditElement::LineEditElement(const QStyleOption *option, const UnionStyle *style, const QWidget *widget)
-    : AbstractElement(option, style, widget)
-    , m_hasFrame(true)
-{
-    update(option);
-}
+static WidgetToElementRegistration<LineEditElement, QLineEdit> lineEditWidgetRegistration;
 
-LineEditElement::~LineEditElement()
+LineEditElement::LineEditElement(const UnionStyle *style, QWidget *widget)
+    : AbstractElement(style, widget)
 {
 }
 
 void LineEditElement::update(const QStyleOption *option)
 {
-    AbstractElement::update(option);
-    if (const auto newOption = qstyleoption_cast<const QStyleOptionFrame *>(option)) {
-        m_frameOption = newOption;
-    }
-    if (const auto lineEdit = qobject_cast<const QLineEdit *>(m_widget)) {
-        m_hasFrame = lineEdit->hasFrame();
-    } else if (!m_widget) {
-        // Widget-less callers indicate the frame through lineWidth, not frameShape.
-        m_hasFrame = m_frameOption && m_frameOption->lineWidth > 0;
-    } else {
-        m_hasFrame = m_frameOption && m_frameOption->frameShape != QFrame::Shape::NoFrame;
-    }
+    auto e = ensureElement();
+    e->setType(ElementString::TextField);
 
-    updateSubElementList();
-    layout();
-}
-
-void LineEditElement::draw(QPainter *painter, DrawEnums enums) const
-{
-    if (!m_isValid) {
-        return;
-    }
-    // For spinboxes and comboboxes, we do not want to draw this element
-    // TODO: maybe this should be handleable by the CSS
-    if (m_widget && m_widget->parentWidget()) {
-        const auto parent = m_widget->parentWidget();
-        if (parent->inherits("QComboBox") || parent->inherits("QAbstractSpinBox")) {
-            return;
-        }
-    }
-
-    switch (enums.PrimitiveElement) {
-    case QStyle::PE_PanelLineEdit:
-        drawBackground(painter);
-        break;
-    case QStyle::PE_FrameLineEdit:
-        drawFrame(painter);
-        break;
-    }
-}
-
-void LineEditElement::drawBackground(QPainter *painter) const
-{
-    if (m_isValid && m_styleOption) {
-        QColor backgroundOverride;
-        const auto &palette = m_styleOption->palette;
+    m_backgroundBrush = std::nullopt;
+    if (option) {
+        const auto &palette = option->palette;
         if (palette.isBrushSet(palette.currentColorGroup(), QPalette::Base)) {
-            backgroundOverride = palette.base().color();
+            m_backgroundBrush = palette.base();
         }
-
-        UnionPainter unionPainter(painter, m_elementProperties);
-        unionPainter.setParts(m_hasFrame ? UnionPainter::Parts::All : UnionPainter::Parts::PanelOnly);
-        unionPainter.setOverrideBackgroundColor(backgroundOverride);
-        unionPainter.setRect(visualRect(m_styleOption->rect));
-        unionPainter.draw();
     }
-}
 
-void LineEditElement::updateSubElementList()
-{
-    m_subElementList.clear();
-    m_subElementList.append(ElementString::TextField);
-}
-
-QSizeF LineEditElement::contentsSize(QSizeF contentsSizeFromStyle) const
-{
-    // LineEdit wants much more simplified size in Widgets, we ignore the width/height set in CSS.
-    QMarginsF padding =
-        safePropertyLookup(m_elementProperties, QMarginsF{}, &StylePropertyGroup::layout, &LayoutPropertyGroup::padding, &SizePropertyGroup::toMargins);
-    return contentsSizeFromStyle.grownBy(padding);
-}
-
-QMarginsF LineEditElement::iconPadding() const
-{
-    if (!m_isValid) {
-        return QMarginsF();
+    auto frameOption = qstyleoption_cast<const QStyleOptionFrame *>(option);
+    if (const auto lineEdit = qobject_cast<const QLineEdit *>(widget())) {
+        m_hasFrame = lineEdit->hasFrame();
+    } else if (!widget()) {
+        // Widget-less callers indicate the frame through lineWidth, not frameShape.
+        m_hasFrame = frameOption && frameOption->lineWidth > 0;
+    } else {
+        m_hasFrame = frameOption && frameOption->frameShape != QFrame::Shape::NoFrame;
     }
-    return safePropertyLookup(m_elementProperties, QMarginsF{}, &StylePropertyGroup::layout, &LayoutPropertyGroup::padding, &SizePropertyGroup::toMargins);
-}
 
-QRectF LineEditElement::subElementRect(QStyle::SubElement element) const
-{
-    if (m_isValid && m_frameOption && element == QStyle::SE_LineEditContents) {
-        auto rect = backgroundRectangle(m_frameOption, m_elementProperties).toRect();
-        return visualRect(rect.marginsRemoved(padding().toMargins()));
-    }
-    return m_style->QCommonStyle::subElementRect(element, m_styleOption, m_widget);
-}
+    e->setHints(FrameElement::frameHintsFor(frameOption));
+    e->setAttributes(FrameElement::frameAttributesFor(frameOption, widget()));
 
-Union::IdentifierVariantHash LineEditElement::elementAttributes() const
-{
-    return FrameElement::frameAttributesFor(m_frameOption, m_widget);
-}
-
-Union::IdentifierList LineEditElement::elementHints() const
-{
-    auto hints = FrameElement::frameHintsFor(m_frameOption);
-    // Due to how Line Edits work, we have to first check the parent, then it's parent
-    // to figure out if we're inside a table. The first parent is just the scrollview.
-    if (m_widget && m_widget->parentWidget()) {
-        if (auto realParent = m_widget->parentWidget()->parentWidget()) {
+    e->setHint(u"inside-table"_s, false);
+    if (widget() && widget()->parentWidget()) {
+        if (auto realParent = widget()->parentWidget()->parentWidget()) {
             if (realParent->inherits("QTableView") || realParent->inherits("QTableWidget")) {
-                hints.append(u"inside-table"_s);
+                e->setHint(u"inside-table"_s, true);
             }
         }
     }
-    return hints;
+
+    AbstractElement::update(option);
 }
 
-qreal LineEditElement::pixelMetric(QStyle::PixelMetric pixelMetric) const
+void LineEditElement::draw(const QStyleOption *option, QPainter *painter, DrawVariant what) const
+{
+    // For spinboxes and comboboxes, we do not want to draw this element
+    // TODO: maybe this should be handleable by the CSS
+    const auto parent = widget() ? widget()->parentWidget() : nullptr;
+    if (parent && (parent->inherits("QComboBox") || parent->inherits("QAbstractSpinBox"))) {
+        return;
+    }
+
+    if (std::holds_alternative<QStyle::PrimitiveElement>(what)) {
+        switch (std::get<QStyle::PrimitiveElement>(what)) {
+        case QStyle::PE_PanelLineEdit:
+            drawBackground(painter);
+            break;
+        case QStyle::PE_FrameLineEdit:
+            drawBackground(painter, UnionPainter::Parts::FrameOnly);
+            break;
+        default:
+            break;
+        }
+    }
+}
+
+void LineEditElement::drawBackground(QPainter *painter, UnionPainter::Parts parts) const
+{
+    if (!m_hasFrame && parts == UnionPainter::Parts::FrameOnly) {
+        return;
+    }
+
+    UnionPainter unionPainter(painter, properties());
+    unionPainter.setParts(m_hasFrame ? parts : UnionPainter::Parts::PanelOnly);
+
+    if (m_backgroundBrush) {
+        // TODO Allow using the full brush
+        unionPainter.setOverrideBackgroundColor(m_backgroundBrush.value().color());
+    }
+
+    unionPainter.setRect(rect());
+    unionPainter.draw();
+}
+
+std::optional<QSizeF>
+LineEditElement::contentsSize([[maybe_unused]] const QStyleOption *option, QSizeF contentsSizeFromStyle, QStyle::ContentsType contentsType) const
+{
+    if (contentsType != QStyle::CT_LineEdit) {
+        return std::nullopt;
+    }
+
+    // LineEdit wants much more simplified size in Widgets, we ignore the width/height set in CSS.
+    QMarginsF padding = propertyWrapper().padding();
+    return contentsSizeFromStyle.grownBy(padding);
+}
+
+// QMarginsF LineEditElement::iconPadding() const
+// {
+//     if (!m_isValid) {
+//         return QMarginsF();
+//     }
+//     return safePropertyLookup(m_elementProperties, QMarginsF{}, &StylePropertyGroup::layout, &LayoutPropertyGroup::padding, &SizePropertyGroup::toMargins);
+// }
+
+std::optional<QRectF> LineEditElement::subElementRect(const QStyleOption *option, QStyle::SubElement element) const
+{
+    if (element == QStyle::SE_LineEditContents) {
+        auto r = propertyWrapper().backgroundRectangle(rect());
+        return UnionStyle::visualRect(direction(), rect(), r.marginsRemoved(propertyWrapper().padding()));
+    }
+    return std::nullopt;
+}
+
+std::optional<qreal> LineEditElement::pixelMetric(const QStyleOption *option, QStyle::PixelMetric pixelMetric) const
 {
     switch (pixelMetric) {
-    case QStyle::PM_LineEditIconMargin: {
-        const auto margins = iconPadding();
-        return (margins.left() + margins.right() + margins.top() + margins.bottom()) / 4;
-    }
+    case QStyle::PM_DefaultFrameWidth:
+        return propertyWrapper().averageBorderSize();
+    case QStyle::PM_LineEditIconMargin:
+        return propertyWrapper().averagePadding();
     case QStyle::PM_LineEditIconSize:
-        return querySize({ElementString::LineEditIconSize}).width();
+        return propertyWrapper().iconSize().width();
+    case QStyle::PM_TextCursorWidth:
+        return style()->QCommonStyle::pixelMetric(pixelMetric, nullptr, widget());
     default:
         break;
     }
-    return 0;
-}
-
-QString LineEditElement::fallbackElementName([[maybe_unused]] const QStyleOption *opt) const
-{
-    return ElementString::TextField;
+    return std::nullopt;
 }

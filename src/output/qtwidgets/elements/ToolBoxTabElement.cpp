@@ -6,15 +6,11 @@
 using namespace Qt::StringLiterals;
 using namespace Union::Widgets;
 
-ToolBoxTabElement::ToolBoxTabElement(const QStyleOption *option, const UnionStyle *style, const QWidget *widget)
+ToolBoxTabElement::ToolBoxTabElement(const QStyleOption *option, const UnionStyle *style, QWidget *widget)
     : AbstractElement(option, style, widget)
 {
     setFlag(AbstractElementFlag::DrawMnemonics);
     update(option);
-}
-
-ToolBoxTabElement::~ToolBoxTabElement()
-{
 }
 
 void ToolBoxTabElement::update(const QStyleOption *option)
@@ -31,7 +27,7 @@ void ToolBoxTabElement::update(const QStyleOption *option)
     layout();
 }
 
-void ToolBoxTabElement::draw(QPainter *painter, DrawEnums enums) const
+void ToolBoxTabElement::draw(const QStyleOption *option, QPainter *painter, DrawVariant what) const
 {
     if (!m_isValid) {
         return;
@@ -70,17 +66,17 @@ void ToolBoxTabElement::layout()
         m_isValid = false;
         return;
     }
-    m_elementList = prepareElements(m_styleOption, m_widget, {ElementString::ToolBox, ElementString::Tab});
+    m_elementList = prepareElements(option, widget(), {ElementString::ToolBox, ElementString::Tab});
     if (!m_elementList.isEmpty()) {
         m_elementProperties = queryProperties(m_elementList);
-        m_layoutMap = layoutMap(m_styleOption, m_subElementList);
+        m_layoutMap = layoutMap(option, m_subElementList);
         m_isValid = true;
     } else {
         m_isValid = false;
     }
 }
 
-QRectF ToolBoxTabElement::subElementRect(QStyle::SubElement element) const
+std::optional<QRectF> ToolBoxTabElement::subElementRect(const QStyleOption *option, QStyle::SubElement element) const
 {
     if (m_isValid && m_toolBoxOption) {
         if (element == QStyle::SE_ToolBoxTabContents) {
@@ -92,7 +88,7 @@ QRectF ToolBoxTabElement::subElementRect(QStyle::SubElement element) const
         }
         return visualRect(m_toolBoxOption->rect);
     }
-    return m_style->subElementRect(element, m_styleOption, m_widget);
+    return std::nullopt;
 }
 
 QString ToolBoxTabElement::fallbackElementName([[maybe_unused]] const QStyleOption *opt) const

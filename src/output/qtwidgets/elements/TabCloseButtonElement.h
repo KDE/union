@@ -10,32 +10,17 @@ namespace Union
 namespace Widgets
 {
 
-class TabCloseButtonElement;
-
-namespace ElementCache
-{
-namespace detail
-{
-/* clang-format off */
-        template<> struct EnumToType<QStyle::PrimitiveElement, QStyle::PE_IndicatorTabClose> : public TypeHelper<TabCloseButtonElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::PixelMetric, QStyle::PM_TabCloseIndicatorWidth> : public TypeHelper<TabCloseButtonElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::PixelMetric, QStyle::PM_TabCloseIndicatorHeight> : public TypeHelper<TabCloseButtonElement, QStyleOption>{};
-/* clang-format on */
-}
-}
-
 class TabCloseButtonElement : public AbstractElement
 {
     Q_OBJECT
 
 public:
-    TabCloseButtonElement(const QStyleOption *option, const UnionStyle *style, const QWidget *widget = nullptr);
-    ~TabCloseButtonElement() override;
+    TabCloseButtonElement(const UnionStyle *style, QWidget *widget);
 
     void update(const QStyleOption *option) override;
     void layout() override;
-    void draw(QPainter *painter, DrawEnums enums) const override;
-    qreal pixelMetric(QStyle::PixelMetric pixelMetric) const override;
+    void draw(const QStyleOption *option, QPainter *painter, DrawVariant what = std::nullopt) const override;
+    std::optional<qreal> pixelMetric(const QStyleOption *option, QStyle::PixelMetric metric) const override;
 };
 }
 }

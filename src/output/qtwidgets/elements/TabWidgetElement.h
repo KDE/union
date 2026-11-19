@@ -10,31 +10,15 @@ namespace Union
 namespace Widgets
 {
 
-class TabWidgetElement;
-
-namespace ElementCache
-{
-namespace detail
-{
-/* clang-format off */
-        template<> struct EnumToType<QStyle::PrimitiveElement, QStyle::PE_FrameTabWidget> : public TypeHelper<TabWidgetElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::ContentsType, QStyle::CT_TabWidget> : public TypeHelper<TabWidgetElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::SubElement, QStyle::SE_TabWidgetLeftCorner> : public TypeHelper<TabWidgetElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::SubElement, QStyle::SE_TabWidgetRightCorner> : public TypeHelper<TabWidgetElement, QStyleOption>{};
-        /* clang-format on */
-}
-}
-
 class TabWidgetElement : public AbstractElement
 {
     Q_OBJECT
 
 public:
-    TabWidgetElement(const QStyleOption *option, const UnionStyle *style, const QWidget *widget = nullptr);
-    ~TabWidgetElement() override;
+    TabWidgetElement(const UnionStyle *style, QWidget *widget);
 
     void update(const QStyleOption *option) override;
-    void draw(QPainter *painter, DrawEnums enums) const override;
+    void draw(const QStyleOption *option, QPainter *painter, DrawVariant what = std::nullopt) const override;
     QRectF subElementRect(QStyle::SubElement element) const override;
 
 private:

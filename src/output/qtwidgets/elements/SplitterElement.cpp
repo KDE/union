@@ -8,64 +8,45 @@
 using namespace Qt::StringLiterals;
 using namespace Union::Widgets;
 
-SplitterElement::SplitterElement(const QStyleOption *option, const UnionStyle *style, const QWidget *widget)
-    : AbstractElement(option, style, widget)
-{
-    update(option);
-}
-
-SplitterElement::~SplitterElement()
+SplitterElement::SplitterElement(const UnionStyle *style, QWidget *widget)
+    : AbstractElement(style, widget)
 {
 }
 
 void SplitterElement::update(const QStyleOption *option)
 {
+    auto e = ensureElement();
+    e->setType(ElementString::Splitter);
+
     AbstractElement::update(option);
-    layout();
 }
 
-void SplitterElement::draw(QPainter *painter, DrawEnums enums) const
+void SplitterElement::draw(const QStyleOption *option, QPainter *painter, DrawVariant what) const
 {
-    if (!m_isValid) {
-        return;
-    }
-    switch (enums.ControlElement) {
-    case QStyle::CE_Splitter:
-        drawBackground(painter);
-        break;
-    }
-
-    switch (enums.PrimitiveElement) {
-    case QStyle::PE_IndicatorDockWidgetResizeHandle:
-        drawBackground(painter);
-        break;
-    }
+    std::visit(overloaded{//
+                          [](std::nullopt_t) { },
+                          [](QStyle::ComplexControl) { },
+                          [&](QStyle::ControlElement controlElement) {
+                              if (controlElement == QStyle::CE_Splitter) {
+                                  drawBackground(painter);
+                              }
+                          },
+                          [&](QStyle::PrimitiveElement primitive) {
+                              if (primitive == QStyle::PE_IndicatorDockWidgetResizeHandle) {
+                                  drawBackground(painter);
+                              }
+                          }},
+               what);
 }
 
-void SplitterElement::layout()
-{
-    m_elementList = prepareElements(m_styleOption, m_widget, {ElementString::Splitter});
-    if (!m_elementList.isEmpty()) {
-        m_elementProperties = queryProperties(m_elementList);
-        m_isValid = true;
-    } else {
-        m_isValid = false;
-    }
-}
-
-qreal SplitterElement::pixelMetric(QStyle::PixelMetric pixelMetric) const
+std::optional<qreal> SplitterElement::pixelMetric(const QStyleOption *option, QStyle::PixelMetric pixelMetric) const
 {
     switch (pixelMetric) {
     case QStyle::PM_SplitterWidth:
     case QStyle::PM_DockWidgetSeparatorExtent:
-        return width();
+        return propertyWrapper().width();
     default:
         break;
     }
-    return 0;
-}
-
-QString SplitterElement::fallbackElementName([[maybe_unused]] const QStyleOption *opt) const
-{
-    return ElementString::Splitter;
+    return std::nullopt;
 }

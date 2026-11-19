@@ -6,13 +6,8 @@
 using namespace Qt::StringLiterals;
 using namespace Union::Widgets;
 
-RubberBandElement::RubberBandElement(const QStyleOption *option, const UnionStyle *style, const QWidget *widget)
-    : AbstractElement(option, style, widget)
-{
-    update(option);
-}
-
-RubberBandElement::~RubberBandElement()
+RubberBandElement::RubberBandElement(const UnionStyle *style, QWidget *widget)
+    : AbstractElement(style, widget)
 {
 }
 
@@ -22,7 +17,7 @@ void RubberBandElement::update(const QStyleOption *option)
     layout();
 }
 
-void RubberBandElement::draw(QPainter *painter, DrawEnums enums) const
+void RubberBandElement::draw(const QStyleOption *option, QPainter *painter, DrawVariant what) const
 {
     if (!m_isValid) {
         return;
@@ -37,7 +32,7 @@ void RubberBandElement::draw(QPainter *painter, DrawEnums enums) const
 
 void RubberBandElement::layout()
 {
-    m_elementList = prepareElements(m_styleOption, m_widget, {ElementString::RubberBand});
+    m_elementList = prepareElements(option, widget(), {ElementString::RubberBand});
     if (!m_elementList.isEmpty()) {
         m_elementProperties = queryProperties(m_elementList);
         m_isValid = true;

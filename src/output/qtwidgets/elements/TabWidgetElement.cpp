@@ -6,15 +6,10 @@
 using namespace Qt::StringLiterals;
 using namespace Union::Widgets;
 
-TabWidgetElement::TabWidgetElement(const QStyleOption *option, const UnionStyle *style, const QWidget *widget)
-    : AbstractElement(option, style, widget)
+TabWidgetElement::TabWidgetElement(const UnionStyle *style, QWidget *widget)
+    : AbstractElement(style, widget)
     , m_shape(QTabBar::Shape::RoundedNorth)
     , m_isVertical(false)
-{
-    update(option);
-}
-
-TabWidgetElement::~TabWidgetElement()
 {
 }
 
@@ -32,7 +27,7 @@ void TabWidgetElement::update(const QStyleOption *option)
     layout();
 }
 
-void TabWidgetElement::draw(QPainter *painter, DrawEnums enums) const
+void TabWidgetElement::draw(const QStyleOption *option, QPainter *painter, DrawVariant what) const
 {
     if (!m_isValid) {
         return;

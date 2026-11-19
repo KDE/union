@@ -10,36 +10,18 @@ namespace Union
 namespace Widgets
 {
 
-class TabBarElement;
-
-namespace ElementCache
-{
-namespace detail
-{
-/* clang-format off */
-        template<> struct EnumToType<QStyle::PrimitiveElement, QStyle::PE_FrameTabBarBase> : public TypeHelper<TabBarElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::PixelMetric, QStyle::PM_TabBarScrollButtonWidth> : public TypeHelper<TabBarElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::PixelMetric, QStyle::PM_TabBarBaseHeight> : public TypeHelper<TabBarElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::PixelMetric, QStyle::PM_TabBarIconSize> : public TypeHelper<TabBarElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::StyleHint, QStyle::SH_TabBar_Alignment> : public TypeHelper<TabBarElement, QStyleOption>{};
-        template<> struct EnumToType<QStyle::StyleHint, QStyle::SH_TabBar_ElideMode> : public TypeHelper<TabBarElement, QStyleOption>{};
-/* clang-format on */
-}
-}
-
 class TabBarElement : public AbstractElement
 {
     Q_OBJECT
 
 public:
-    TabBarElement(const QStyleOption *option, const UnionStyle *style, const QWidget *widget = nullptr);
-    ~TabBarElement() override;
+    TabBarElement(const UnionStyle *style, QWidget *widget);
 
     void update(const QStyleOption *option) override;
-    void draw(QPainter *painter, DrawEnums enums) const override;
+    void draw(const QStyleOption *option, QPainter *painter, DrawVariant what = std::nullopt) const override;
 
-    qreal pixelMetric(QStyle::PixelMetric pixelMetric) const override;
-    int styleHint(QStyle::StyleHint styleHint) const override;
+    std::optional<qreal> pixelMetric(const QStyleOption *option, QStyle::PixelMetric pixelMetric) const override;
+    std::optional<int> styleHint(const QStyleOption *option, QStyle::StyleHint styleHint) const override;
     Union::IdentifierVariantHash elementAttributes() const override;
     Union::IdentifierList elementHints() const override;
 

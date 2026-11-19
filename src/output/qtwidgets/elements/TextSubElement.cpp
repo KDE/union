@@ -48,7 +48,7 @@ void TextSubElement::update(const QStyleOption *option)
     AbstractElement::update(option);
 }
 
-void TextSubElement::draw(QPainter *painter, [[maybe_unused]] DrawVariant what) const
+void TextSubElement::draw([[maybe_unused]] const QStyleOption *option, QPainter *painter, [[maybe_unused]] DrawVariant what) const
 {
     if (m_text.isEmpty()) {
         return;

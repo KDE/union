@@ -7,16 +7,11 @@ using namespace Qt::StringLiterals;
 using namespace Union::Properties;
 using namespace Union::Widgets;
 
-SpinBoxElement::SpinBoxElement(const QStyleOption *option, const UnionStyle *style, const QWidget *widget)
-    : AbstractElement(option, style, widget)
+SpinBoxElement::SpinBoxElement(const UnionStyle *style, QWidget *widget)
+    : AbstractElement(style, widget)
     , m_hasButtons(true)
     , m_hasFrame(true)
     , m_usesArrows(true)
-{
-    update(option);
-}
-
-SpinBoxElement::~SpinBoxElement()
 {
 }
 
@@ -35,7 +30,7 @@ void SpinBoxElement::update(const QStyleOption *option)
     layout();
 }
 
-void SpinBoxElement::draw(QPainter *painter, DrawEnums enums) const
+void SpinBoxElement::draw(const QStyleOption *option, QPainter *painter, DrawVariant what) const
 {
     if (!m_isValid) {
         return;
@@ -51,13 +46,13 @@ void SpinBoxElement::draw(QPainter *painter, DrawEnums enums) const
         // For spinbox we need to manually create the indicator buttons
         if (m_hasButtons) {
             // Increase
-            auto up = *m_styleOption;
+            auto up = *option;
             up.rect = subControlRect(QStyle::SC_SpinBoxUp).toRect();
-            m_style->drawPrimitive(m_usesArrows ? QStyle::PE_IndicatorSpinUp : QStyle::PE_IndicatorSpinPlus, &up, painter);
+            style()->drawPrimitive(m_usesArrows ? QStyle::PE_IndicatorSpinUp : QStyle::PE_IndicatorSpinPlus, &up, painter);
             // Decrease
-            auto down = *m_styleOption;
+            auto down = *option;
             down.rect = subControlRect(QStyle::SC_SpinBoxDown).toRect();
-            m_style->drawPrimitive(m_usesArrows ? QStyle::PE_IndicatorSpinDown : QStyle::PE_IndicatorSpinMinus, &down, painter);
+            style()->drawPrimitive(m_usesArrows ? QStyle::PE_IndicatorSpinDown : QStyle::PE_IndicatorSpinMinus, &down, painter);
         }
         break;
     }
@@ -78,9 +73,9 @@ void SpinBoxElement::updateSubElementList()
     m_subElementList.append(ElementString::Indicator);
 }
 
-QSizeF SpinBoxElement::contentsSize(QSizeF contentsSizeFromStyle) const
+std::optional<QSizeF> SpinBoxElement::contentsSize(const QStyleOption *option, QSizeF contentsSizeFromStyle, QStyle::ContentsType contentsType) const
 {
-    const int frameWidth = m_style->pixelMetric(QStyle::PM_SpinBoxFrameWidth, m_styleOption, m_widget);
+    const int frameWidth = style()->pixelMetric(QStyle::PM_SpinBoxFrameWidth, option, widget());
     auto size = contentsSizeFromStyle;
     size += QSize(2 * frameWidth, 2 * frameWidth);
     size.rwidth() += padding().left() + padding().right();
@@ -96,10 +91,10 @@ QSizeF SpinBoxElement::contentsSize(QSizeF contentsSizeFromStyle) const
     return size;
 }
 
-QRectF SpinBoxElement::subControlRect(QStyle::SubControl subControl) const
+std::optional<QRectF> SpinBoxElement::subControlRect(const QStyleOption *option, QStyle::SubControl subControl) const
 {
     if (m_isValid && m_spinBoxOption) {
-        QRectF rect = m_styleOption->rect;
+        QRectF rect = option->rect;
         // Based on QCommonStyle. We only draw the "constrained" look for now.
         const QRectF buttonRect = m_layoutMap[ElementString::Indicator].rect;
         QRectF bgRect = m_spinBoxOption->rect;
@@ -123,36 +118,36 @@ QRectF SpinBoxElement::subControlRect(QStyle::SubControl subControl) const
         if (subControl == QStyle::SC_SpinBoxFrame) {
             rect = bgRect;
         }
-        rect = m_style->visualRect(m_spinBoxOption->direction, m_spinBoxOption->rect, rect);
+        rect = style()->visualRect(m_spinBoxOption->direction, m_spinBoxOption->rect, rect);
         return rect;
     }
-    return m_style->QCommonStyle::subControlRect(QStyle::CC_SpinBox, qstyleoption_cast<const QStyleOptionSpinBox *>(m_styleOption), subControl, m_widget);
+    return style()->QCommonStyle::subControlRect(QStyle::CC_SpinBox, qstyleoption_cast<const QStyleOptionSpinBox *>(option), subControl, widget());
 }
 
 void SpinBoxElement::drawSpinIndicator(QPainter *painter, QStyle::PrimitiveElement primitive) const
 {
-    if (!m_isValid || !m_styleOption) {
+    if (!m_isValid || !option) {
         return;
     }
 
     QIcon indicatorIcon;
     switch (primitive) {
     case QStyle::PE_IndicatorSpinPlus:
-        indicatorIcon = m_style->unionIcon(m_elementProperties, u"spinbox-increase"_s);
+        indicatorIcon = style()->unionIcon(m_elementProperties, u"spinbox-increase"_s);
         break;
     case QStyle::PE_IndicatorSpinMinus:
-        indicatorIcon = m_style->unionIcon(m_elementProperties, u"spinbox-decrease"_s);
+        indicatorIcon = style()->unionIcon(m_elementProperties, u"spinbox-decrease"_s);
         break;
     case QStyle::PE_IndicatorSpinUp:
-        indicatorIcon = m_style->unionIcon(m_elementProperties, u"arrow-up-symbolic"_s);
+        indicatorIcon = style()->unionIcon(m_elementProperties, u"arrow-up-symbolic"_s);
         break;
     case QStyle::PE_IndicatorSpinDown:
-        indicatorIcon = m_style->unionIcon(m_elementProperties, u"arrow-down-symbolic"_s);
+        indicatorIcon = style()->unionIcon(m_elementProperties, u"arrow-down-symbolic"_s);
         break;
     default:
         return;
     }
-    drawIconAtRect(painter, indicatorIcon, m_styleOption->rect);
+    drawIconAtRect(painter, indicatorIcon, option->rect);
 }
 
 Union::IdentifierList SpinBoxElement::elementHints() const
@@ -163,7 +158,7 @@ Union::IdentifierList SpinBoxElement::elementHints() const
     return hints;
 }
 
-qreal SpinBoxElement::pixelMetric(QStyle::PixelMetric pixelMetric) const
+std::optional<qreal> SpinBoxElement::pixelMetric(const QStyleOption *option, QStyle::PixelMetric pixelMetric) const
 {
     switch (pixelMetric) {
     case QStyle::PM_SpinBoxFrameWidth:
@@ -171,7 +166,7 @@ qreal SpinBoxElement::pixelMetric(QStyle::PixelMetric pixelMetric) const
     default:
         break;
     }
-    return 0;
+    return std::nullopt;
 }
 
 QString SpinBoxElement::fallbackElementName([[maybe_unused]] const QStyleOption *opt) const

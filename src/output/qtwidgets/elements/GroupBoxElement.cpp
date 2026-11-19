@@ -5,166 +5,175 @@
 
 #include <QGroupBox>
 
+#include "IndicatorSubElement.h"
+#include "TextSubElement.h"
+
 using namespace Qt::StringLiterals;
 using namespace Union::Properties;
 using namespace Union::Widgets;
 
-GroupBoxElement::GroupBoxElement(const QStyleOption *option, const UnionStyle *style, const QWidget *widget)
-    : AbstractElement(option, style, widget)
-    , m_isCheckable(false)
-{
-    setFlag(AbstractElementFlag::DrawMnemonics);
-    update(option);
-}
+static OptionToElementRegistration<GroupBoxElement, QStyleOption::SO_GroupBox> groupBoxOptionRegistration;
+static WidgetToElementRegistration<GroupBoxElement, QGroupBox> groupBoxWidgetRegistration;
 
-GroupBoxElement::~GroupBoxElement()
+GroupBoxElement::GroupBoxElement(const UnionStyle *style, QWidget *widget)
+    : AbstractElement(style, widget)
 {
 }
 
 void GroupBoxElement::update(const QStyleOption *option)
 {
-    AbstractElement::update(option);
-    if (const auto newOpt = qstyleoption_cast<const QStyleOptionGroupBox *>(option)) {
-        m_groupBoxOption = newOpt;
+    auto e = ensureElement();
+    e->setType({ElementString::GroupBox});
+
+    const auto groupOption = qstyleoption_cast<const QStyleOptionGroupBox *>(option);
+    if (!groupOption) {
+        return AbstractElement::update(option);
     }
+
+    e->setHint(u"flat"_s, groupOption->features.testFlag(QStyleOptionFrame::Flat));
+    e->setHint(u"rounded"_s, groupOption->features.testFlag(QStyleOptionFrame::Rounded));
+
     // This info is only in the widget itself
-    m_isCheckable = false;
-    if (auto groupBox = qobject_cast<const QGroupBox *>(m_widget)) {
-        if (groupBox->isCheckable()) {
-            m_isCheckable = true;
-        }
-    }
-    if (m_groupBoxOption) {
-        setText(m_groupBoxOption->text);
-    }
-    updateSubElementList();
-    layout();
+    m_isCheckable = widget() ? qobject_cast<const QGroupBox *>(widget())->isCheckable() : false;
+    // withFirstChild<IndicatorSubElement>(m_isCheckable, [](auto) { });
+
+    auto hasText = !groupOption->text.isEmpty() && groupOption->subControls & QStyle::SC_GroupBoxLabel;
+    withFirstChild<TextSubElement>(hasText, [&](auto element) {
+        element->setText(groupOption->text);
+    });
+
+    AbstractElement::update(option);
 }
 
-void GroupBoxElement::draw(QPainter *painter, DrawEnums enums) const
+void GroupBoxElement::draw(const QStyleOption *option, QPainter *painter, DrawVariant what) const
 {
-    if (!m_isValid) {
-        return;
-    }
+    std::visit(overloaded{//
+                          [](std::nullopt_t) { },
+                          [](QStyle::ControlElement) { },
+                          [&](QStyle::ComplexControl) {
+                              drawBackground(painter);
+                              drawChildren(option, painter);
+                          },
+                          [&](QStyle::PrimitiveElement primitive) {
+                              switch (primitive) {
+                              case QStyle::PE_FrameGroupBox:
+                                  drawBackground(painter, UnionPainter::Parts::FrameOnly);
+                              default:
+                                  break;
+                              }
+                          }},
+               what);
+}
 
-    switch (enums.PrimitiveElement) {
-    case QStyle::PE_FrameGroupBox:
-        drawFrame(painter);
+std::optional<QRectF> GroupBoxElement::subControlRect(const QStyleOption *option, QStyle::SubControl subControl) const
+{
+    // QRectF finalRect;
+
+    switch (subControl) {
+    case QStyle::SC_GroupBoxLabel: {
+        return firstChildOfType<TextSubElement>()->rect();
+    }
+    case QStyle::SC_GroupBoxContents: {
+        auto textRect = firstChildOfType<TextSubElement>()->rect();
+        QMarginsF pad = propertyWrapper().padding();
+        QRectF frameRect = rect();
+        frameRect = frameRect.adjusted(0, textRect.height(), 0, 0);
+        frameRect.adjust(0, 0, 0, -pad.bottom());
+        // const int fontMetricsHeight = hasText() ? 0 : m_groupBoxOption->fontMetrics.height();
+        int indicatorHeight = 0;
+        if (m_isCheckable) {
+            indicatorHeight = firstChildOfType<IndicatorSubElement>()->rect().height();
+        }
+        const int topMargin = indicatorHeight; // std::max(indicatorHeight, fontMetricsHeight);
+        return frameRect.adjusted(pad.left(), pad.top() + topMargin, -pad.bottom(), -pad.right());
+    }
+    case QStyle::SC_GroupBoxCheckBox: {
+        if (m_isCheckable) {
+            return firstChildOfType<IndicatorSubElement>()->rect();
+        } else {
+            return QRectF{};
+        }
+        // const auto checkItem = m_layoutMap[ElementString::Icon];
+        // const auto textItem = m_layoutMap[ElementString::Text];
+        // finalRect = checkItem.rect;
+        // // Ensure we align on the same level as text
+        // if (checkItem.verticalAlignment == textItem.verticalAlignment) {
+        //     finalRect.moveCenter(QPointF(finalRect.center().x(), textItem.rect.center().y()));
+        // }
+        // break;
+    }
+    case QStyle::SC_GroupBoxFrame: {
+        return rect();
+    }
+    default:
         break;
     }
 
-    switch (enums.ComplexControl) {
-    case QStyle::CC_GroupBox:
-        drawBackground(painter);
-        drawIcon(painter);
-        drawText(painter);
-        drawIndicator(painter);
+    return std::nullopt;
+}
+
+std::optional<int> GroupBoxElement::styleHint(const QStyleOption *option, QStyle::StyleHint styleHint) const
+{
+    switch (styleHint) {
+    case QStyle::SH_GroupBox_TextLabelColor:
+    case QStyle::SH_GroupBox_TextLabelVerticalAlignment:
+        return 0;
+    default:
         break;
     }
+
+    return std::nullopt;
 }
 
-void GroupBoxElement::updateSubElementList()
+std::optional<qreal> GroupBoxElement::pixelMetric(const QStyleOption *option, QStyle::PixelMetric metric) const
 {
-    m_subElementList.clear();
-    if (m_isCheckable) {
-        m_subElementList.append(ElementString::Icon);
-    }
-    if (hasText()) {
-        m_subElementList.append(ElementString::Text);
-    }
-}
-
-void GroupBoxElement::layout()
-{
-    m_elementList = prepareElements(m_groupBoxOption, m_widget);
-    if (!m_elementList.isEmpty()) {
-        m_elementProperties = queryProperties(m_elementList);
-        m_layoutMap = layoutMap(m_groupBoxOption, m_subElementList);
-        m_isValid = true;
-    } else {
-        m_isValid = false;
-    }
-}
-
-QRectF GroupBoxElement::subControlRect(QStyle::SubControl subControl) const
-{
-    QRectF finalRect;
-    if (m_isValid && m_groupBoxOption) {
-        switch (subControl) {
-        case QStyle::SC_GroupBoxLabel: {
-            finalRect = m_layoutMap[ElementString::Text].rect;
-        } break;
-        case QStyle::SC_GroupBoxContents: {
-            auto textRect = m_layoutMap[ElementString::Text].rect;
-            QMarginsF pad = padding();
-            QRectF frameRect = m_groupBoxOption->rect;
-            frameRect = frameRect.adjusted(0, textRect.height(), 0, 0);
-            frameRect.adjust(0, 0, 0, -pad.bottom());
-            const int fontMetricsHeight = hasText() ? 0 : m_groupBoxOption->fontMetrics.height();
-            int indicatorHeight = 0;
-            if (m_isCheckable) {
-                indicatorHeight = m_style->pixelMetric(QStyle::PM_IndicatorHeight, m_groupBoxOption, m_widget);
-            }
-            const int topMargin = std::max(indicatorHeight, fontMetricsHeight);
-            return frameRect.adjusted(pad.left(), pad.top() + topMargin, -pad.bottom(), -pad.right());
-        } break;
-        case QStyle::SC_GroupBoxCheckBox: {
-            const auto checkItem = m_layoutMap[ElementString::Icon];
-            const auto textItem = m_layoutMap[ElementString::Text];
-            finalRect = checkItem.rect;
-            // Ensure we align on the same level as text
-            if (checkItem.verticalAlignment == textItem.verticalAlignment) {
-                finalRect.moveCenter(QPointF(finalRect.center().x(), textItem.rect.center().y()));
-            }
-        } break;
-        case QStyle::SC_GroupBoxFrame: {
-            return m_groupBoxOption->rect;
-        }
-        default:
-            break;
-        }
-
-    } else {
-        finalRect =
-            m_style->QCommonStyle::subControlRect(QStyle::CC_GroupBox, qstyleoption_cast<const QStyleOptionComplex *>(m_styleOption), subControl, m_widget);
+    switch (metric) {
+    case QStyle::PM_LayoutLeftMargin:
+        return propertyWrapper().padding().left();
+    case QStyle::PM_LayoutRightMargin:
+        return propertyWrapper().padding().right();
+    case QStyle::PM_LayoutTopMargin:
+        return propertyWrapper().padding().top();
+    case QStyle::PM_LayoutBottomMargin:
+        return propertyWrapper().padding().bottom();
+    case QStyle::PM_LayoutHorizontalSpacing:
+    case QStyle::PM_LayoutVerticalSpacing:
+        return propertyWrapper().spacing();
+    // case QStyle::PM_IndicatorWidth:
+    //     if (m_isCheckable) {
+    //         return firstChildOfType<IndicatorSubElement>()->rect().width();
+    //     } else {
+    //         return 0;
+    //     }
+    // case QStyle::PM_IndicatorHeight:
+    //     if (m_isCheckable) {
+    //         return firstChildOfType<IndicatorSubElement>()->rect().height();
+    //     } else {
+    //         return 0;
+    //     }
+    case QStyle::PM_CheckBoxLabelSpacing:
+        return propertyWrapper().spacing();
+    default:
+        break;
     }
 
-    return m_style->visualRect(m_groupBoxOption->direction, m_groupBoxOption->rect, finalRect);
+    return std::nullopt;
 }
 
-void GroupBoxElement::drawText(QPainter *painter) const
-{
-    if (m_groupBoxOption && (m_groupBoxOption->subControls & QStyle::SC_GroupBoxLabel) && hasText()) {
-        QRectF textRect = subControlRect(QStyle::SC_GroupBoxLabel);
-        drawTextAtRect(painter, m_text, visualRect(textRect));
-    }
-}
-
-void GroupBoxElement::drawIcon(QPainter *painter) const
-{
-    if (m_isCheckable && m_groupBoxOption) {
-        QStyleOptionButton checkbox;
-        checkbox.rect = subControlRect(QStyle::SC_GroupBoxCheckBox).toRect();
-        checkbox.state = m_groupBoxOption->state;
-        m_style->drawPrimitive(QStyle::PE_IndicatorCheckBox, &checkbox, painter);
-    }
-}
-
-Union::IdentifierList GroupBoxElement::elementHints() const
-{
-    Union::IdentifierList hints;
-    if (m_groupBoxOption) {
-        if (m_groupBoxOption->features.testFlag(QStyleOptionFrame::Flat)) {
-            hints.append(u"flat"_s);
-        }
-        if (m_groupBoxOption->features.testFlag(QStyleOptionFrame::Rounded)) {
-            hints.append(u"rounded"_s);
-        }
-    }
-    return hints;
-}
-
-QString GroupBoxElement::fallbackElementName([[maybe_unused]] const QStyleOption *opt) const
-{
-    return ElementString::GroupBox;
-}
+// void GroupBoxElement::drawText(QPainter *painter) const
+// {
+//     if (m_groupBoxOption && (m_groupBoxOption->subControls & QStyle::SC_GroupBoxLabel) && hasText()) {
+//         QRectF textRect = subControlRect(QStyle::SC_GroupBoxLabel);
+//         drawTextAtRect(painter, m_text, visualRect(textRect));
+//     }
+// }
+//
+// void GroupBoxElement::drawIcon(QPainter *painter) const
+// {
+//     if (m_isCheckable && m_groupBoxOption) {
+//         QStyleOptionButton checkbox;
+//         checkbox.rect = subControlRect(QStyle::SC_GroupBoxCheckBox).toRect();
+//         checkbox.state = m_groupBoxOption->state;
+//         style()->drawPrimitive(QStyle::PE_IndicatorCheckBox, &checkbox, painter);
+//     }
+// }

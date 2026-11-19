@@ -6,8 +6,8 @@
 using namespace Qt::StringLiterals;
 using namespace Union::Widgets;
 
-IndicatorElement::IndicatorElement(const QStyleOption *option, const UnionStyle *style, const QWidget *widget)
-    : AbstractElement(option, style, widget)
+IndicatorElement::IndicatorElement(const UnionStyle *style, QWidget *widget)
+    : AbstractElement(style, widget)
 {
     m_listViewIconSize = querySize({ElementString::ListViewIconSize}).width();
     m_smallIconSize = querySize({ElementString::SmallIconSize}).width();
@@ -19,11 +19,7 @@ IndicatorElement::IndicatorElement(const QStyleOption *option, const UnionStyle 
     m_isValid = true;
 }
 
-IndicatorElement::~IndicatorElement()
-{
-}
-
-void IndicatorElement::draw(QPainter *painter, DrawEnums enums) const
+void IndicatorElement::draw(const QStyleOption *option, QPainter *painter, DrawVariant what) const
 {
     if (m_isValid) {
         switch (enums.PrimitiveElement) {
@@ -48,14 +44,14 @@ void IndicatorElement::draw(QPainter *painter, DrawEnums enums) const
 
 void IndicatorElement::drawElement(QPainter *painter, const QString &defaultIconName, const QStringList &targetHierarchy) const
 {
-    if (m_styleOption) {
-        auto properties = queryProperties(prepareElements(m_styleOption, m_widget, targetHierarchy));
-        auto icon = m_style->unionIcon(properties, defaultIconName);
-        drawIconAtRect(painter, icon, visualRect(m_styleOption->rect), properties);
+    if (option) {
+        auto properties = queryProperties(prepareElements(option, widget(), targetHierarchy));
+        auto icon = style()->unionIcon(properties, defaultIconName);
+        drawIconAtRect(painter, icon, visualRect(option->rect), properties);
     }
 }
 
-qreal IndicatorElement::pixelMetric(QStyle::PixelMetric pixelMetric) const
+std::optional<qreal> IndicatorElement::pixelMetric(const QStyleOption *option, QStyle::PixelMetric pixelMetric) const
 {
     switch (pixelMetric) {
     case QStyle::PM_ListViewIconSize:
@@ -73,5 +69,5 @@ qreal IndicatorElement::pixelMetric(QStyle::PixelMetric pixelMetric) const
     default:
         break;
     }
-    return 0;
+    return std::nullopt;
 }
