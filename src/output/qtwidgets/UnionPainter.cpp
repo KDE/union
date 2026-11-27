@@ -153,7 +153,8 @@ void UnionPainter::draw()
         }
     }
     // Draw borders and corners (frame)
-    if (m_drawParts != Parts::PanelOnly) {
+    const bool hasFrame = borders.top.size != 0 || borders.right.size != 0 || borders.bottom.size != 0 || borders.left.size != 0;
+    if (m_drawParts != Parts::PanelOnly && hasFrame) {
         m_painter->setRenderHint(QPainter::Antialiasing, true);
         // Make simpler border shapes if complex ones are not necessary
         if (allBordersEqual && allBorderColorsEqual && allCornerRadiiEqual) { // All radii and borders identical
