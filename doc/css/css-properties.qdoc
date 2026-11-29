@@ -102,8 +102,8 @@ Padding defines extra spacing around the content of an element.
 
 A shorthand to set all values in a single property. Can take one to four
 values. If one value is provided, it will be used for all four values.
-If two values are provided, the first will be used for left and right,
-the second for top and bottom. If three values are provided, the first
+If two values are provided, the first will be used for top and bottom,
+the second for left and right. If three values are provided, the first
 will be used for top, the second for left and right and the third for
 bottom. If four values are provided, they are used for top, right, bottom,
 left in that order.
@@ -140,8 +140,8 @@ Inset defines extra spacing around the background of an element.
 
 A shorthand to set all values in a single property. Can take one to four
 values. If one value is provided, it will be used for all four values.
-If two values are provided, the first will be used for left and right,
-the second for top and bottom. If three values are provided, the first
+If two values are provided, the first will be used for top and bottom,
+the second for left and right. If three values are provided, the first
 will be used for top, the second for left and right and the third for
 bottom. If four values are provided, they are used for top, right, bottom,
 left in that order.
@@ -178,8 +178,8 @@ Margins define extra spacing between sub-elements of an element.
 
 A shorthand to set all values in a single property. Can take one to four
 values. If one value is provided, it will be used for all four values.
-If two values are provided, the first will be used for left and right,
-the second for top and bottom. If three values are provided, the first
+If two values are provided, the first will be used for top and bottom,
+the second for left and right. If three values are provided, the first
 will be used for top, the second for left and right and the third for
 bottom. If four values are provided, they are used for top, right, bottom,
 left in that order.

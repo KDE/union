@@ -54,8 +54,8 @@ busyindicator
 
 progressbar
 {
-    padding: 0px var(--large-spacing);
-    inset: 0px var(--large-spacing);
+    padding: var(--large-spacing) 0px;
+    inset: var(--large-spacing) 0px;
     text-alignment: content center center 0;
 
     background-color: var(--bar-track-active-background-color);
