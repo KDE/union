@@ -103,8 +103,8 @@ inline void sizeFromProperty(SizePropertyGroup *output, const cssparser::Propert
                 output->setTop(value);
                 output->setBottom(value);
             } else if (property.values().size() == 2) {
-                auto horizontal = to_px(property.value(0));
-                auto vertical = to_px(property.value(1));
+                auto vertical = to_px(property.value(0));
+                auto horizontal = to_px(property.value(1));
                 output->setLeft(horizontal);
                 output->setRight(horizontal);
                 output->setTop(vertical);
