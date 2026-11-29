@@ -43,7 +43,7 @@ switch
     icon-alignment-horizontal: start;
     text-wrap-mode: wrap;
 
-    padding: 0px var(--small-spacing);
+    padding: var(--small-spacing) 0px;
     spacing: var(--small-spacing);
 
     color: var(--window-text-color);

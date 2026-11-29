@@ -274,7 +274,7 @@ toolbutton
 {
     /* Ensure default toolbuttons end up with 32px height, not 34px. */
     icon-size: 24px;
-    padding: var(--medium-spacing) var(--small-spacing);
+    padding: var(--small-spacing) var(--medium-spacing);
 }
 
 toolbutton.raised

@@ -132,7 +132,7 @@ menubaritem
 {
     width: var(--medium-element-size);
     height: var(--medium-element-size);
-    padding: var(--large-spacing) var(--medium-spacing);
+    padding: var(--medium-spacing) var(--large-spacing);
 
     border-radius: var(--corner-radius);
 
