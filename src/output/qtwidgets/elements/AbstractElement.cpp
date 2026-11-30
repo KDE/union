@@ -145,6 +145,11 @@ Qt::LayoutDirection AbstractElement::direction() const
     return m_direction;
 }
 
+bool AbstractElement::isDirty() const
+{
+    return m_changed;
+}
+
 void AbstractElement::markDirty()
 {
     m_changed = true;
@@ -181,9 +186,22 @@ void AbstractElement::update(const QStyleOption *option)
     if (m_changed) {
         queryProperties();
 
+        // Since the changes to this element may cause the style rules that apply
+        // to a child element to change, we need to force all child elements and
+        // child widgets with an element to be updated, regardless of if they
+        // have any changes themselves.
         for (const auto &child : std::as_const(m_childElements)) {
             child->markDirty();
             child->update(option);
+        }
+
+        if (m_widget) {
+            const auto children = m_widget->children();
+            for (const auto &child : children) {
+                if (auto element = style()->element(qobject_cast<QWidget *>(child), nullptr)) {
+                    element->markDirty();
+                }
+            }
         }
 
         layout();

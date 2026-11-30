@@ -109,6 +109,7 @@ public:
 
     Qt::LayoutDirection direction() const;
 
+    bool isDirty() const;
     void markDirty();
 
     virtual void update(const QStyleOption *option);

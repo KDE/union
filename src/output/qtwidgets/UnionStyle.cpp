@@ -453,6 +453,12 @@ void UnionStyle::polish(QWidget *widget)
             widget->setProperty(UnionElementProperty, QVariant::fromValue(e));
         }
 
+        if (e && qobject_cast<QMainWindow *>(widget)) {
+            // QMainWindow is a bit special and will not really get any other
+            // calls from QStyle, so we update it here.
+            e->update(nullptr);
+        }
+
         if (widget->inherits("QComboBoxPrivateContainer")) {
             widget->setAttribute(Qt::WA_TranslucentBackground);
         }

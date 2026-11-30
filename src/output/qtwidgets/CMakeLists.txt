@@ -36,6 +36,7 @@ target_sources(UnionWidgetsStyle PRIVATE
         # elements/HeaderViewElement.cpp
         # elements/ItemViewElement.cpp
         elements/LineEditElement.cpp
+        elements/MainWindowElement.cpp
         elements/MenuBarElement.cpp
         elements/MenuBarItemElement.cpp
         # elements/MenuItemElement.cpp
@@ -94,6 +95,7 @@ target_sources(UnionWidgetsStyle PUBLIC
         # elements/HeaderViewElement.h
         # elements/ItemViewElement.h
         elements/LineEditElement.h
+        elements/MainWindowElement.h
         elements/MenuBarElement.h
         elements/MenuBarItemElement.h
         # elements/MenuItemElement.h
