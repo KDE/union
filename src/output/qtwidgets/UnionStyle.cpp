@@ -454,30 +454,6 @@ int UnionStyle::styleHint(StyleHint hint, const QStyleOption *option, const QWid
     }
 }
 
-void UnionStyle::polish(QApplication *application)
-{
-    QCommonStyle::polish(application);
-
-    // Set global window color
-    auto element = Union::Element::create();
-    element->setType(ElementString::ApplicationWindow);
-
-    const auto style = Union::StyleRegistry::instance()->defaultStyle();
-    const auto matches = style->matches({element});
-    if (matches.isEmpty()) {
-        return;
-    }
-
-    const auto properties = matches.first()->properties();
-
-    QPalette palette;
-    if (properties->background() && properties->background()->color()) {
-        palette.setColor(QPalette::Window, properties->background()->color().value().toQColor());
-    }
-
-    application->setPalette(palette);
-}
-
 void UnionStyle::polish(QWidget *widget)
 {
     m_dragFilter->installWidget(widget);

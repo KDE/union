@@ -50,7 +50,6 @@ public:
 
     QIcon standardIcon(StandardPixmap pixmap, const QStyleOption *option = nullptr, const QWidget *widget = nullptr) const override;
 
-    void polish(QApplication *application) override;
     void polish(QWidget *) override;
 
     void unpolish(QWidget *) override;
