@@ -69,7 +69,7 @@ void MenuElement::draw(const QStyleOption *option, QPainter *painter, DrawVarian
                what);
 }
 
-QSizeF MenuElement::contentsSize(const QStyleOption *option, QSizeF contentsSizeFromStyle, QStyle::ContentsType contentsType) const
+std::optional<QSizeF> MenuElement::contentsSize(const QStyleOption *option, QSizeF contentsSizeFromStyle, QStyle::ContentsType contentsType) const
 {
     if (contentsType == QStyle::CT_MenuItem) {
         auto menuOption = qstyleoption_cast<const QStyleOptionMenuItem *>(option);

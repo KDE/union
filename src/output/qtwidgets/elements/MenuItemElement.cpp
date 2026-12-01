@@ -106,7 +106,7 @@ std::optional<QSizeF> MenuItemElement::contentsSize(const QStyleOption *option, 
                 }
             }
             QSizeF separatorSize(width, height);
-            preferredSize = AbstractElement::contentsSize(option, separatorSize, contentsType);
+            preferredSize = AbstractElement::contentsSize(option, separatorSize, contentsType).value_or(preferredSize);
         } else {
             QSizeF itemSize(contentsSizeFromStyle);
             const qreal spacing = propertyWrapper().spacing();
@@ -129,7 +129,7 @@ std::optional<QSizeF> MenuItemElement::contentsSize(const QStyleOption *option, 
             if (!m_shortcutText.isEmpty()) {
                 itemSize.rwidth() += spacing;
             }
-            preferredSize = AbstractElement::contentsSize(option, itemSize, contentsType);
+            preferredSize = AbstractElement::contentsSize(option, itemSize, contentsType).value_or(preferredSize);
         }
     }
 
