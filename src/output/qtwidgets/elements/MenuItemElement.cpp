@@ -30,6 +30,9 @@ void MenuItemElement::update(const QStyleOption *option)
     e->setType(ElementString::MenuItem);
     if (const auto menuItemOption = qstyleoption_cast<const QStyleOptionMenuItem *>(option)) {
         m_isSeparator = (menuItemOption->menuItemType == QStyleOptionMenuItem::Separator);
+        if (m_isSeparator) {
+            e->setType(ElementString::MenuSeparator);
+        }
         m_hasSubMenu = (menuItemOption->menuItemType == QStyleOptionMenuItem::SubMenu);
         m_hasCheckBox = (menuItemOption->checkType == QStyleOptionMenuItem::NonExclusive);
         m_hasRadioButton = (menuItemOption->checkType == QStyleOptionMenuItem::Exclusive);
