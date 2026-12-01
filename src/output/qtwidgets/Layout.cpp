@@ -6,6 +6,7 @@
 
 #include "StyleGroupWrapper.h"
 #include "elements/AbstractElement.h"
+#include "elements/IconSubElement.h"
 #include "elements/TextSubElement.h"
 
 using namespace Union::Widgets;
