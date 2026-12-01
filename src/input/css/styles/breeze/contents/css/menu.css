@@ -123,8 +123,13 @@ menuseparator {
 menubar
 {
     background-color: var(--header-background-color);
+
     .inactive & {
         background-color: var(--header-background-inactive-color);
+    }
+
+    .without-toolbar & {
+        border-bottom: 1px solid var(--header-border-color);
     }
 }
 
