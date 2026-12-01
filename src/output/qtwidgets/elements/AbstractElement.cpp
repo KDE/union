@@ -162,24 +162,7 @@ void AbstractElement::update(const QStyleOption *option)
         setRect(option->rect);
 
         if (m_element) {
-            Union::Element::States states;
-            auto state = option->state;
-            states.setFlag(Element::State::Hovered, state.testFlag(QStyle::State_MouseOver));
-            states.setFlag(Element::State::ActiveFocus, state.testFlag(QStyle::State_HasFocus));
-            states.setFlag(Element::State::VisualFocus, state.testFlag(QStyle::State_KeyboardFocusChange) && state.testFlag(QStyle::State_HasFocus));
-            states.setFlag(Element::State::Pressed, state.testFlag(QStyle::State_Sunken));
-            states.setFlag(Element::State::Checked, state.testFlag(QStyle::State_On));
-            states.setFlag(Element::State::Disabled, !state.testFlag(QStyle::State_Enabled));
-
-            if (state.testFlag(QStyle::State_Raised)) {
-                states.setFlag(Element::State::Pressed, false);
-            }
-
-            if (state.testFlag(QStyle::State_Off)) {
-                states.setFlag(Union::Element::State::Checked, false);
-            }
-
-            m_element->setStates(states);
+            m_element->setStates(states(option));
         }
     }
 
@@ -351,4 +334,34 @@ QRectF AbstractElement::visualRect(const std::shared_ptr<AbstractElement> &child
     }
 
     return UnionStyle::visualRect(m_direction, m_rect, childElement->rect());
+}
+
+Union::Element::States AbstractElement::states(const QStyleOption *option) const
+{
+    Union::Element::States states;
+    if (option) {
+        auto state = option->state;
+        states.setFlag(Element::State::Hovered, state.testFlag(QStyle::State_MouseOver));
+        states.setFlag(Element::State::ActiveFocus, state.testFlag(QStyle::State_HasFocus));
+        states.setFlag(Element::State::VisualFocus, state.testFlag(QStyle::State_KeyboardFocusChange) && state.testFlag(QStyle::State_HasFocus));
+        states.setFlag(Element::State::Pressed, state.testFlag(QStyle::State_Sunken));
+        states.setFlag(Element::State::Checked, state.testFlag(QStyle::State_On));
+        states.setFlag(Element::State::Disabled, !state.testFlag(QStyle::State_Enabled));
+
+        if (state.testFlag(QStyle::State_Raised)) {
+            states.setFlag(Element::State::Pressed, false);
+        }
+
+        if (state.testFlag(QStyle::State_Off)) {
+            states.setFlag(Union::Element::State::Checked, false);
+        }
+    }
+
+    if (widget()) {
+        // Override enabled flag from styleoption as that does not seem to be
+        // reliable.
+        states.setFlag(Element::State::Disabled, !widget()->isEnabled());
+    }
+
+    return states;
 }

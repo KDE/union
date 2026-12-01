@@ -181,6 +181,8 @@ protected:
 
     QRectF visualRect(const std::shared_ptr<AbstractElement> &childElement) const;
 
+    virtual Union::Element::States states(const QStyleOption *option) const;
+
 private:
     const UnionStyle *m_style = nullptr;
     Union::Element::Ptr m_element;
