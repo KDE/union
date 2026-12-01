@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Akseli Lahtinen <akselmo@akselmo.dev>
 
 #include "MenuElement.h"
+#include "MenuItemElement.h"
 #include <QMenu>
 
 using namespace Qt::StringLiterals;
@@ -20,6 +21,15 @@ MenuElement::MenuElement(const UnionStyle *style, QWidget *widget)
 
 void MenuElement::update(const QStyleOption *option)
 {
+    if (auto menuOption = qstyleoption_cast<const QStyleOptionMenuItem *>(option)) {
+        auto subElement = m_items.value(menuOption->text, nullptr);
+        if (!subElement) {
+            subElement = new MenuItemElement(style(), widget());
+            m_items.insert(menuOption->text, subElement);
+        }
+        subElement->update(option);
+        return;
+    }
     auto e = ensureElement();
     e->setType(ElementString::Menu);
     AbstractElement::update(option);
@@ -29,9 +39,22 @@ void MenuElement::draw(const QStyleOption *option, QPainter *painter, DrawVarian
 {
     std::visit(overloaded{//
                           [](std::nullopt_t) { },
-                          [](QStyle::ControlElement) { },
+                          [&](QStyle::ControlElement control) {
+                              switch (control) {
+                              case QStyle::CE_MenuItem:
+                                  if (auto menuOption = qstyleoption_cast<const QStyleOptionMenuItem *>(option)) {
+                                      auto subElement = m_items.value(menuOption->text);
+                                      if (subElement) {
+                                          subElement->draw(option, painter, what);
+                                      }
+                                  }
+                                  break;
+                              default:
+                                  break;
+                              }
+                          },
                           [](QStyle::ComplexControl) { },
-                          [this, painter](QStyle::PrimitiveElement primitive) {
+                          [&](QStyle::PrimitiveElement primitive) {
                               switch (primitive) {
                               case QStyle::PE_PanelMenu:
                                   drawBackground(painter);
@@ -46,14 +69,29 @@ void MenuElement::draw(const QStyleOption *option, QPainter *painter, DrawVarian
                what);
 }
 
-std::optional<QSizeF>
-MenuElement::contentsSize([[maybe_unused]] const QStyleOption *option, QSizeF contentsSizeFromStyle, QStyle::ContentsType contentsType) const
+QSizeF MenuElement::contentsSize(const QStyleOption *option, QSizeF contentsSizeFromStyle, QStyle::ContentsType contentsType) const
 {
-    return contentsSizeFromStyle;
+    if (contentsType == QStyle::CT_MenuItem) {
+        auto menuOption = qstyleoption_cast<const QStyleOptionMenuItem *>(option);
+        auto subElement = menuOption ? m_items.value(menuOption->text, nullptr) : nullptr;
+        if (subElement) {
+            return subElement->contentsSize(option, contentsSizeFromStyle, contentsType);
+        }
+    }
+
+    return AbstractElement::contentsSize(option, contentsSizeFromStyle, contentsType);
 }
 
-std::optional<qreal> MenuElement::pixelMetric([[maybe_unused]] const QStyleOption *option, QStyle::PixelMetric pixelMetric) const
+std::optional<qreal> MenuElement::pixelMetric(const QStyleOption *option, QStyle::PixelMetric pixelMetric) const
 {
+    if (pixelMetric == QStyle::PM_MenuButtonIndicator) {
+        auto menuOption = qstyleoption_cast<const QStyleOptionMenuItem *>(option);
+        auto subElement = menuOption ? m_items.value(menuOption->text, nullptr) : nullptr;
+        if (subElement) {
+            return subElement->pixelMetric(option, pixelMetric);
+        }
+    }
+
     switch (pixelMetric) {
     case QStyle::PM_MenuVMargin:
         return propertyWrapper().averageVPadding();

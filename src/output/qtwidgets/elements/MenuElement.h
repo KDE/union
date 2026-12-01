@@ -11,6 +11,8 @@ namespace Union
 namespace Widgets
 {
 
+class MenuItemElement;
+
 class MenuElement : public AbstractElement
 {
     Q_OBJECT
@@ -25,7 +27,7 @@ public:
 
 private:
     std::shared_ptr<ShadowRenderer> m_shadowRenderer;
-    QWidget *m_shadowWidget;
+    QHash<QString, MenuItemElement *> m_items;
 };
 }
 }
