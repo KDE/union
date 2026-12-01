@@ -63,6 +63,7 @@ target_sources(UnionWidgetsStyle PRIVATE
         # elements/TreeViewElement.cpp
 
         elements/IconSubElement.cpp
+        elements/IndicatorSubElement.cpp
         elements/TextSubElement.cpp
 )
 
@@ -121,6 +122,7 @@ target_sources(UnionWidgetsStyle PUBLIC
         # elements/TreeViewElement.h
 
         elements/IconSubElement.h
+        elements/IndicatorSubElement.h
         elements/TextSubElement.h
 )
 
