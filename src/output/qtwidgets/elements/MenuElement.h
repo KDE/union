@@ -4,14 +4,13 @@
 #pragma once
 
 #include "AbstractElement.h"
+#include "MenuItemElement.h"
 #include "ShadowRenderer.h"
 
 namespace Union
 {
 namespace Widgets
 {
-
-class MenuItemElement;
 
 class MenuElement : public AbstractElement
 {

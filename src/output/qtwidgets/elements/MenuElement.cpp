@@ -15,7 +15,7 @@ MenuElement::MenuElement(const UnionStyle *style, QWidget *widget)
     : AbstractElement(style, widget)
 {
     if (widget) {
-        widget->setGraphicsEffect(new UnionGraphicsEffect(widget));
+        // widget->setGraphicsEffect(new UnionGraphicsEffect(widget));
     }
 }
 

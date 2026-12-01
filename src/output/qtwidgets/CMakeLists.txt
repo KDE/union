@@ -39,7 +39,7 @@ target_sources(UnionWidgetsStyle PRIVATE
         elements/MainWindowElement.cpp
         elements/MenuBarElement.cpp
         elements/MenuBarItemElement.cpp
-        # elements/MenuItemElement.cpp
+        elements/MenuItemElement.cpp
         elements/ProgressBarElement.cpp
         # elements/RubberBandElement.cpp
         # elements/ScrollBarElement.cpp
@@ -88,7 +88,7 @@ target_sources(UnionWidgetsStyle PUBLIC
         elements/CheckBoxElement.h
         elements/ComboBoxElement.h
         elements/DockWidgetElement.h
-        # elements/MenuElement.h
+        elements/MenuElement.h
         elements/FrameElement.h
         elements/FocusElement.h
         elements/GroupBoxElement.h
@@ -98,7 +98,7 @@ target_sources(UnionWidgetsStyle PUBLIC
         elements/MainWindowElement.h
         elements/MenuBarElement.h
         elements/MenuBarItemElement.h
-        # elements/MenuItemElement.h
+        elements/MenuItemElement.h
         elements/ProgressBarElement.h
         # elements/RubberBandElement.h
         # elements/ScrollBarElement.h
