@@ -14,9 +14,6 @@ static WidgetToElementRegistration<MenuElement, QMenu> menuWidgetRegistration;
 MenuElement::MenuElement(const UnionStyle *style, QWidget *widget)
     : AbstractElement(style, widget)
 {
-    if (widget) {
-        // widget->setGraphicsEffect(new UnionGraphicsEffect(widget));
-    }
 }
 
 void MenuElement::update(const QStyleOption *option)
