@@ -237,8 +237,11 @@ void Layout::mapBucketItems(LayoutBucket &bucket, LayoutMap &map) const
             case Alignment::StackCenter:
             case Alignment::StackFill:
             case Alignment::Start:
-            case Alignment::End:
                 item.rect.moveLeft(bucketRect.left());
+                bucketRect.setLeft(item.rect.left() + itemWidth);
+                break;
+            case Alignment::End:
+                item.rect.moveRight(bucketRect.right());
                 bucketRect.setLeft(item.rect.left() + itemWidth);
                 break;
             case Alignment::Center:
@@ -274,6 +277,10 @@ void Layout::mapBucketItems(LayoutBucket &bucket, LayoutMap &map) const
             item.rect.setBottom(bucketRect.bottom());
             break;
         case Union::Properties::Alignment::StackFill:
+            item.rect.setTop(bucketRect.top());
+            item.rect.setBottom(bucketRect.bottom() - item.rect.height());
+            bucketRect.setTop(item.rect.bottom());
+            break;
         case Union::Properties::Alignment::StackCenter:
             item.rect.moveTop(bucketRect.top());
             bucketRect.moveTop(item.rect.top() + itemHeight);
