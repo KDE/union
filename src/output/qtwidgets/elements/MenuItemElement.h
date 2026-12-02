@@ -26,6 +26,8 @@ public:
     std::optional<QSizeF> contentsSize(const QStyleOption *option, QSizeF contentsSizeFromStyle, QStyle::ContentsType contentsType) const override;
     std::optional<qreal> pixelMetric(const QStyleOption *option, QStyle::PixelMetric pixelMetric) const override;
 
+    Union::Element::States states(const QStyleOption *option) const override;
+
 private:
     IndicatorSubElement *m_indicatorElement = nullptr;
     IconSubElement *m_arrowElement = nullptr;

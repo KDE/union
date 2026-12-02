@@ -47,12 +47,6 @@ void MenuItemElement::update(const QStyleOption *option)
         }
         e->setHints(hints);
 
-        auto states = e->states();
-        states.setFlag(Union::Element::State::Checked, menuItemOption->checked);
-        // Menuitems for some reason do not get mouseover, but they get selected instead
-        states.setFlag(Union::Element::State::Hovered, menuItemOption->state.testFlag(QStyle::State_Selected));
-        e->setStates(states);
-
         withFirstChild<IconSubElement>(!QApplication::testAttribute(Qt::AA_DontShowIconsInMenus), [&](auto element) {
             element->setIcon(menuItemOption->icon);
             element->setSize(maxIconSize);
@@ -142,8 +136,7 @@ std::optional<QSizeF> MenuItemElement::contentsSize(const QStyleOption *option, 
     return preferredSize;
 }
 
-
-std::optional<qreal> MenuItemElement::pixelMetric(const QStyleOption *option, QStyle::PixelMetric pixelMetric) const
+std::optional<qreal> MenuItemElement::pixelMetric([[maybe_unused]] const QStyleOption *option, QStyle::PixelMetric pixelMetric) const
 {
     switch (pixelMetric) {
     case QStyle::PM_MenuButtonIndicator:
@@ -154,4 +147,15 @@ std::optional<qreal> MenuItemElement::pixelMetric(const QStyleOption *option, QS
         break;
     }
     return std::nullopt;
+}
+
+Union::Element::States MenuItemElement::states(const QStyleOption *option) const
+{
+    Union::Element::States states = AbstractElement::states(option);
+    if (const auto menuItemOption = qstyleoption_cast<const QStyleOptionMenuItem *>(option)) {
+        states.setFlag(Union::Element::State::Checked, menuItemOption->checked);
+        // Menuitems for some reason do not get mouseover, but they get selected instead
+        states.setFlag(Union::Element::State::Hovered, menuItemOption->state.testFlag(QStyle::State_Selected));
+    }
+    return states;
 }
