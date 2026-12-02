@@ -29,8 +29,8 @@ public:
     Union::Element::States states(const QStyleOption *option) const override;
 
 private:
-    IndicatorSubElement *m_indicatorElement = nullptr;
-    IconSubElement *m_arrowElement = nullptr;
+    std::shared_ptr<IndicatorSubElement> m_indicatorElement;
+    std::shared_ptr<IndicatorSubElement> m_arrowElement;
 
     bool m_isSeparator;
     bool m_hasSubMenu;

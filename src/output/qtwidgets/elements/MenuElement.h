@@ -26,7 +26,7 @@ public:
 
 private:
     std::shared_ptr<ShadowRenderer> m_shadowRenderer;
-    QHash<QString, MenuItemElement *> m_items;
+    QHash<QString, std::shared_ptr<MenuItemElement>> m_items;
 };
 }
 }

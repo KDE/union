@@ -46,20 +46,16 @@ void IconSubElement::setSize(QSize size)
 
 void IconSubElement::update(const QStyleOption *option)
 {
-    if (!option) {
-        return AbstractElement::update(option);
-    }
-
-    m_color = option->palette.text().color();
-    if (option->palette.resolveMask() <= 0) {
-        auto unionColor = safePropertyLookup(properties(), Union::Color{}, &StylePropertyGroup::text, &TextPropertyGroup::color);
-        if (unionColor.isValid()) {
-            m_color = unionColor.toQColor();
+    auto unionColor = safePropertyLookup(properties(), Union::Color{}, &StylePropertyGroup::text, &TextPropertyGroup::color);
+    if (option) {
+        m_color = option->palette.text().color();
+        if (option->palette.resolveMask() <= 0) {
+            if (unionColor.isValid()) {
+                m_color = unionColor.toQColor();
+            }
         }
+        m_enabled = option->state.testFlag(QStyle::State_Enabled);
     }
-
-    m_enabled = option->state.testFlag(QStyle::State_Enabled);
-
     AbstractElement::update(option);
 }
 

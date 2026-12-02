@@ -45,6 +45,9 @@ void MenuItemElement::update(const QStyleOption *option)
         if (m_isSeparator && !menuItemOption->text.isEmpty()) {
             hints.append(u"with-title"_s);
         }
+        if (m_hasRadioButton) {
+            hints.append(u"exclusive"_s);
+        }
         e->setHints(hints);
 
         withFirstChild<IconSubElement>(!QApplication::testAttribute(Qt::AA_DontShowIconsInMenus), [&](auto element) {
@@ -55,9 +58,10 @@ void MenuItemElement::update(const QStyleOption *option)
         firstChildOfType<IndicatorSubElement>(m_hasCheckBox || m_hasRadioButton);
 
         if (m_hasSubMenu) {
-            m_arrowElement = new IconSubElement(style(), widget());
+            if (!m_arrowElement) {
+                m_arrowElement = emplaceChildElement<IndicatorSubElement>(style(), widget(), ElementString::Arrow);
+            }
             m_arrowElement->setIcon(style()->unionIcon(properties(), u"arrow-right-symbolic"_s));
-            m_arrowElement->setSize(maxIconSize);
         }
 
         withFirstChild<TextSubElement>(!menuItemOption->text.isEmpty(), [&](auto element) {
