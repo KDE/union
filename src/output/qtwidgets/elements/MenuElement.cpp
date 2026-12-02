@@ -32,7 +32,15 @@ void MenuElement::update(const QStyleOption *option)
     }
     auto e = ensureElement();
     e->setType(ElementString::Menu);
-    AbstractElement::update(option);
+    if (option) {
+        // Ensure we have room to draw the border frame
+        auto opt = *option;
+        auto borders = propertyWrapper().borderSize();
+        opt.rect = opt.rect.adjusted(borders.left(), borders.top(), -borders.right(), -borders.bottom());
+        AbstractElement::update(&opt);
+    } else {
+        AbstractElement::update(option);
+    }
 }
 
 void MenuElement::draw(const QStyleOption *option, QPainter *painter, DrawVariant what) const
