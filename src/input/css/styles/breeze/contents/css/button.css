@@ -78,6 +78,10 @@ toolbutton.raised
     &:hovered
     {
         border-color: var(--button-active-border-highlight-color);
+
+        &.with-menu-button > indicator {
+            border-color: var(--button-active-border-highlight-color);
+        }
     }
 
     &:visual-focus
@@ -126,7 +130,7 @@ toolbutton.raised
         layout-alignment: content end fill 0;
         icon-name: "arrow-down";
         icon-color: var(--button-active-text-color);
-        border-left:  var(--button-border);
+        border-left: var(--button-border);
     }
 
     &.menu-open {
@@ -216,9 +220,12 @@ roundbutton.flat
         background: none;
     }
 
-    &.with-menu-button > indicator {
-        border-left: none;
-        &:hovered {
+    &.with-menu-button {
+        & > indicator {
+            border-left: none;
+        }
+
+        &:hovered > indicator {
             border-left: var(--button-border-highlight);
         }
     }
