@@ -34,7 +34,8 @@ target_sources(UnionWidgetsStyle PRIVATE
         elements/FocusElement.cpp
         elements/GroupBoxElement.cpp
         # elements/HeaderViewElement.cpp
-        # elements/ItemViewElement.cpp
+        elements/ItemViewContainer.cpp
+        elements/ItemViewElement.cpp
         elements/LineEditElement.cpp
         elements/MainWindowElement.cpp
         elements/MenuBarElement.cpp
@@ -93,7 +94,8 @@ target_sources(UnionWidgetsStyle PUBLIC
         elements/FocusElement.h
         elements/GroupBoxElement.h
         # elements/HeaderViewElement.h
-        # elements/ItemViewElement.h
+        elements/ItemViewContainer.h
+        elements/ItemViewElement.h
         elements/LineEditElement.h
         elements/MainWindowElement.h
         elements/MenuBarElement.h

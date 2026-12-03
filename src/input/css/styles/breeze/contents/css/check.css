@@ -55,7 +55,8 @@ checkbox,
 checkdelegate,
 menuitem,
 radiobutton,
-radiodelegate
+radiodelegate,
+itemviewitem
 {
     width: var(--medium-element-size);
     height: var(--medium-element-size);
@@ -112,7 +113,8 @@ radiodelegate
 
 checkbox,
 checkdelegate,
-menuitem
+menuitem,
+itemviewitem
 {
     &:checked > indicator
     {

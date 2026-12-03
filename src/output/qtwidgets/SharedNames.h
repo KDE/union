@@ -61,6 +61,7 @@ static const QString ProgressBar = u"ProgressBar"_s;
 static const QString RadioButton = u"RadioButton"_s;
 static const QString RubberBand = u"RubberBand"_s;
 static const QString ScrollArea = u"ScrollArea"_s;
+static const QString ScrollView = u"ScrollView"_s;
 static const QString ScrollAreaCorner = u"ScrollAreaCorner"_s;
 static const QString ScrollBar = u"ScrollBar"_s;
 static const QString Separator = u"Separator"_s;
