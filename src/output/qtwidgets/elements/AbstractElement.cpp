@@ -357,11 +357,5 @@ Union::Element::States AbstractElement::states(const QStyleOption *option) const
         }
     }
 
-    if (widget()) {
-        // Override enabled flag from styleoption as that does not seem to be
-        // reliable.
-        states.setFlag(Element::State::Disabled, !widget()->isEnabled());
-    }
-
     return states;
 }
