@@ -3,6 +3,8 @@
 
 #include "TypeMapping.h"
 
+#include "elements/AbstractElement.h"
+
 using namespace Union::Widgets;
 
 QHash<int, TypeMapping::ElementCreateFunction> TypeMapping::s_optionToElementMap;
@@ -20,15 +22,23 @@ std::shared_ptr<AbstractElement> TypeMapping::createElementForOption(const Union
 
 std::shared_ptr<AbstractElement> TypeMapping::createElementForWidget(const UnionStyle *style, QWidget *widget)
 {
-    ElementCreateFunction factoryFunction;
     const QMetaObject *metaObject = widget->metaObject();
-    while (metaObject && !factoryFunction) {
-        factoryFunction = s_widgetToElementMap.value(metaObject->className());
+    ElementCreateFunction factoryFunction = s_widgetToElementMap.value(metaObject->className());
+    while (!factoryFunction) {
         metaObject = metaObject->superClass();
+        if (metaObject) {
+            factoryFunction = s_widgetToElementMap.value(metaObject->className());
+        } else {
+            break;
+        }
     }
 
     if (factoryFunction) {
-        return factoryFunction(style, widget);
+        auto result = factoryFunction(style, widget);
+        if (metaObject != widget->metaObject()) {
+            qCDebug(UNION_QTWIDGETS) << "Using" << result->metaObject()->className() << "from superclass for" << widget->metaObject()->className();
+        }
+        return result;
     } else {
         qCDebug(UNION_QTWIDGETS) << "No element type found for widget type" << widget->metaObject()->className();
         return nullptr;
