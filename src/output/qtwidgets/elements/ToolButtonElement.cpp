@@ -26,12 +26,8 @@ ToolButtonElement::ToolButtonElement(const UnionStyle *style, QWidget *widget)
 
 void ToolButtonElement::update(const QStyleOption *option)
 {
-    auto e = element();
-    if (!e) {
-        e = Union::Element::create();
-        e->setType({ElementString::ToolButton});
-        setElement(e);
-    }
+    auto e = ensureElement();
+    e->setType({ElementString::ToolButton});
 
     const auto toolOption = qstyleoption_cast<const QStyleOptionToolButton *>(option);
     if (!toolOption) {
@@ -114,6 +110,22 @@ void ToolButtonElement::update(const QStyleOption *option)
     });
 
     AbstractElement::update(option);
+
+    if (auto indicator = firstChildOfType<IndicatorSubElement>(); indicator) {
+        switch (m_arrowStyle) {
+        case ArrowStyle::None:
+        case ArrowStyle::Menu:
+            break;
+        case ArrowStyle::InlineArrow:
+
+            break;
+        case ArrowStyle::MenuButton:
+            auto padding = propertyWrapper().padding();
+            padding.setLeft(0.0);
+            indicator->setRect(indicator->rect().marginsAdded(padding));
+            break;
+        }
+    }
 }
 
 // void ToolButtonElement::layout()
@@ -142,17 +154,6 @@ void ToolButtonElement::update(const QStyleOption *option)
 //     } else {
 //         m_isValid = false;
 //         qCWarning(UNION_QTWIDGETS) << "Could not find elementlist for ToolButtonElement!";
-//     }
-// }
-
-// void ToolButtonElement::updateSubElementList()
-// {
-//     m_subElementList.clear();
-//     if (m_hasIcon || m_hasArrows) {
-//         m_subElementList.append(ElementString::Icon);
-//     }
-//     if (m_hasText) {
-//         m_subElementList.append(ElementString::Text);
 //     }
 // }
 
@@ -216,11 +217,20 @@ ToolButtonElement::contentsSize([[maybe_unused]] const QStyleOption *option, QSi
 std::optional<QRectF> ToolButtonElement::subControlRect(const QStyleOption *option, QStyle::SubControl subControl) const
 {
     if (subControl == QStyle::SC_ToolButton) {
-        return rect();
-        // return visualRect(m_mainButtonRect);
+        if (m_arrowStyle == ArrowStyle::MenuButton) {
+            auto indicator = firstChildOfType<IndicatorSubElement>();
+            auto r = rect();
+            r.setWidth(r.width() - indicator->rect().width() - propertyWrapper().spacing());
+            return r;
+        } else {
+            return rect();
+        }
     }
     if (subControl == QStyle::SC_ToolButtonMenu) {
-        // return visualRect(m_menuButtonRect);
+        auto indicator = firstChildOfType<IndicatorSubElement>();
+        if (indicator) {
+            return indicator->rect();
+        }
     }
 
     return std::nullopt;

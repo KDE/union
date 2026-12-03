@@ -26,6 +26,9 @@ public:
     std::optional<QSizeF> contentsSize(const QStyleOption *option, QSizeF contentsSizeFromStyle, QStyle::ContentsType contentsType) const override;
     std::optional<qreal> pixelMetric(const QStyleOption *option, QStyle::PixelMetric pixelMetric) const override;
 
+protected:
+    Union::Element::States states(const QStyleOption *option) const override;
+
 private:
     // bool isEditable() const;
     // Union::IdentifierList elementHints() const override;

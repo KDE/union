@@ -35,7 +35,7 @@ void ComboBoxElement::update(const QStyleOption *option)
         m_hasFrame = comboOption->frame;
         e->setHint(u"flat"_s, !m_hasFrame);
 
-        withFirstChild<TextSubElement>(!comboOption->currentText.isEmpty(), [&](auto element) {
+        withFirstChild<TextSubElement>(!comboOption->currentText.isEmpty() && !m_editable, [&](auto element) {
             element->setText(comboOption->currentText);
         });
 
@@ -43,11 +43,17 @@ void ComboBoxElement::update(const QStyleOption *option)
             element->setIcon(comboOption->currentIcon);
             element->setSize(comboOption->iconSize);
         });
+    }
 
+    if (widget()) {
         // Adding shadows to editable widgets seems to cause issues with the painter
-        // if (!m_editable) {
-        //     updateGraphicsEffect(m_comboBoxOption->rect);
-        // }
+        if (!m_editable) {
+            if (!widget()->graphicsEffect()) {
+                widget()->setGraphicsEffect(new UnionGraphicsEffect(widget()));
+            }
+        } else if (qobject_cast<UnionGraphicsEffect *>(widget()->graphicsEffect())) {
+            widget()->setGraphicsEffect(nullptr);
+        }
     }
 
     AbstractElement::update(option);
@@ -55,36 +61,36 @@ void ComboBoxElement::update(const QStyleOption *option)
 
 void ComboBoxElement::draw(const QStyleOption *option, QPainter *painter, DrawVariant what) const
 {
-    std::visit(overloaded{//
-                          [](std::nullopt_t) { },
-                          [](QStyle::PrimitiveElement) { },
-                          [&](QStyle::ControlElement controlElement) {
-                              switch (controlElement) {
-                              case QStyle::CE_ComboBoxLabel:
-                                  drawChildren<IconSubElement>(option, painter);
-                                  if (!m_editable) {
-                                      drawChildren<TextSubElement>(option, painter);
-                                  }
-                                  break;
-                              default:
-                                  break;
-                              }
-                          },
-                          [&](QStyle::ComplexControl complexControl) {
-                              switch (complexControl) {
-                              case QStyle::CC_ComboBox:
-                                  if (m_hasFrame) {
-                                      drawBackground(painter);
-                                  } else {
-                                      drawBackground(painter, UnionPainter::Parts::PanelOnly);
-                                  }
-                                  drawChildren(option, painter);
-                                  break;
-                              default:
-                                  break;
-                              }
-                          }},
-               what);
+    /* clang-format off */
+    std::visit(overloaded {
+        [](std::nullopt_t) { },
+        [](QStyle::PrimitiveElement) { },
+        [&](QStyle::ControlElement controlElement) {
+            switch (controlElement) {
+            case QStyle::CE_ComboBoxLabel:
+                drawChildren<IconSubElement>(option, painter);
+                drawChildren<TextSubElement>(option, painter);
+                break;
+            default:
+                break;
+            }
+        },
+        [&](QStyle::ComplexControl complexControl) {
+            switch (complexControl) {
+            case QStyle::CC_ComboBox:
+                if (m_hasFrame) {
+                    drawBackground(painter);
+                } else {
+                    drawBackground(painter, UnionPainter::Parts::PanelOnly);
+                }
+                drawChildren(option, painter);
+                break;
+            default:
+                break;
+            }
+        }
+    }, what);
+    /* clang-format on */
 }
 
 std::optional<QSizeF>
@@ -140,4 +146,13 @@ std::optional<qreal> ComboBoxElement::pixelMetric([[maybe_unused]] const QStyleO
         break;
     }
     return std::nullopt;
+}
+
+Union::Element::States Union::Widgets::ComboBoxElement::states(const QStyleOption *option) const
+{
+    auto states = AbstractElement::states(option);
+    // Do not use checked state for pressed comboboxes, use pressed instead.
+    states.setFlag(Union::Element::State::Checked, false);
+    states.setFlag(Union::Element::State::Pressed, option->state.testFlag(QStyle::State_On));
+    return states;
 }
