@@ -4,10 +4,7 @@
 #pragma once
 
 #include "AbstractElement.h"
-#include "CheckBoxElement.h"
-#include "IconSubElement.h"
 #include "IndicatorSubElement.h"
-#include "TextSubElement.h"
 
 namespace Union
 {
