@@ -42,7 +42,7 @@ target_sources(UnionWidgetsStyle PRIVATE
         elements/MenuItemElement.cpp
         elements/ProgressBarElement.cpp
         # elements/RubberBandElement.cpp
-        # elements/ScrollBarElement.cpp
+        elements/ScrollBarElement.cpp
         # elements/ScrollAreaCornerElement.cpp
         elements/SliderElement.cpp
         # elements/SizeGripElement.cpp
@@ -101,7 +101,7 @@ target_sources(UnionWidgetsStyle PUBLIC
         elements/MenuItemElement.h
         elements/ProgressBarElement.h
         # elements/RubberBandElement.h
-        # elements/ScrollBarElement.h
+        elements/ScrollBarElement.h
         # elements/ScrollAreaCornerElement.h
         elements/SliderElement.h
         # elements/SizeGripElement.h

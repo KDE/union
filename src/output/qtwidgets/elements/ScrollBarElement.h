@@ -4,6 +4,7 @@
 #pragma once
 
 #include "AbstractElement.h"
+#include "IndicatorSubElement.h"
 
 namespace Union
 {
@@ -18,7 +19,6 @@ public:
     ScrollBarElement(const UnionStyle *style, QWidget *widget);
 
     void update(const QStyleOption *option) override;
-    void layout() override;
     void draw(const QStyleOption *option, QPainter *painter, DrawVariant what = std::nullopt) const override;
 
     std::optional<QRectF> subControlRect(const QStyleOption *option, QStyle::SubControl subControl) const override;
@@ -26,19 +26,12 @@ public:
     std::optional<qreal> pixelMetric(const QStyleOption *option, QStyle::PixelMetric pixelMetric) const override;
 
 private:
-    Union::IdentifierList elementHints() const override;
-    void drawBackground(QPainter *painter) const override;
-    void drawIndicator(QPainter *painter) const override;
-    void updateSubElementList() override;
-    QString fallbackElementName(const QStyleOption *opt) const override;
-    const QStyleOptionSlider *m_scrollBarOption = nullptr;
+    void drawIndicator(const QStyleOption *option, QPainter *painter) const;
     bool m_horizontal;
     qreal extent() const;
     qreal controlThickness() const;
     qreal minimumSize() const;
-
-    Union::ElementList m_indicatorElementList;
-    Union::StylePropertyGroupPtr m_indicatorProperties = nullptr;
+    std::shared_ptr<IndicatorSubElement> m_handle;
 };
 }
 }
