@@ -2,7 +2,6 @@
 // SPDX-FileCopyrightText: 2026 Akseli Lahtinen <akselmo@akselmo.dev>
 
 #include "MenuItemElement.h"
-#include "TextSubElement.h"
 
 #include <QApplication>
 
@@ -14,60 +13,67 @@ static OptionToElementRegistration<MenuItemElement, QStyleOption::SO_MenuItem> m
 
 MenuItemElement::MenuItemElement(const UnionStyle *style, QWidget *widget)
     : AbstractElement(style, widget)
-    , m_isSeparator(false)
-    , m_hasSubMenu(false)
-    , m_hasCheckBox(false)
-    , m_hasRadioButton(false)
-    , m_hasCheckableItems(false)
-    , m_shortcutText(QString())
 {
     setFlag(AbstractElementFlag::DrawMnemonics);
 }
 
 void MenuItemElement::update(const QStyleOption *option)
 {
+    const auto menuItemOption = qstyleoption_cast<const QStyleOptionMenuItem *>(option);
+    // Inspect if we have all our menuItemOption stuff set
+    m_isSeparator = menuItemOption ? (menuItemOption->menuItemType == QStyleOptionMenuItem::Separator) : false;
+    m_hasSubMenu = menuItemOption ? (menuItemOption->menuItemType == QStyleOptionMenuItem::SubMenu) : false;
+    m_hasCheckBox = menuItemOption ? (menuItemOption->checkType == QStyleOptionMenuItem::NonExclusive) : false;
+    m_hasRadioButton = menuItemOption ? (menuItemOption->checkType == QStyleOptionMenuItem::Exclusive) : false;
+    m_hasCheckableItems = menuItemOption ? menuItemOption->menuHasCheckableItems : false;
+    m_hasText = menuItemOption ? !menuItemOption->text.isEmpty() : false;
+    m_hasIcon = menuItemOption ? !menuItemOption->icon.isNull() : false;
+
+    // Setup type
     auto e = ensureElement();
-    e->setType(ElementString::MenuItem);
-    if (const auto menuItemOption = qstyleoption_cast<const QStyleOptionMenuItem *>(option)) {
-        m_isSeparator = (menuItemOption->menuItemType == QStyleOptionMenuItem::Separator);
-        if (m_isSeparator) {
-            e->setType(ElementString::MenuSeparator);
-        }
-        m_hasSubMenu = (menuItemOption->menuItemType == QStyleOptionMenuItem::SubMenu);
-        m_hasCheckBox = (menuItemOption->checkType == QStyleOptionMenuItem::NonExclusive);
-        m_hasRadioButton = (menuItemOption->checkType == QStyleOptionMenuItem::Exclusive);
-        m_hasCheckableItems = menuItemOption->menuHasCheckableItems;
-        const auto maxIconSize = QSize(menuItemOption->maxIconWidth, menuItemOption->maxIconWidth);
-        IdentifierList hints;
-        if (m_hasSubMenu) {
-            hints.append(u"with-submenu"_s);
-        }
-        if (m_isSeparator && !menuItemOption->text.isEmpty()) {
-            hints.append(u"with-title"_s);
-        }
-        if (m_hasRadioButton) {
-            hints.append(u"exclusive"_s);
-        }
-        e->setHints(hints);
-
-        withFirstChild<IconSubElement>(!QApplication::testAttribute(Qt::AA_DontShowIconsInMenus), [&](auto element) {
-            element->setIcon(menuItemOption->icon);
-            element->setSize(maxIconSize);
-        });
-
-        firstChildOfType<IndicatorSubElement>(m_hasCheckBox || m_hasRadioButton);
-
-        if (m_hasSubMenu) {
-            if (!m_arrowElement) {
-                m_arrowElement = emplaceChildElement<IndicatorSubElement>(style(), widget(), ElementString::Arrow);
-            }
-            m_arrowElement->setIcon(style()->unionIcon(properties(), u"arrow-right-symbolic"_s));
-        }
-
-        withFirstChild<TextSubElement>(!menuItemOption->text.isEmpty(), [&](auto element) {
-            element->setText(menuItemOption->text);
-        });
+    if (m_isSeparator) {
+        e->setType(ElementString::MenuSeparator);
+    } else {
+        e->setType(ElementString::MenuItem);
     }
+
+    // Setup hints
+    IdentifierList hints;
+    if (m_hasSubMenu) {
+        hints.append(u"with-submenu"_s);
+    }
+    if (m_isSeparator && m_hasText) {
+        hints.append(u"with-title"_s);
+    }
+    if (m_hasRadioButton) {
+        hints.append(u"exclusive"_s);
+    }
+    e->setHints(hints);
+
+    // Add icon
+    withFirstChild<IconSubElement>(m_hasIcon && !QApplication::testAttribute(Qt::AA_DontShowIconsInMenus), [&](auto element) {
+        element->setIcon(menuItemOption->icon);
+        if (element->propertyWrapper().width() > menuItemOption->maxIconWidth) {
+            element->setSize(QSize(menuItemOption->maxIconWidth, menuItemOption->maxIconWidth));
+        }
+    });
+
+    // Add checkbox
+    firstChildOfType<IndicatorSubElement>(m_hasCheckBox || m_hasRadioButton);
+
+    // Add submenu arrow
+    if (m_hasSubMenu) {
+        if (!m_arrowElement) {
+            m_arrowElement = emplaceChildElement<IndicatorSubElement>(style(), widget(), ElementString::Arrow);
+        }
+        m_arrowElement->setIcon(style()->unionIcon(properties(), u"arrow-right-symbolic"_s));
+    }
+
+    // Add text
+    withFirstChild<TextSubElement>(m_hasText, [&](auto element) {
+        element->setText(menuItemOption->text);
+    });
+
     AbstractElement::update(option);
 }
 

@@ -7,6 +7,7 @@
 #include "CheckBoxElement.h"
 #include "IconSubElement.h"
 #include "IndicatorSubElement.h"
+#include "TextSubElement.h"
 
 namespace Union
 {
@@ -32,11 +33,13 @@ private:
     std::shared_ptr<IndicatorSubElement> m_indicatorElement;
     std::shared_ptr<IndicatorSubElement> m_arrowElement;
 
-    bool m_isSeparator;
-    bool m_hasSubMenu;
-    bool m_hasCheckBox;
-    bool m_hasRadioButton;
-    bool m_hasCheckableItems;
+    bool m_isSeparator = false;
+    bool m_hasSubMenu = false;
+    bool m_hasCheckBox = false;
+    bool m_hasRadioButton = false;
+    bool m_hasCheckableItems = false;
+    bool m_hasText = false;
+    bool m_hasIcon = false;
     QString m_shortcutText;
     QIcon m_subMenuArrow;
 };
