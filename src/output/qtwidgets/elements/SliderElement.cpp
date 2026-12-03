@@ -7,6 +7,9 @@ using namespace Qt::StringLiterals;
 using namespace Union::Properties;
 using namespace Union::Widgets;
 
+static OptionToElementRegistration<SliderElement, QStyleOption::SO_Slider> sliderOptionRegistration;
+static WidgetToElementRegistration<SliderElement, QAbstractSlider> sliderWidgetRegistration;
+
 SliderElement::SliderElement(const UnionStyle *style, QWidget *widget)
     : AbstractElement(style, widget)
     , m_isHorizontal(false)
@@ -17,279 +20,253 @@ SliderElement::SliderElement(const UnionStyle *style, QWidget *widget)
 
 void SliderElement::update(const QStyleOption *option)
 {
-    AbstractElement::update(option);
-    if (const auto newOpt = qstyleoption_cast<const QStyleOptionSlider *>(option)) {
-        m_sliderOption = newOpt;
-    }
+    auto el = ensureElement();
+    el->setType(ElementString::Slider);
+    const auto sliderOption = qstyleoption_cast<const QStyleOptionSlider *>(option);
+    if (sliderOption) {
+        m_isHorizontal = sliderOption->state.testFlag(QStyle::State_Horizontal);
+        m_isInverted = sliderOption->upsideDown;
+        m_isReverse = m_isHorizontal && sliderOption->direction == Qt::RightToLeft;
+        Union::IdentifierList hints;
+        if (m_isHorizontal) {
+            hints.append(u"horizontal"_s);
+        } else {
+            hints.append(u"vertical"_s);
+        }
+        el->setHints(hints);
 
-    if (m_sliderOption) {
-        m_isHorizontal = m_sliderOption->state.testFlag(QStyle::State_Horizontal);
-        m_isInverted = m_sliderOption->upsideDown;
-        m_isReverse = m_isHorizontal && m_sliderOption->direction == Qt::RightToLeft;
         if (m_isInverted) {
             m_isReverse = !m_isReverse;
         }
+
+        if (!m_handle) {
+            m_handle = emplaceChildElement<IndicatorSubElement>(style(), widget(), ElementString::Handle);
+        }
+
+        if (!m_tickmark) {
+            m_tickmark = emplaceChildElement<IndicatorSubElement>(style(), widget(), ElementString::TickMark);
+        }
+
+        if (!m_highlightedTickmark) {
+            m_highlightedTickmark = emplaceChildElement<IndicatorSubElement>(style(), widget(), ElementString::TickMark);
+        }
+
+        if (!m_fill) {
+            m_fill = emplaceChildElement<IndicatorSubElement>(style(), widget(), ElementString::Filled);
+        }
+    };
+    AbstractElement::update(option);
+
+    // Update positions and sizes for all elements
+    setRect(subControlRect(option, QStyle::SC_SliderGroove).value_or(rect()));
+
+    if (m_fill && sliderOption) {
+        const auto grooveRect = rect();
+        const qreal p = sliderOption->sliderValue;
+        const qreal min = sliderOption->minimum;
+        const qreal max = sliderOption->maximum;
+        const qreal percentage = (p - min) / (max - min);
+
+        auto progress = grooveRect;
+
+        if (m_isHorizontal) {
+            const qreal progressWidth = percentage * grooveRect.width();
+            if (m_isReverse) {
+                progress.setLeft(grooveRect.right() - progressWidth);
+            } else {
+                progress.setWidth(progressWidth);
+            }
+        } else {
+            const qreal progressHeight = percentage * grooveRect.height();
+            if (m_isReverse) {
+                progress.setTop(grooveRect.bottom() - progressHeight);
+            } else {
+                progress.setHeight(progressHeight);
+            }
+        }
+        m_fill->setRect(progress);
     }
-    layout();
-    updateGraphicsEffect(subControlRect(QStyle::SC_SliderHandle));
-}
 
-void SliderElement::layout()
-{
-    // Background is the groove
-    m_elementList = prepareElements(m_sliderOption, widget());
-
-    if (!m_elementList.isEmpty()) {
-        m_elementProperties = queryProperties(m_elementList);
-    }
-
-    // Indicator is the handle
-    m_indicatorElementList = prepareElements(m_sliderOption, widget(), {ElementString::Handle});
-    if (!m_indicatorElementList.isEmpty()) {
-        m_indicatorProperties = queryProperties(m_indicatorElementList);
-    }
-
-    // Tickmarks
-    m_tickElementList = prepareElements(m_sliderOption, widget(), {ElementString::TickMark});
-    if (!m_tickElementList.isEmpty()) {
-        m_tickProperties = queryProperties(m_tickElementList);
-    }
-
-    auto highlightedTickElements = prepareElements(m_sliderOption, widget(), {ElementString::TickMark});
-    if (!highlightedTickElements.isEmpty()) {
-        highlightedTickElements.last()->setStates(Union::Element::State::Highlighted);
-        m_highlightedTickProperties = queryProperties(highlightedTickElements);
-    }
-
-    // Contents is the fill
-    m_contentElementList = prepareElements(m_sliderOption, widget(), {ElementString::Filled});
-    if (!m_contentElementList.isEmpty()) {
-        m_contentProperties = queryProperties(m_contentElementList);
-        m_isValid = true;
-    } else {
-        m_isValid = false;
-        qCWarning(UNION_QTWIDGETS) << "Could not find elementlist for this element!";
+    if (m_handle) {
+        m_handle->setRect(subControlRect(option, QStyle::SC_SliderHandle).value_or(QRectF()));
     }
 }
 
 void SliderElement::draw(const QStyleOption *option, QPainter *painter, DrawVariant what) const
 {
-    Q_UNUSED(enums);
-    if (!m_isValid || !m_sliderOption) {
-        return;
-    }
-
-    // Background
-    drawBackground(painter);
-
-    // Progressbar
-    const auto grooveRect = subControlRect(QStyle::SC_SliderGroove);
-    const qreal p = m_sliderOption->sliderValue;
-    const qreal min = m_sliderOption->minimum;
-    const qreal max = m_sliderOption->maximum;
-    const qreal percentage = (p - min) / (max - min);
-
-    auto progress = grooveRect;
-
-    if (m_isHorizontal) {
-        const qreal progressWidth = percentage * grooveRect.width();
-        if (m_isReverse) {
-            progress.setLeft(grooveRect.right() - progressWidth);
-        } else {
-            progress.setWidth(progressWidth);
-        }
-    } else {
-        const qreal progressHeight = percentage * grooveRect.height();
-        if (m_isReverse) {
-            progress.setTop(grooveRect.bottom() - progressHeight);
-        } else {
-            progress.setHeight(progressHeight);
-        }
-    }
-    UnionPainter unionPainter(painter, m_contentProperties);
-    unionPainter.setRect(progress);
-    unionPainter.draw();
-
-    // Tickmark drawing is copied from breeze
-    if (m_sliderOption && m_tickProperties && m_sliderOption->subControls.testFlag(QStyle::SC_SliderTickmarks)) {
-        const auto &rect(m_sliderOption->rect);
-        const int available(style()->pixelMetric(QStyle::PM_SliderSpaceAvailable, option, widget()));
-        int interval = m_sliderOption->tickInterval;
-        if (interval < 1) {
-            interval = m_sliderOption->pageStep;
-        }
-        if (interval >= 1) {
-            // Offset the tickmarks to the center of the handle
-            const int handleOffset(pixelMetric(QStyle::PM_SliderLength) / 2);
-            int current(m_sliderOption->minimum);
-
-            // store tick lines
-            QList<QRectF> ticks = tickLines();
-            // colors
-            const auto reverse(m_sliderOption->direction == Qt::RightToLeft);
-            while (current <= m_sliderOption->maximum) {
-                auto props = m_tickProperties;
-                if (current <= m_sliderOption->sliderPosition) {
-                    props = m_highlightedTickProperties;
-                }
-
-                // calculate positions and draw lines
-                const int position(style()->sliderPositionFromValue(m_sliderOption->minimum, m_sliderOption->maximum, current, available, m_isInverted)
-                                   + handleOffset);
-                for (const auto &tickLine : std::as_const(ticks)) {
-                    QRectF translatedRect;
-                    if (m_isHorizontal) {
-                        translatedRect = tickLine.translated(reverse ? (rect.width() - position) : position, 0);
-                    } else {
-                        translatedRect = tickLine.translated(0, position);
-                    }
-                    UnionPainter unionPainter(painter, props);
-                    unionPainter.setRect(translatedRect);
-                    unionPainter.draw();
-                }
-
-                // go to next position
-                current += interval;
-            }
-        }
-    }
-
-    // Handle
-    UnionPainter handlePainter(painter, m_indicatorProperties);
-    handlePainter.setRect(subControlRect(QStyle::SC_SliderHandle));
-    handlePainter.draw();
+    std::visit(overloaded{//
+                          [](std::nullopt_t) { },
+                          [](QStyle::ControlElement) { },
+                          [&](QStyle::ComplexControl cc) {
+                              if (cc == QStyle::CC_Slider) {
+                                  if (const auto sliderOption = qstyleoption_cast<const QStyleOptionSlider *>(option)) {
+                                      if (m_tickmark && sliderOption->subControls & QStyle::SC_SliderTickmarks) {
+                                          drawTickmarks(sliderOption, painter);
+                                      }
+                                      if (sliderOption->subControls & QStyle::SC_SliderGroove) {
+                                          drawBackground(painter);
+                                          m_fill->draw(sliderOption, painter, std::nullopt);
+                                      }
+                                      if (sliderOption->subControls & QStyle::SC_SliderHandle) {
+                                          m_handle->draw(sliderOption, painter, std::nullopt);
+                                      }
+                                  }
+                              }
+                          },
+                          [](QStyle::PrimitiveElement) { }},
+               what);
 }
 
-void SliderElement::drawBackground(QPainter *painter) const
+void SliderElement::drawTickmarks(const QStyleOptionSlider *sliderOption, QPainter *painter) const
 {
-    UnionPainter unionPainter(painter, m_elementProperties);
-    unionPainter.setRect(subControlRect(QStyle::SC_SliderGroove));
-    unionPainter.draw();
+    // Tickmark drawing is copied from breeze
+    const auto &rect(sliderOption->rect);
+    const int available(style()->pixelMetric(QStyle::PM_SliderSpaceAvailable, sliderOption, widget()));
+    int interval = sliderOption->tickInterval;
+    if (interval < 1) {
+        interval = sliderOption->pageStep;
+    }
+    if (interval >= 1) {
+        // Offset the tickmarks to the center of the handle
+        const int handleOffset(pixelMetric(sliderOption, QStyle::PM_SliderLength).value_or(2) / 2);
+        int current(sliderOption->minimum);
+
+        // store tick lines
+        QList<QRectF> ticks = tickLines(sliderOption);
+        // colors
+        const auto reverse(sliderOption->direction == Qt::RightToLeft);
+        while (current <= sliderOption->maximum) {
+            // calculate positions and draw lines
+            const int position(style()->sliderPositionFromValue(sliderOption->minimum, sliderOption->maximum, current, available, m_isInverted) + handleOffset);
+            for (const auto &tickLine : std::as_const(ticks)) {
+                QRectF translatedRect;
+                if (m_isHorizontal) {
+                    translatedRect = tickLine.translated(reverse ? (rect.width() - position) : position, 0);
+                } else {
+                    translatedRect = tickLine.translated(0, position);
+                }
+                if (current <= sliderOption->sliderPosition) {
+                    m_highlightedTickmark->element()->setState(Union::Element::State::Highlighted, true);
+                    m_highlightedTickmark->setRect(translatedRect);
+                    m_highlightedTickmark->draw(sliderOption, painter, std::nullopt);
+                } else {
+                    m_tickmark->element()->setState(Union::Element::State::Highlighted, false);
+                    m_tickmark->setRect(translatedRect);
+                    m_tickmark->draw(sliderOption, painter, std::nullopt);
+                }
+            }
+            // go to next position
+            current += interval;
+        }
+    }
 }
 
 std::optional<QSizeF> SliderElement::contentsSize(const QStyleOption *option, QSizeF contentsSizeFromStyle, QStyle::ContentsType contentsType) const
 {
-    if (!m_sliderOption) {
-        return applyPaddingToSize(contentsSizeFromStyle);
+    if (const auto sliderOption = qstyleoption_cast<const QStyleOptionSlider *>(option)) {
+        // store tick position and orientation
+        const QSlider::TickPosition tickPosition(sliderOption->tickPosition);
+        const bool horizontal(sliderOption->orientation == Qt::Horizontal);
+        const auto tick = tickMarkSize();
+
+        // do nothing if no ticks are requested
+        if (tickPosition == QSlider::NoTicks) {
+            return AbstractElement::contentsSize(option, contentsSizeFromStyle, contentsType);
+        }
+
+        QSizeF size(contentsSizeFromStyle);
+        if (horizontal) {
+            if (tickPosition & QSlider::TicksAbove) {
+                size.rheight() += tick.height();
+            }
+            if (tickPosition & QSlider::TicksBelow) {
+                size.rheight() += tick.height();
+            }
+        } else {
+            if (tickPosition & QSlider::TicksAbove) {
+                size.rwidth() += tick.width();
+            }
+            if (tickPosition & QSlider::TicksBelow) {
+                size.rwidth() += tick.width();
+            }
+        }
+        return AbstractElement::contentsSize(option, size, contentsType);
     }
 
-    // store tick position and orientation
-    const QSlider::TickPosition tickPosition(m_sliderOption->tickPosition);
-    const bool horizontal(m_sliderOption->orientation == Qt::Horizontal);
-    const auto tick = tickMarkSize();
-
-    // do nothing if no ticks are requested
-    if (tickPosition == QSlider::NoTicks) {
-        return applyPaddingToSize(contentsSizeFromStyle);
-    }
-
-    QSizeF size(contentsSizeFromStyle);
-    if (horizontal) {
-        if (tickPosition & QSlider::TicksAbove) {
-            size.rheight() += tick.height();
-        }
-        if (tickPosition & QSlider::TicksBelow) {
-            size.rheight() += tick.height();
-        }
-    } else {
-        if (tickPosition & QSlider::TicksAbove) {
-            size.rwidth() += tick.width();
-        }
-        if (tickPosition & QSlider::TicksBelow) {
-            size.rwidth() += tick.width();
-        }
-    }
-
-    return applyPaddingToSize(size);
+    return AbstractElement::contentsSize(option, contentsSizeFromStyle, contentsType);
 }
 
 std::optional<QRectF> SliderElement::subControlRect(const QStyleOption *option, QStyle::SubControl subControl) const
 {
-    if (m_isValid && m_sliderOption) {
-        // Copied from Breeze
-        auto rect(m_sliderOption->rect);
-        auto frameWidth = style()->pixelMetric(QStyle::PM_DefaultFrameWidth, m_sliderOption, widget());
-        if (widget()) {
-            rect = widget()->visibleRegion().boundingRect();
-        }
+    if (const auto sliderOption = qstyleoption_cast<const QStyleOptionSlider *>(option)) {
+        if (subControl == QStyle::SC_SliderGroove) {
+            int grooveHeight = propertyWrapper().height();
+            int grooveWidth = propertyWrapper().width();
+            int frameWidth = propertyWrapper().averageBorderSize();
 
-        if (subControl == QStyle::SC_SliderHandle) {
-            int handleHeight = 1;
-            int handleWidth = 1;
-            if (m_indicatorProperties->layout()) {
-                handleHeight = m_indicatorProperties->layout()->height().value_or(6);
-                handleWidth = m_indicatorProperties->layout()->width().value_or(6);
-            }
-
-            QRectF handleRect(centerRect(rect, handleWidth, handleHeight));
-            const int sliderPos = style()->sliderPositionFromValue(m_sliderOption->minimum,
-                                                                   m_sliderOption->maximum,
-                                                                   m_sliderOption->sliderPosition,
-                                                                   (m_isHorizontal ? (rect.width() - handleWidth) : (rect.height() - handleHeight)),
-                                                                   m_sliderOption->upsideDown);
-            if (m_isHorizontal) {
-                handleRect.moveLeft(rect.x() + sliderPos);
-            } else {
-                handleRect.moveTop(rect.y() + sliderPos);
-            }
-            handleRect = style()->visualRect(m_sliderOption->direction, rect, handleRect);
-            return handleRect;
-        } else if (subControl == QStyle::SC_SliderGroove) {
-            int grooveHeight = 1;
-            int grooveWidth = 1;
-            if (m_elementProperties->layout()) {
-                grooveHeight = m_elementProperties->layout()->height().value_or(6);
-                grooveWidth = m_elementProperties->layout()->width().value_or(6);
-            }
-
-            QRectF grooveRect = rect.adjusted(frameWidth, frameWidth, -frameWidth, -frameWidth);
+            QRectF grooveRect = rect().adjusted(frameWidth, frameWidth, -frameWidth, -frameWidth);
 
             // centering
             if (m_isHorizontal) {
-                grooveRect = centerRect(rect, grooveRect.width(), grooveHeight);
+                grooveRect = centerRect(rect(), grooveRect.width(), grooveHeight);
             } else {
-                grooveRect = centerRect(rect, grooveWidth, grooveRect.height());
+                grooveRect = centerRect(rect(), grooveWidth, grooveRect.height());
             }
-            return style()->visualRect(m_sliderOption->direction, rect, grooveRect);
+            return style()->visualRect(sliderOption->direction, rect(), grooveRect);
+        }
+        if (subControl == QStyle::SC_SliderHandle) {
+            int handleHeight = m_handle->propertyWrapper().height();
+            int handleWidth = m_handle->propertyWrapper().width();
+
+            QRectF handleRect(centerRect(rect(), handleWidth, handleHeight));
+            const int sliderPos = style()->sliderPositionFromValue(sliderOption->minimum,
+                                                                   sliderOption->maximum,
+                                                                   sliderOption->sliderPosition,
+                                                                   (m_isHorizontal ? (rect().width() - handleWidth) : (rect().height() - handleHeight)),
+                                                                   sliderOption->upsideDown);
+            if (m_isHorizontal) {
+                handleRect.moveLeft(rect().x() + sliderPos);
+            } else {
+                handleRect.moveTop(rect().y() + sliderPos);
+            }
+            return style()->visualRect(sliderOption->direction, rect(), handleRect);
         }
     }
     return style()->QCommonStyle::subControlRect(QStyle::CC_Slider, qstyleoption_cast<const QStyleOptionComplex *>(option), subControl, widget());
 }
 
-QList<QRectF> SliderElement::tickLines() const
+QList<QRectF> SliderElement::tickLines(const QStyleOption *option) const
 {
     QList<QRectF> tickLines;
-    if (!m_sliderOption) {
-        return tickLines;
-    }
-    auto rect(m_sliderOption->rect);
-    const auto grooveRect(subControlRect(QStyle::SC_SliderGroove));
-    const int tickPosition(m_sliderOption->tickPosition);
-    int interval = m_sliderOption->tickInterval;
-    if (interval < 1) {
-        interval = m_sliderOption->pageStep;
-    }
-    if (interval >= 1) {
-        const auto tickSize = tickMarkSize();
-        const QMarginsF tickMargins =
-            safePropertyLookup(m_tickProperties, QMarginsF{}, &StylePropertyGroup::layout, &LayoutPropertyGroup::margins, &SizePropertyGroup::toMargins);
+    if (const auto sliderOption = qstyleoption_cast<const QStyleOptionSlider *>(option)) {
+        auto rect(sliderOption->rect);
+        const auto grooveRect(subControlRect(option, QStyle::SC_SliderGroove).value_or(QRectF()));
+        const int tickPosition(sliderOption->tickPosition);
+        int interval = sliderOption->tickInterval;
+        if (interval < 1) {
+            interval = sliderOption->pageStep;
+        }
+        if (interval >= 1) {
+            const auto tickSize = tickMarkSize();
+            const QMarginsF tickMargins = m_tickmark->propertyWrapper().margins();
 
-        const auto tickLeft = grooveRect.center().x() - tickSize.width() / 2;
-        const auto tickTop = grooveRect.center().y() - tickSize.height() / 2;
+            const auto tickLeft = grooveRect.center().x() - tickSize.width() / 2;
+            const auto tickTop = grooveRect.center().y() - tickSize.height() / 2;
 
-        if (m_isHorizontal) {
-            if (tickPosition & QSlider::TicksAbove) {
-                tickLines.append(QRectF(rect.left(), tickTop - tickMargins.bottom(), tickSize.width(), tickSize.height()));
-            }
-            if (tickPosition & QSlider::TicksBelow) {
-                tickLines.append(QRectF(rect.left(), tickTop + tickMargins.top(), tickSize.width(), tickSize.height()));
-            }
-        } else {
-            if (tickPosition & QSlider::TicksAbove) {
-                tickLines.append(QRectF(tickLeft - tickMargins.right(), rect.top(), tickSize.width(), tickSize.height()));
-            }
-            if (tickPosition & QSlider::TicksBelow) {
-                tickLines.append(QRectF(tickLeft + tickMargins.left(), rect.top(), tickSize.width(), tickSize.height()));
+            if (m_isHorizontal) {
+                if (tickPosition & QSlider::TicksAbove) {
+                    tickLines.append(QRectF(rect.left(), tickTop - tickMargins.bottom(), tickSize.width(), tickSize.height()));
+                }
+                if (tickPosition & QSlider::TicksBelow) {
+                    tickLines.append(QRectF(rect.left(), tickTop + tickMargins.top(), tickSize.width(), tickSize.height()));
+                }
+            } else {
+                if (tickPosition & QSlider::TicksAbove) {
+                    tickLines.append(QRectF(tickLeft - tickMargins.right(), rect.top(), tickSize.width(), tickSize.height()));
+                }
+                if (tickPosition & QSlider::TicksBelow) {
+                    tickLines.append(QRectF(tickLeft + tickMargins.left(), rect.top(), tickSize.width(), tickSize.height()));
+                }
             }
         }
     }
@@ -298,10 +275,9 @@ QList<QRectF> SliderElement::tickLines() const
 
 qreal SliderElement::controlThickness() const
 {
-    if (m_isValid && m_indicatorProperties) {
-        QSizeF controlSize = propertySize(m_indicatorProperties);
-        QMarginsF padding =
-            m_indicatorProperties->safePropertyLookup(QMarginsF(), &StylePropertyGroup::layout, &LayoutPropertyGroup::padding, &SizePropertyGroup::toMargins);
+    if (m_handle) {
+        QSizeF controlSize = m_handle->propertyWrapper().size();
+        QMarginsF padding = m_handle->propertyWrapper().padding();
         controlSize = controlSize.shrunkBy(padding);
         if (m_isHorizontal) {
             return controlSize.height();
@@ -312,21 +288,7 @@ qreal SliderElement::controlThickness() const
     return 0;
 }
 
-Union::IdentifierList SliderElement::elementHints() const
-{
-    Union::IdentifierList hints;
-    if (!m_sliderOption) {
-        return hints;
-    }
-    if (m_isHorizontal) {
-        hints.append(u"horizontal"_s);
-    } else {
-        hints.append(u"vertical"_s);
-    }
-    return hints;
-}
-
-std::optional<qreal> SliderElement::pixelMetric(const QStyleOption *option, QStyle::PixelMetric pixelMetric) const
+std::optional<qreal> SliderElement::pixelMetric([[maybe_unused]] const QStyleOption *option, QStyle::PixelMetric pixelMetric) const
 {
     switch (pixelMetric) {
     case QStyle::PM_SliderLength:
@@ -341,15 +303,8 @@ std::optional<qreal> SliderElement::pixelMetric(const QStyleOption *option, QSty
 
 QSizeF SliderElement::tickMarkSize() const
 {
-    if (!m_sliderOption) {
-        return QSizeF();
+    if (m_tickmark) {
+        return m_tickmark->propertyWrapper().size();
     }
-    const QSizeF tickSize{safePropertyLookup(m_tickProperties, 0.0, &StylePropertyGroup::layout, &LayoutPropertyGroup::width),
-                          safePropertyLookup(m_tickProperties, 0.0, &StylePropertyGroup::layout, &LayoutPropertyGroup::height)};
-    return tickSize;
-}
-
-QString SliderElement::fallbackElementName([[maybe_unused]] const QStyleOption *opt) const
-{
-    return ElementString::Slider;
+    return QSizeF();
 }

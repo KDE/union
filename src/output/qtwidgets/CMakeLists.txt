@@ -44,9 +44,9 @@ target_sources(UnionWidgetsStyle PRIVATE
         # elements/RubberBandElement.cpp
         # elements/ScrollBarElement.cpp
         # elements/ScrollAreaCornerElement.cpp
-        # elements/SliderElement.cpp
+        elements/SliderElement.cpp
         # elements/SizeGripElement.cpp
-        # elements/SpinBoxElement.cpp
+        elements/SpinBoxElement.cpp
         elements/SplitterElement.cpp
         # elements/StatusBarElement.cpp
         # elements/TabElement.cpp
@@ -103,9 +103,9 @@ target_sources(UnionWidgetsStyle PUBLIC
         # elements/RubberBandElement.h
         # elements/ScrollBarElement.h
         # elements/ScrollAreaCornerElement.h
-        # elements/SliderElement.h
+        elements/SliderElement.h
         # elements/SizeGripElement.h
-        # elements/SpinBoxElement.h
+        elements/SpinBoxElement.h
         elements/SplitterElement.h
         # elements/StatusBarElement.h
         # elements/TabElement.h

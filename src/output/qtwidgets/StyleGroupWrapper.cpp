@@ -168,6 +168,12 @@ int StyleGroupWrapper::textFlags(Qt::LayoutDirection direction) const
     return textFlags;
 }
 
+QMarginsF StyleGroupWrapper::margins() const
+{
+    auto margins = safePropertyLookup(m_properties, QMarginsF{}, &StylePropertyGroup::layout, &LayoutPropertyGroup::margins, &SizePropertyGroup::toMargins);
+    return margins;
+}
+
 // QRectF StyleGroupWrapper::visualRect(const QRectF &rect) const
 // {
 //     if (m_style && m_styleOption) {
