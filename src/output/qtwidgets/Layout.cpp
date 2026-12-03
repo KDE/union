@@ -151,16 +151,14 @@ Layout::LayoutMap Layout::layout(AbstractElement *element)
     endBucket.rect.moveRight(availableSpace.right());
     mapBucketItems(endBucket, map);
 
-    auto spacing = element->propertyWrapper().spacing();
-
     QRectF remainingSpace = availableSpace;
 
     if (startBucket.items.count() > 0) {
-        remainingSpace.setLeft(remainingSpace.left() + startOffset + spacing);
+        remainingSpace.setLeft(remainingSpace.left() + startOffset + m_spacing);
     }
 
     if (endBucket.items.count() > 0) {
-        remainingSpace.setRight(remainingSpace.right() - endOffSet - spacing);
+        remainingSpace.setRight(remainingSpace.right() - endOffSet - m_spacing);
     }
 
     centerBucket.rect.moveCenter(remainingSpace.center());
@@ -221,12 +219,13 @@ Layout::LayoutBucket Layout::createBucket(const QList<LayoutItem> &items, const 
 void Layout::mapBucketItems(LayoutBucket &bucket, LayoutMap &map) const
 {
     auto bucketRect = bucket.rect;
-    bool first = true;
-    for (auto &item : bucket.items) {
-        const auto itemWidth = item.rect.width() + (first ? 0 : m_spacing);
-        const auto itemHeight = item.rect.height() + (first ? 0 : m_spacing);
+    bool last = false;
+    for (int i = 0; i < bucket.items.size(); ++i) {
+        auto &item = bucket.items[i];
+        const auto itemWidth = item.rect.width() + (last ? 0 : m_spacing);
+        const auto itemHeight = item.rect.height() + (last ? 0 : m_spacing);
 
-        first = false;
+        last = (i == bucket.items.size() - 1);
 
         // For stackcenter/stackfill, we just want to center the rectangle based on its size.
         if (item.horizontalAlignment == Union::Properties::Alignment::Center
