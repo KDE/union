@@ -41,6 +41,11 @@ ButtonsPage::ButtonsPage(QWidget *parent)
     toolButtonDisabled->setIcon(icon);
     toolButtonDisabled->setText(QStringLiteral("Disabled ToolButton"));
     toolButtonDisabled->setEnabled(false);
+    auto *toolButtonRaised = new QToolButton(this);
+    toolButtonRaised->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    toolButtonRaised->setIcon(icon);
+    toolButtonRaised->setText(QStringLiteral("Raised ToolButton"));
+    toolButtonRaised->setAutoRaise(true);
     auto *toolButtonCheckable = new QToolButton(this);
     toolButtonCheckable->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
     toolButtonCheckable->setIcon(icon);
@@ -75,6 +80,7 @@ ButtonsPage::ButtonsPage(QWidget *parent)
     layout->addWidget(toolButtonIcon, 1, 1);
     layout->addWidget(toolButtonIconOnly, 2, 1);
     layout->addWidget(toolButtonDisabled, 3, 1);
+    layout->addWidget(toolButtonRaised, 4, 1);
     layout->addWidget(toolButtonCheckable, 5, 1);
     layout->addWidget(toolButtonTextBelow, 6, 1);
 }
