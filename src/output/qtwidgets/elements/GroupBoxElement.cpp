@@ -71,10 +71,15 @@ std::optional<QRectF> GroupBoxElement::subControlRect(const QStyleOption *option
 
     switch (subControl) {
     case QStyle::SC_GroupBoxLabel: {
-        return firstChildOfType<TextSubElement>()->rect();
+        if (auto f = firstChildOfType<TextSubElement>()) {
+            return f->rect();
+        }
     }
     case QStyle::SC_GroupBoxContents: {
-        auto textRect = firstChildOfType<TextSubElement>()->rect();
+        auto textRect = QRectF();
+        if (auto f = firstChildOfType<TextSubElement>()) {
+            textRect = f->rect();
+        }
         QMarginsF pad = propertyWrapper().padding();
         QRectF frameRect = rect();
         frameRect = frameRect.adjusted(0, textRect.height(), 0, 0);
@@ -82,14 +87,18 @@ std::optional<QRectF> GroupBoxElement::subControlRect(const QStyleOption *option
         // const int fontMetricsHeight = hasText() ? 0 : m_groupBoxOption->fontMetrics.height();
         int indicatorHeight = 0;
         if (m_isCheckable) {
-            indicatorHeight = firstChildOfType<IndicatorSubElement>()->rect().height();
+            if (auto f = firstChildOfType<IndicatorSubElement>()) {
+                indicatorHeight = f->rect().height();
+            }
         }
         const int topMargin = indicatorHeight; // std::max(indicatorHeight, fontMetricsHeight);
         return frameRect.adjusted(pad.left(), pad.top() + topMargin, -pad.bottom(), -pad.right());
     }
     case QStyle::SC_GroupBoxCheckBox: {
         if (m_isCheckable) {
-            return firstChildOfType<IndicatorSubElement>()->rect();
+            if (auto f = firstChildOfType<IndicatorSubElement>()) {
+                return f->rect();
+            }
         } else {
             return QRectF{};
         }
