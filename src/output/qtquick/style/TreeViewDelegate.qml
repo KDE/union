@@ -89,6 +89,7 @@ T.TreeViewDelegate {
     }
 
     indicator: P.DefaultIndicator {
+        Union.Element.type: "Branch"
         visible: control.isTreeNode && control.hasChildren && (Union.Style.properties.display.visible ?? true)
     }
 
