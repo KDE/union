@@ -6,6 +6,8 @@
 #include "IndicatorSubElement.h"
 #include "TextSubElement.h"
 
+#include <QColumnView>
+#include <QGraphicsView>
 #include <QListView>
 #include <QTableView>
 #include <QTreeView>
@@ -32,22 +34,29 @@ void ItemViewElement::update(const QStyleOption *option)
     m_hasCheckBox = viewItemOption ? viewItemOption->features.testFlag(QStyleOptionViewItem::HasCheckIndicator) : false;
     m_hasIcon = viewItemOption ? !viewItemOption->icon.isNull() : false;
     m_hasText = viewItemOption ? !viewItemOption->text.isEmpty() : false;
+    m_hasChildren = viewItemOption ? viewItemOption->state.testFlag(QStyle::State_Children) : false;
 
     auto e = ensureElement();
     e->setType(ElementString::ItemViewItem);
 
-    withFirstChild<IconSubElement>(m_hasIcon, [&](auto element) {
-        element->setIcon(viewItemOption->icon);
+    m_icon = firstChildOfType<IconSubElement>(m_hasIcon);
+    if (m_icon) {
+        m_icon->setIcon(viewItemOption->icon);
         if (viewItemOption->decorationSize.isValid()) {
-            element->setSize(viewItemOption->decorationSize);
+            m_icon->setSize(viewItemOption->decorationSize);
         }
-    });
+    }
 
-    auto checkBox = firstChildOfType<IndicatorSubElement>(m_hasCheckBox);
+    m_indicator = firstChildOfType<IndicatorSubElement>(m_hasCheckBox);
 
-    withFirstChild<TextSubElement>(m_hasText, [&](auto element) {
-        element->setText(viewItemOption->text);
-    });
+    m_text = firstChildOfType<TextSubElement>(m_hasText);
+    if (m_text) {
+        m_text->setText(viewItemOption->text);
+    }
+
+    // TODO: due to layouter only handling everything inside container, branches push the
+    // text forward even if they're in different container (item)
+    m_branch = firstChildOfType<BranchElement>(m_hasChildren);
 
     e->setHints(elementHints(option));
     e->setAttributes(elementAttributes(option));
@@ -55,7 +64,7 @@ void ItemViewElement::update(const QStyleOption *option)
     AbstractElement::update(option);
 }
 
-std::optional<QRectF> ItemViewElement::subElementRect(const QStyleOption *option, QStyle::SubElement element) const
+std::optional<QRectF> ItemViewElement::subElementRect([[maybe_unused]] const QStyleOption *option, QStyle::SubElement element) const
 {
     if (element == QStyle::SE_ItemViewItemText) {
         return visualRect(firstChildOfType<TextSubElement>());
@@ -65,6 +74,9 @@ std::optional<QRectF> ItemViewElement::subElementRect(const QStyleOption *option
     }
     if (element == QStyle::SE_ItemViewItemCheckIndicator) {
         return visualRect(firstChildOfType<IndicatorSubElement>());
+    }
+    if (element == QStyle::SE_TreeViewDisclosureItem) {
+        return visualRect(firstChildOfType<BranchElement>());
     }
     return QRectF();
 }
@@ -78,7 +90,15 @@ void ItemViewElement::draw(const QStyleOption *option, QPainter *painter, DrawVa
                               switch (controlElement) {
                               case QStyle::CE_ItemViewItem:
                                   drawBackground(painter);
-                                  drawChildren(option, painter, std::nullopt);
+                                  if (m_indicator) {
+                                      m_indicator->draw(option, painter, std::nullopt);
+                                  }
+                                  if (m_icon) {
+                                      m_icon->draw(option, painter, std::nullopt);
+                                  }
+                                  if (m_text) {
+                                      m_text->draw(option, painter, std::nullopt);
+                                  }
                                   break;
                               default:
                                   break;
@@ -88,6 +108,11 @@ void ItemViewElement::draw(const QStyleOption *option, QPainter *painter, DrawVa
                               switch (pe) {
                               case QStyle::PE_PanelItemViewItem:
                                   drawBackground(painter);
+                                  break;
+                              case QStyle::PE_IndicatorBranch:
+                                  if (m_branch && m_hasChildren) {
+                                      m_branch->draw(option, painter, what);
+                                  }
                                   break;
                               default:
                                   break;

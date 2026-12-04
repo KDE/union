@@ -18,6 +18,7 @@ using namespace Qt::StringLiterals;
 static const QString ApplicationWindow = u"ApplicationWindow"_s;
 static const QString Arrow = u"Arrow"_s;
 static const QString Button = u"Button"_s;
+static const QString Branch = u"Branch"_s;
 static const QString CheckBox = u"CheckBox"_s;
 static const QString CloseButton = u"CloseButton"_s;
 static const QString ComboBox = u"ComboBox"_s;
@@ -91,6 +92,7 @@ static const QString ToolButton = u"ToolButton"_s;
 static const QString ToolTip = u"ToolTip"_s;
 static const QString TreeView = u"TreeView"_s;
 static const QString TreeViewDelegate = u"TreeViewDelegate"_s;
+static const QString TableViewDelegate = u"TableViewDelegate"_s;
 static const QString Widget = u"Widget"_s;
 static const QString Label = u"Label"_s;
 

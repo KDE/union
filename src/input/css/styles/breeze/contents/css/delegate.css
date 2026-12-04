@@ -224,6 +224,25 @@ itemviewitem {
             inset: 2px;
         }
     }
+
+
+    & > branch {
+        width: var(--medium-element-size);
+        height: var(--icon-size-small);
+        color: var(--view-text-color);
+        icon-name: "arrow-right-symbolic";
+        layout-alignment: item start center -1;
+    }
+
+    &.expanded > branch {
+        icon-name: "arrow-down-symbolic"
+    }
+
+    &:disabled {
+        & > branch {
+            color: var(--view-disabled-text-color);
+        }
+    }
 }
 
 /* Dolphin fileitem */

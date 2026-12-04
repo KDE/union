@@ -61,7 +61,7 @@ target_sources(UnionWidgetsStyle PRIVATE
         elements/ToolTipElement.cpp
         # elements/WidgetElement.cpp
         # elements/IndicatorElement.cpp
-        # elements/TreeViewElement.cpp
+        elements/BranchElement.cpp
 
         elements/IconSubElement.cpp
         elements/IndicatorSubElement.cpp
@@ -121,7 +121,7 @@ target_sources(UnionWidgetsStyle PUBLIC
         elements/ToolTipElement.h
         # elements/WidgetElement.h
         # elements/IndicatorElement.h
-        # elements/TreeViewElement.h
+        elements/BranchElement.h
 
         elements/IconSubElement.h
         elements/IndicatorSubElement.h

@@ -15,7 +15,7 @@ using namespace Qt::StringLiterals;
 using namespace Union::Properties;
 using namespace Union::Widgets;
 
-static WidgetToElementRegistration<ItemViewContainer, QAbstractItemView, QAbstractScrollArea> viewItemWidgetRegistration;
+static WidgetToElementRegistration<ItemViewContainer, QAbstractItemView, QAbstractScrollArea> viewItemContainerWidgetRegistration;
 
 // This is a container widget for drawing itemviewitems
 

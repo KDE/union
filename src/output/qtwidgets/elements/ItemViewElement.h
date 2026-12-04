@@ -4,7 +4,10 @@
 #pragma once
 
 #include "AbstractElement.h"
+#include "BranchElement.h"
+#include "IconSubElement.h"
 #include "IndicatorSubElement.h"
+#include "TextSubElement.h"
 
 namespace Union
 {
@@ -29,11 +32,15 @@ private:
     bool m_hasCheckBox = false;
     bool m_hasIcon = false;
     bool m_hasText = false;
+    bool m_hasChildren = false;
     Union::IdentifierVariantHash elementAttributes(const QStyleOption *option) const;
     Union::IdentifierList elementHints(const QStyleOption *option) const;
     Union::Element::States states(const QStyleOption *option) const override;
     void drawElement(const QStyleOption *option, QPainter *painter) const;
+    std::shared_ptr<TextSubElement> m_text;
+    std::shared_ptr<IconSubElement> m_icon;
     std::shared_ptr<IndicatorSubElement> m_indicator;
+    std::shared_ptr<BranchElement> m_branch;
 };
 }
 }
