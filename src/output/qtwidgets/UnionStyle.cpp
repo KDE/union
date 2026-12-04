@@ -43,7 +43,10 @@ AbstractElement::Ptr UnionStyle::element(const QWidget *widget, const QStyleOpti
 {
     // Always use the widget if we have it.
     if (widget) {
-        return widget->property(UnionElementProperty).value<AbstractElement::Ptr>();
+        auto val = widget->property(UnionElementProperty).value<AbstractElement::Ptr>();
+        if (val) {
+            return val;
+        }
     }
 
     // If we have neither widget nor option, we can't do anything useful here.
@@ -53,7 +56,10 @@ AbstractElement::Ptr UnionStyle::element(const QWidget *widget, const QStyleOpti
 
     // We might be able to get the widget from the option instead, if so, use that.
     if (auto w = qobject_cast<QWidget *>(option->styleObject)) {
-        return w->property(UnionElementProperty).value<AbstractElement::Ptr>();
+        auto val = w->property(UnionElementProperty).value<AbstractElement::Ptr>();
+        if (val) {
+            return val;
+        }
     }
 
     if (m_optionElementCache.contains(option->type)) {
