@@ -1,0 +1,50 @@
+/*
+ * SPDX-License-Identifier: BSD-2-Clause
+ * SPDX-FileCopyrightText: 2026 Ocean VDG
+ */
+
+/*
+ * Elevation shadows.
+ *
+ * Penpot's shadow tokens are stacks of two to six layers. Union parses a
+ * box-shadow list but only ever reads the first layer, and its renderers paint
+ * a single layer, so copying a token verbatim silently drops most of the
+ * effect. Each token below is instead one layer fitted to the composite alpha
+ * falloff of the whole stack.
+ *
+ * The fit uses a Gaussian blur model (CSS blur -> sigma = blur / 2) and
+ * minimises the weighted error over the shadow below, beside and above a
+ * representative element, with the near field weighted highest. It matches
+ * the composite to roughly 1-3% RMS alpha; the unavoidable difference is the
+ * immediate edge, where the stack's layers have already compounded.
+ *
+ * The best single layer depends on element size, because the same blur covers
+ * a much larger fraction of a small element. These values are fitted for the
+ * size where each token is actually used: xs for 36px controls, sm for a
+ * 38px tab pill, md for a panel, lg for a 240x200 menu, xl for the 343x360
+ * modal on the design's Modals page. The tooltip reuses lg's stack but is
+ * fitted separately for its own size in popup.css, as does the 20px switch
+ * handle for sm in switch.css.
+ *
+ * These are fitted values, not Penpot layers. If the design tokens change,
+ * refit rather than hand-editing one number.
+ *
+ * QML renders all of them. The QtWidgets backend only creates box shadows
+ * for frame and menu elements, so controls such as buttons, fields, tabs,
+ * switches and sliders fall back to their borders there.
+ */
+
+:root {
+    /* pd.ref.shadow-xs: 0/1/2 @4.7%, 0/2/6 @9.4%. */
+    --pd-sys-shadow-xs: 0px 2px 6px -1px rgba(0, 0, 0, 0.17);
+    /* pd.ref.shadow-sm: 0/1/2 @9.4%, 0/4/6 @11.0%, 0/11/18 @11.0%. */
+    --pd-sys-shadow-sm: 0px 5px 14px -2px rgba(0, 0, 0, 0.35);
+    /* pd.ref.shadow-md: 0/1/2 @14.1%, 0/8/12/-1 @18.8%, 0/25/36 @18.8%. */
+    --pd-sys-shadow-md: 0px 15px 36px -8px rgba(0, 0, 0, 0.52);
+    /* pd.ref.shadow-lg: 0/1/2 @18.8%, 0/16/20/-2 @21.2%,
+     * 0/34/42/+4 @5.1%, 0/49/60 @21.2%. */
+    --pd-sys-shadow-lg: 0px 32px 56px -6px rgba(0, 0, 0, 0.5);
+    /* pd.ref.shadow-xl: 0/1/2 @23.9%, 0/28/130/-3 @27.1%,
+     * 0/58/62 @7.1%, 0/84/90 @27.1%. */
+    --pd-sys-shadow-xl: 0px 55px 106px 3px rgba(0, 0, 0, 0.56);
+}

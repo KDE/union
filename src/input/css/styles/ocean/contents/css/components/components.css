@@ -1,0 +1,22 @@
+/*
+ * SPDX-License-Identifier: BSD-2-Clause
+ * SPDX-FileCopyrightText: 2026 Arjen Hiemstra <ahiemstra@heimr.nl>
+ */
+
+/* Component Style Rules */
+
+@import "application.css";
+@import "button.css";
+@import "widgets.css";
+@import "checkbox.css";
+@import "switch.css";
+@import "itemdelegate.css";
+@import "pane.css";
+@import "tables.css";
+@import "tabs.css";
+@import "textfield.css";
+@import "toolbutton.css";
+@import "popup.css";
+@import "cards.css";
+@import "bars.css";
+@import "combobox.css";

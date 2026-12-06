@@ -1,0 +1,126 @@
+/*
+ * SPDX-License-Identifier: BSD-2-Clause
+ * SPDX-FileCopyrightText: 2026 Ocean VDG
+ */
+
+/*
+ * ToolButton: header/toolbar buttons, icon-only and with label. Base is
+ * transparent so the toolbar surface shows through; the interaction states
+ * paint neutral overlays on top.
+ */
+
+:root {
+    --pd-comp-toolbutton-icon-size: var(--pd-sys-icon-size24);
+    --pd-comp-toolbutton-icononly-size: var(--pd-ref-spacing36);
+    --pd-comp-toolbutton-height: var(--pd-ref-spacing36);
+    --pd-comp-toolbutton-radius: var(--pd-sys-corner-radius);
+    --pd-comp-toolbutton-padding-horizontal: 14px;
+    --pd-comp-toolbutton-padding-vertical: var(--pd-ref-spacing08);
+    --pd-comp-toolbutton-spacing: var(--pd-ref-spacing08);
+    --pd-comp-toolbutton-icononly-padding: 6px;
+
+    --pd-comp-toolbutton-container-color: transparent;
+    --pd-comp-toolbutton-label-color: var(--pd-ref-color-neutral50);
+    --pd-comp-toolbutton-hovered-container-color: var(--pd-ref-color-neutral95);
+    --pd-comp-toolbutton-hovered-border: 1px solid var(--pd-ref-color-neutral95);
+    --pd-comp-toolbutton-hovered-label-color: var(--pd-ref-color-neutral40);
+    --pd-comp-toolbutton-pressed-container-color: var(--pd-ref-color-neutral90);
+    --pd-comp-toolbutton-highlighted-container-color: var(--pd-ref-color-neutral95);
+    --pd-comp-toolbutton-focused-outline: 2px solid var(--pd-ref-color-focus-ring);
+    --pd-comp-toolbutton-disabled-label-color: var(--pd-ref-color-neutral70);
+}
+
+/*
+ * NOTE: the flat selectors at the bottom of this file are the ones Union
+ * actually applies. Nested `&:hovered` rules do not merge properties in the
+ * Union CSS engine, so states must also exist as flat `toolbutton:hovered`
+ * rules. Do not delete the duplicates.
+ */
+toolbutton,
+button.flat,
+combobox.flat
+{
+    height: var(--pd-comp-toolbutton-height);
+    border-radius: var(--pd-comp-toolbutton-radius);
+    icon-size: var(--pd-comp-toolbutton-icon-size);
+
+    padding: var(--pd-comp-toolbutton-padding-horizontal) var(--pd-comp-toolbutton-padding-vertical);
+    spacing: var(--pd-comp-toolbutton-spacing);
+
+    /* Alignment must stay Breeze-like: centering the content container itself
+     * (content center center) reverses icon and label order. */
+    layout-alignment: content fill fill 0;
+    text-alignment-horizontal: center;
+    icon-alignment-horizontal: center;
+
+    background-color: var(--pd-comp-toolbutton-container-color);
+    color: var(--pd-comp-toolbutton-label-color);
+    box-shadow: none;
+    border: none;
+}
+
+toolbutton[display="icon-only"],
+button.flat[display="icon-only"],
+combobox.flat[display="icon-only"]
+{
+    height: var(--pd-comp-toolbutton-icononly-size);
+    width: var(--pd-comp-toolbutton-icononly-size);
+    border-radius: var(--pd-comp-toolbutton-radius);
+    icon-size: var(--pd-comp-toolbutton-icon-size);
+
+    background-color: var(--pd-comp-toolbutton-container-color);
+    color: var(--pd-comp-toolbutton-label-color);
+    box-shadow: none;
+    border: none;
+
+    padding: var(--pd-comp-toolbutton-icononly-padding);
+    spacing: 0px;
+
+    layout-alignment: content center center 0;
+    text-alignment: content center center 0;
+    icon-alignment: content center center 0;
+}
+
+toolbutton:hovered,
+button.flat:hovered,
+combobox.flat:hovered
+{
+    background-color: var(--pd-comp-toolbutton-hovered-container-color);
+    color: var(--pd-comp-toolbutton-hovered-label-color);
+    border: var(--pd-comp-toolbutton-hovered-border);
+    border-radius: var(--pd-comp-toolbutton-radius);
+}
+
+toolbutton:pressed,
+button.flat:pressed,
+combobox.flat:pressed
+{
+    background-color: var(--pd-comp-toolbutton-pressed-container-color);
+    color: var(--pd-comp-toolbutton-hovered-label-color);
+}
+
+toolbutton:highlighted,
+button.flat:highlighted,
+combobox.flat:highlighted
+{
+    background-color: var(--pd-comp-toolbutton-highlighted-container-color);
+    color: var(--pd-comp-toolbutton-hovered-label-color);
+}
+
+toolbutton:visual-focus,
+button.flat:visual-focus,
+combobox.flat:visual-focus,
+toolbutton:active-focus,
+button.flat:active-focus,
+combobox.flat:active-focus
+{
+    outline: var(--pd-comp-toolbutton-focused-outline);
+}
+
+toolbutton:disabled,
+button.flat:disabled,
+combobox.flat:disabled
+{
+    color: var(--pd-comp-toolbutton-disabled-label-color);
+    background-color: var(--pd-comp-toolbutton-container-color);
+}

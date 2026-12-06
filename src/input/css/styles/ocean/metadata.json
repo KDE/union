@@ -1,0 +1,12 @@
+{
+    "input-type": "css",
+    "input-version": 1,
+    "name": "Ocean",
+    "description": "The Ocean style for KDE Plasma.",
+    "version": "6.8",
+    "license": "BSD-2-Clause",
+    "url": "https://invent.kde.org/plasma/union",
+    "authors": [
+        "Andy Betts"
+    ]
+}

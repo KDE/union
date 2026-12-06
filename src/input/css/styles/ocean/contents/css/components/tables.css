@@ -1,0 +1,127 @@
+/*
+ * SPDX-License-Identifier: BSD-2-Clause
+ * SPDX-FileCopyrightText: 2026 Arjen Hiemstra <ahiemstra@heimr.nl>
+ */
+
+/*
+ * Table and item views, e.g. Dolphin. Row geometry is app-driven (column
+ * widths and icon sizes), so only colour and text behaviour are set here.
+ */
+
+:root
+{
+    --pd-comp-itemview-border-radius: var(--pd-sys-corner-radius);
+    --pd-comp-itemview-container-color: transparent;
+    --pd-comp-itemview-label-color: var(--pd-ref-color-neutral30);
+    --pd-comp-itemview-inside-list-padding: var(--pd-ref-spacing08);
+    --pd-comp-itemview-alternating-background: var(--pd-ref-color-neutral98);
+    --pd-comp-itemview-hovered-background: var(--pd-ref-color-neutral92);
+    --pd-comp-itemview-hovered-label-color: var(--pd-ref-color-neutral20);
+    --pd-comp-itemview-selected-background: var(--pd-ref-color-neutral92);
+    --pd-comp-itemview-selected-label-color: var(--pd-ref-color-neutral20);
+    --pd-comp-itemview-focused-outline: 2px solid var(--pd-ref-color-primary50);
+
+    --pd-comp-headerview-height: 44px;
+    --pd-comp-headerview-padding: var(--pd-ref-spacing24) var(--pd-ref-spacing12);
+    --pd-comp-headerview-background: var(--pd-ref-color-neutral98);
+    --pd-comp-headerview-label-color: var(--pd-ref-color-neutral50);
+    --pd-comp-headerview-border-color: var(--pd-ref-color-neutral80);
+
+    --pd-comp-treeview-indicator-size: var(--pd-sys-icon-size16);
+    --pd-comp-treeview-indicator-color: var(--pd-ref-color-neutral30);
+    --pd-comp-treeview-indentation-width: var(--pd-ref-spacing24);
+}
+
+itemviewitem,
+tableviewdelegate,
+treeviewdelegate
+{
+    border-radius: var(--pd-comp-itemview-border-radius);
+
+    background-color: var(--pd-comp-itemview-container-color);
+    color: var(--pd-comp-itemview-label-color);
+    border: none;
+
+    text-wrap-mode: wrap;
+    /* Cells must elide: Union defaults to no elision and paints overlong
+     * text into the neighbouring column. */
+    text-elide: right;
+
+    /* Union sets the inside-list hint for plain list rows (QListView, file
+     * dialog sidebars, Dolphin's list mode). Tree and table cells stay
+     * untouched: their geometry is view-driven. */
+    &.inside-list
+    {
+        padding: var(--pd-comp-itemview-inside-list-padding);
+    }
+
+    &.alternating-colors
+    {
+        background-color: var(--pd-comp-itemview-alternating-background);
+    }
+
+    &:hovered
+    {
+        background-color: var(--pd-comp-itemview-hovered-background);
+        color: var(--pd-comp-itemview-hovered-label-color);
+    }
+
+    &:highlighted,
+    &.selected
+    {
+        background-color: var(--pd-comp-itemview-selected-background);
+        color: var(--pd-comp-itemview-selected-label-color);
+    }
+
+    &:visual-focus,
+    &:active-focus
+    {
+        outline: var(--pd-comp-itemview-focused-outline);
+    }
+
+    &:disabled {
+        color: var(--pd-comp-button-disabled-label-color);
+    }
+}
+
+headerviewdelegate
+{
+    height: var(--pd-comp-headerview-height);
+    padding: var(--pd-comp-headerview-padding);
+
+    background-color: var(--pd-comp-headerview-background);
+    /* Color only: setting a font here mis-sizes QtWidgets headers, which
+     * measure their text with the app font. */
+    color: var(--pd-comp-headerview-label-color);
+    /* neutral95 is invisible against neutral98, so the hairline needs the
+     * stronger neutral80. */
+    border-bottom: 1px solid var(--pd-comp-headerview-border-color);
+    border-right: 1px solid var(--pd-comp-headerview-border-color);
+
+    text-wrap-mode: no-wrap;
+    /* NOTE: Union's QtWidgets output currently ignores ElideRight (Left and
+     * Middle do work); kept as right for parity with Breeze. */
+    text-elide: right;
+}
+
+treeviewdelegate
+{
+    & > indicator
+    {
+        width: var(--pd-comp-treeview-indicator-size);
+        height: var(--pd-comp-treeview-indicator-size);
+        layout-alignment: item start center 1;
+        color: var(--pd-comp-treeview-indicator-color);
+        icon-name: "arrow-right-symbolic";
+    }
+
+    &.expanded > indicator
+    {
+        icon-name: "arrow-down-symbolic";
+    }
+
+    & > indentation
+    {
+        width: var(--pd-comp-treeview-indentation-width);
+    }
+}

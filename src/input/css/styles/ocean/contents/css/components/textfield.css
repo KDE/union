@@ -1,0 +1,201 @@
+/*
+ * SPDX-License-Identifier: BSD-2-Clause
+ * SPDX-FileCopyrightText: 2026 Arjen Hiemstra <ahiemstra@heimr.nl>
+ */
+
+/*
+ * Text entry fields and spinboxes. Penpot has no stepper board, so the
+ * spinner follows the design brief: textfield container with borderless
+ * icon-only steppers (decrease left, increase right, value centred) and no
+ * top/bottom container padding, so stepper hover spans the full height.
+ */
+
+:root
+{
+    --pd-comp-textfield-width: 132px;
+    --pd-comp-textfield-height: var(--pd-ref-spacing40);
+    --pd-comp-textfield-radius: var(--pd-sys-corner-radius);
+    --pd-comp-textfield-spacing-horizontal: 14px;
+    --pd-comp-textfield-spacing-vertical: var(--pd-ref-spacing08);
+    --pd-comp-textfield-container-color: var(--pd-sys-color-surface-container-lowest);
+    --pd-comp-textfield-border-color: var(--pd-sys-color-outline);
+    --pd-comp-textfield-label-color: var(--pd-ref-color-neutral30);
+    --pd-comp-textfield-hovered-border-color: var(--pd-ref-color-primary70);
+    --pd-comp-textfield-focused-border-color: var(--pd-ref-color-primary70);
+    --pd-comp-textfield-disabled-background: var(--pd-ref-color-neutral95);
+    --pd-comp-textfield-disabled-label-color: var(--pd-ref-color-neutral60);
+    /* Penpot's focused input is pd.ref.shadow.4px.focused.xs.primary100: the
+     * xs shadow plus a spread-2 focus ring, and the focused shape also changes
+     * its stroke. Union paints a single box-shadow layer, and its QML shadow
+     * shader divides by the blur radius, so a blur-0 ring cannot be expressed
+     * as a shadow. `outline` is drawn as a 2px ring outside the border, which
+     * is the same geometry as Penpot's spread-2 ring, so the ring uses that
+     * while the border colour carries the rest of the focus state. The
+     * QtWidgets backend paints neither box shadows nor outlines for fields,
+     * so there the border colour is the only cue. Rings drawn outside the
+     * item rect can be clipped by ancestors with clip: true. */
+    --pd-comp-textfield-focus-ring: 2px solid var(--pd-ref-color-focus-ring);
+
+    --pd-comp-spinbox-container-spacing-horizontal: var(--pd-ref-spacing04);
+    --pd-comp-spinbox-indicator-width: var(--pd-ref-spacing40);
+    --pd-comp-spinbox-indicator-height: var(--pd-ref-spacing20);
+    --pd-comp-spinbox-indicator-container-color: var(--pd-sys-color-surface-container-lowest);
+    --pd-comp-spinbox-indicator-hovered-container-color: var(--pd-ref-color-neutral95);
+    --pd-comp-spinbox-indicator-pressed-container-color: var(--pd-ref-color-neutral90);
+    --pd-comp-spinbox-indicator-disabled-color: var(--pd-ref-color-primary90);
+    --pd-comp-spinbox-indicator-constrained-width: var(--pd-ref-spacing24);
+
+    --pd-comp-textarea-height: 320px;
+}
+
+textfield,
+textarea,
+searchfield
+{
+    width: var(--pd-comp-textfield-width);
+    height: var(--pd-comp-textfield-height);
+    padding: var(--pd-comp-textfield-spacing-horizontal) var(--pd-comp-textfield-spacing-vertical);
+    border-radius: var(--pd-comp-textfield-radius);
+
+    background-color: var(--pd-comp-textfield-container-color);
+    border: 1px solid var(--pd-comp-textfield-border-color);
+    box-shadow: var(--pd-sys-shadow-xs);
+
+    &:hovered {
+        border-color: var(--pd-comp-textfield-hovered-border-color);
+    }
+
+    &:visual-focus
+    {
+        border-color: var(--pd-comp-textfield-focused-border-color);
+        outline: var(--pd-comp-textfield-focus-ring);
+    }
+
+    &:disabled
+    {
+        background-color: var(--pd-comp-textfield-disabled-background);
+        color: var(--pd-comp-textfield-disabled-label-color);
+    }
+}
+
+textarea
+{
+    height: var(--pd-comp-textfield-height);
+}
+
+spinbox,
+doublespinbox
+{
+    width: var(--pd-comp-textfield-width);
+    height: var(--pd-comp-textfield-height);
+    /* Content must fill the field, or the value hugs the left at implicit
+     * width instead of honouring text-alignment. */
+    layout-alignment: content fill fill 0;
+    /* No top/bottom padding: the steppers span the full field height so hover
+     * is never crunched by container insets. */
+    padding: var(--pd-comp-spinbox-container-spacing-horizontal) 0px;
+    border-radius: var(--pd-comp-textfield-radius);
+
+    background-color: var(--pd-comp-textfield-container-color);
+    border: 1px solid var(--pd-comp-textfield-border-color);
+    box-shadow: var(--pd-sys-shadow-xs);
+    color: var(--pd-comp-textfield-label-color);
+
+    text-alignment: content center center 0;
+
+    &:hovered {
+        border-color: var(--pd-comp-textfield-hovered-border-color);
+    }
+
+    &:visual-focus,
+    &:active-focus
+    {
+        border-color: var(--pd-comp-textfield-focused-border-color);
+        outline: var(--pd-comp-textfield-focus-ring);
+    }
+
+    &:disabled
+    {
+        background-color: var(--pd-comp-textfield-disabled-background);
+        color: var(--pd-comp-textfield-disabled-label-color);
+    }
+
+    indicator {
+        width: var(--pd-comp-spinbox-indicator-width);
+        height: var(--pd-comp-spinbox-indicator-height);
+
+        background-color: var(--pd-comp-spinbox-indicator-container-color);
+        color: var(--pd-comp-textfield-label-color);
+        icon-size: var(--pd-sys-icon-size16);
+
+        &:hovered {
+            background-color: var(--pd-comp-spinbox-indicator-hovered-container-color);
+        }
+
+        &:pressed {
+            background-color: var(--pd-comp-spinbox-indicator-pressed-container-color);
+        }
+
+        &:disabled {
+            color: var(--pd-comp-spinbox-indicator-disabled-color);
+            icon-color: var(--pd-comp-spinbox-indicator-disabled-color);
+        }
+    }
+
+    /* Borderless steppers by design: no dividers in the default state, only
+     * the corners shape the hover background. */
+    indicator.decrease
+    {
+        layout-alignment-horizontal: start;
+        icon-name: "spinbox-decrease";
+        border: none;
+        border-radius: var(--pd-comp-textfield-radius);
+        border-top-right-radius: 0px;
+        border-bottom-right-radius: 0px;
+    }
+
+    indicator.increase
+    {
+        layout-alignment-horizontal: end;
+        icon-name: "spinbox-increase";
+        border: none;
+        border-radius: var(--pd-comp-textfield-radius);
+        border-top-left-radius: 0px;
+        border-bottom-left-radius: 0px;
+    }
+
+    /*
+     * Narrow fields, e.g. KCM unit spinners. The split layout is kept because
+     * the design is always a horizontal counter; only the steppers shrink.
+     * Value stays centred, which symmetric steppers keep optically centred.
+     */
+    &.constrained {
+        layout-alignment: item start fill 0;
+    }
+
+    &.constrained > indicator {
+        width: var(--pd-comp-spinbox-indicator-constrained-width);
+
+        background-color: transparent;
+        border: none;
+        margin: 0px;
+
+        &:hovered {
+            background-color: var(--pd-comp-button-tertiary-hovered-container-color);
+            border: none;
+        }
+
+        &:pressed {
+            background-color: var(--pd-comp-button-tertiary-pressed-container-color);
+            border: none;
+        }
+
+        &.decrease {
+            layout-alignment: item start stack-fill 0;
+        }
+
+        &.increase {
+            layout-alignment: item end stack-fill 0;
+        }
+    }
+}

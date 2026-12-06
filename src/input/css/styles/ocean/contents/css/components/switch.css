@@ -1,0 +1,63 @@
+/*
+ * SPDX-License-Identifier: BSD-2-Clause
+ * SPDX-FileCopyrightText: 2026 Arjen Hiemstra <ahiemstra@heimr.nl>
+ */
+
+/* Switches and their indicator/handle. */
+
+:root
+{
+    --pd-comp-switch-spacing: var(--pd-ref-spacing08);
+    --pd-comp-switch-icon-size: var(--pd-sys-icon-size16);
+
+    --pd-comp-switch-indicator-width: 44px;
+    --pd-comp-switch-indicator-height: var(--pd-ref-spacing24);
+    --pd-comp-switch-indicator-radius: var(--pd-ref-spacing12);
+    --pd-comp-switch-indicator-container-color: var(--pd-ref-color-neutral90);
+    --pd-comp-switch-indicator-checked-container-color: var(--pd-ref-color-primary50);
+
+    --pd-comp-switch-handle-width: var(--pd-ref-spacing20);
+    --pd-comp-switch-handle-height: var(--pd-ref-spacing20);
+    --pd-comp-switch-handle-radius: 10px;
+    --pd-comp-switch-handle-margin: var(--pd-ref-spacing02);
+    --pd-comp-switch-handle-container-color: var(--pd-sys-color-surface-container-lowest);
+    /* Penpot's focused toggle is pd.ref.focusring.4px.primary100, a spread-2
+     * ring around the track. Painted with `outline` for the same reason as
+     * the textfield ring (see textfield.css). */
+    --pd-comp-switch-focus-ring: 2px solid var(--pd-ref-color-focus-ring);
+}
+
+switch,
+switchdelegate
+{
+    icon-size: var(--pd-comp-switch-icon-size);
+    spacing: var(--pd-comp-switch-spacing);
+}
+
+Track {
+    width: var(--pd-comp-switch-indicator-width);
+    height: var(--pd-comp-switch-indicator-height);
+    layout-alignment: content start center -1;
+
+    border-radius: var(--pd-comp-switch-indicator-radius);
+    background-color: var(--pd-comp-switch-indicator-container-color);
+}
+
+Handle {
+    width: var(--pd-comp-switch-handle-width);
+    height: var(--pd-comp-switch-handle-height);
+    border-radius: var(--pd-comp-switch-handle-radius);
+    margin: var(--pd-comp-switch-handle-margin);
+
+    background-color: var(--pd-comp-switch-handle-container-color);
+    box-shadow: var(--pd-sys-shadow-xs);
+}
+
+switch:checked Track {
+    background-color: var(--pd-comp-switch-indicator-checked-container-color);
+}
+
+switch:visual-focus Track,
+switch:active-focus Track {
+    outline: var(--pd-comp-switch-focus-ring);
+}

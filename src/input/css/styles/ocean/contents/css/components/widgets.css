@@ -1,0 +1,60 @@
+/*
+ * SPDX-License-Identifier: BSD-2-Clause
+ * SPDX-FileCopyrightText: 2026 Arjen Hiemstra <ahiemstra@heimr.nl>
+ */
+
+/*
+ * Primitive elements and pixel metrics (mirrors Breeze widgets.css).
+ * These have no Penpot counterpart but Union's QtWidgets output queries
+ * them (e.g. PM_SmallIconSize for menu layout). Without smalliconsize,
+ * QMenu width computation undercounts icon columns and text gets clipped.
+ */
+
+/* Arrow indicator primitives */
+indicatorarrowup {
+    icon-name: "arrow-up-symbolic";
+    color: var(--pd-ref-color-neutral30);
+}
+
+indicatorarrowdown {
+    icon-name: "arrow-down-symbolic";
+    color: var(--pd-ref-color-neutral30);
+}
+
+indicatorarrowleft {
+    icon-name: "arrow-left-symbolic";
+    color: var(--pd-ref-color-neutral30);
+}
+
+indicatorarrowright {
+    icon-name: "arrow-right-symbolic";
+    color: var(--pd-ref-color-neutral30);
+}
+
+indicatorbuttondropdown {
+    icon-name: "arrow-down-symbolic";
+    color: var(--pd-ref-color-neutral30);
+}
+
+/* Pixel metrics. Anything named "size" only uses the width property. */
+
+smalliconsize {
+    width: var(--pd-sys-icon-size16);
+}
+
+listviewiconsize {
+    width: var(--pd-sys-icon-size22);
+}
+
+iconviewiconsize {
+    width: var(--pd-sys-icon-size32);
+}
+
+largeiconsize,
+messageboxiconsize {
+    width: var(--pd-sys-icon-size48);
+}
+
+textcursorwidth {
+    width: var(--pd-ref-stroke-width-regular);
+}

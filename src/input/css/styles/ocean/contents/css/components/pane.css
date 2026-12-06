@@ -1,0 +1,32 @@
+/*
+ * SPDX-License-Identifier: BSD-2-Clause
+ * SPDX-FileCopyrightText: 2026 Ocean VDG
+ */
+
+/*
+ * Pane: a plain content surface. Union binds its background to a styled
+ * rectangle and its padding to the layout padding token, so an unstyled pane
+ * paints nothing and leaves its content flush against the parent.
+ *
+ * The Application Style gallery is the main consumer: its live Union-style
+ * thumbnails are Union.Pane instances, unlike widget styles which render a
+ * PreviewItem pixmap that carries its own background. Without this rule the
+ * Ocean entry in that gallery had no card behind it and read as broken next
+ * to Breeze and Fusion.
+ */
+
+:root
+{
+    --pd-comp-pane-container-color: var(--pd-sys-color-surface-container-lowest);
+    --pd-comp-pane-border-color: var(--pd-ref-color-neutral95);
+    --pd-comp-pane-radius: var(--pd-ref-corner-radius-regular);
+    --pd-comp-pane-padding: var(--pd-ref-spacing08);
+}
+
+pane
+{
+    background-color: var(--pd-comp-pane-container-color);
+    border: 1px solid var(--pd-comp-pane-border-color);
+    border-radius: var(--pd-comp-pane-radius);
+    padding: var(--pd-comp-pane-padding);
+}

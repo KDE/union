@@ -1,0 +1,222 @@
+/*
+ * SPDX-License-Identifier: BSD-2-Clause
+ * SPDX-FileCopyrightText: 2025 Arjen Hiemstra <ahiemstra@heimr.nl>
+ */
+
+/*
+ * Buttons. Plasma has no primary-button concept, so every variant below
+ * renders as secondary gray (borderless tertiary gray for .tertiary).
+ */
+
+:root {
+    --pd-comp-button-container-width: 106px;
+    --pd-comp-button-container-height: var(--pd-ref-spacing36);
+    --pd-comp-button-container-radius: var(--pd-sys-corner-radius);
+    --pd-comp-button-container-spacing-horizontal: 14px;
+    --pd-comp-button-container-spacing-vertical: var(--pd-ref-spacing08);
+    --pd-comp-button-container-spacing-middle: var(--pd-ref-spacing08);
+    --pd-comp-button-container-color: var(--pd-ref-color-white);
+    --pd-comp-button-container-border-color: var(--pd-ref-color-neutral95);
+    --pd-comp-button-container-border: 1px solid var(--pd-comp-button-container-border-color);
+    --pd-comp-button-label-color: var(--pd-ref-color-neutral30);
+    --pd-comp-button-icon-size: var(--pd-sys-spacing06);
+
+    --pd-comp-button-hovered-container-color: var(--pd-ref-color-neutral95);
+    --pd-comp-button-hovered-border-color: var(--pd-ref-color-neutral95);
+    --pd-comp-button-hovered-label-color: var(--pd-ref-color-neutral20);
+
+    --pd-comp-button-focused-outline: 2px solid var(--pd-ref-color-primary50);
+
+    --pd-comp-button-disabled-container-color: var(--pd-ref-color-white);
+    --pd-comp-button-disabled-border-color: var(--pd-ref-color-neutral98);
+    --pd-comp-button-disabled-label-color: var(--pd-ref-color-neutral70);
+
+    --pd-comp-button-tertiary-container-color: transparent;
+    --pd-comp-button-tertiary-label-color: var(--pd-ref-color-neutral30);
+    --pd-comp-button-tertiary-hovered-container-color: var(--pd-ref-color-neutral95);
+    --pd-comp-button-tertiary-hovered-label-color: var(--pd-ref-color-neutral20);
+    --pd-comp-button-tertiary-pressed-container-color: var(--pd-ref-color-neutral90);
+
+    --pd-comp-button-icononly-size: var(--pd-ref-spacing36);
+    --pd-comp-button-icononly-padding: 6px;
+}
+
+button,
+toolbutton.raised,
+roundbutton,
+delaybutton
+{
+    width: var(--pd-comp-button-container-width);
+    height: var(--pd-comp-button-container-height);
+    padding: var(--pd-comp-button-container-spacing-horizontal) var(--pd-comp-button-container-spacing-vertical);
+    spacing: var(--pd-comp-button-container-spacing-middle);
+
+    background-color: var(--pd-comp-button-container-color);
+    border: var(--pd-comp-button-container-border);
+    border-radius: var(--pd-comp-button-container-radius);
+    box-shadow: var(--pd-sys-shadow-xs);
+
+    color: var(--pd-comp-button-label-color);
+    font-size: var(--pd-ref-font-size-text-sm);
+    font-weight: var(--pd-ref-font-weight-semibold);
+    font-family: var(--pd-ref-font-family);
+
+    icon-size: var(--pd-comp-button-icon-size);
+
+    layout-alignment: content fill fill 0;
+    text-alignment-horizontal: center;
+    icon-alignment-horizontal: center;
+}
+
+/* Icon-only buttons must not inherit the text button's 106px width. The
+ * display attribute is exposed by Union for AbstractButton. */
+button[display="icon-only"],
+toolbutton.raised[display="icon-only"],
+roundbutton[display="icon-only"],
+delaybutton[display="icon-only"],
+tabbutton[display="icon-only"],
+tab[display="icon-only"]
+{
+    width: var(--pd-comp-button-icononly-size);
+    height: var(--pd-comp-button-icononly-size);
+    padding: var(--pd-comp-button-icononly-padding);
+    spacing: 0px;
+}
+
+button:hovered,
+toolbutton.raised:hovered,
+roundbutton:hovered,
+delaybutton:hovered
+{
+    background-color: var(--pd-comp-button-hovered-container-color);
+    border-color: var(--pd-comp-button-hovered-border-color);
+    color: var(--pd-comp-button-hovered-label-color);
+}
+
+button:visual-focus,
+toolbutton.raised:visual-focus,
+roundbutton:visual-focus,
+delaybutton:visual-focus,
+button:active-focus,
+toolbutton.raised:active-focus,
+roundbutton:active-focus,
+delaybutton:active-focus
+{
+    outline: var(--pd-comp-button-focused-outline);
+}
+
+button:pressed,
+toolbutton.raised:pressed,
+roundbutton:pressed,
+delaybutton:pressed
+{
+    background-color: var(--pd-comp-button-hovered-container-color);
+    border-color: var(--pd-comp-button-hovered-border-color);
+    box-shadow: none;
+}
+
+button:disabled,
+toolbutton.raised:disabled,
+roundbutton:disabled,
+delaybutton:disabled
+{
+    color: var(--pd-comp-button-disabled-label-color);
+    background-color: var(--pd-comp-button-disabled-container-color);
+    border-color: var(--pd-comp-button-disabled-border-color);
+}
+
+/*
+ * .primary, .secondary, :highlighted and :disabled all resolve to the same
+ * secondary gray treatment above, deliberately: no variant may paint blue.
+ */
+button.primary,
+toolbutton.raised.primary,
+roundbutton.primary,
+delaybutton.primary,
+button.secondary,
+toolbutton.raised.secondary,
+roundbutton.secondary,
+delaybutton.secondary,
+button:highlighted,
+toolbutton.raised:highlighted,
+roundbutton:highlighted,
+delaybutton:highlighted
+{
+    color: var(--pd-comp-button-label-color);
+    background-color: var(--pd-comp-button-container-color);
+    border-color: var(--pd-comp-button-container-border-color);
+}
+
+button.primary:hovered,
+toolbutton.raised.primary:hovered,
+roundbutton.primary:hovered,
+delaybutton.primary:hovered,
+button.secondary:hovered,
+toolbutton.raised.secondary:hovered,
+roundbutton.secondary:hovered,
+delaybutton.secondary:hovered,
+button:highlighted:hovered,
+toolbutton.raised:highlighted:hovered,
+roundbutton:highlighted:hovered,
+delaybutton:highlighted:hovered
+{
+    background-color: var(--pd-comp-button-hovered-container-color);
+    border-color: var(--pd-comp-button-hovered-border-color);
+    color: var(--pd-comp-button-hovered-label-color);
+}
+
+button.primary:disabled,
+toolbutton.raised.primary:disabled,
+roundbutton.primary:disabled,
+delaybutton.primary:disabled,
+button.secondary:disabled,
+toolbutton.raised.secondary:disabled,
+roundbutton.secondary:disabled,
+delaybutton.secondary:disabled
+{
+    color: var(--pd-comp-button-disabled-label-color);
+    background-color: var(--pd-comp-button-disabled-container-color);
+    border-color: var(--pd-comp-button-disabled-border-color);
+}
+
+/* Tertiary gray: borderless, e.g. context menu buttons. */
+button.tertiary,
+toolbutton.raised.tertiary,
+roundbutton.tertiary,
+delaybutton.tertiary
+{
+    color: var(--pd-comp-button-tertiary-label-color);
+    background-color: var(--pd-comp-button-tertiary-container-color);
+    border: none;
+    box-shadow: none;
+}
+
+button.tertiary:hovered,
+toolbutton.raised.tertiary:hovered,
+roundbutton.tertiary:hovered,
+delaybutton.tertiary:hovered
+{
+    background-color: var(--pd-comp-button-tertiary-hovered-container-color);
+    border: none;
+    color: var(--pd-comp-button-tertiary-hovered-label-color);
+}
+
+button.tertiary:pressed,
+toolbutton.raised.tertiary:pressed,
+roundbutton.tertiary:pressed,
+delaybutton.tertiary:pressed
+{
+    background-color: var(--pd-comp-button-tertiary-pressed-container-color);
+    border: none;
+    box-shadow: none;
+}
+
+button.tertiary:disabled,
+toolbutton.raised.tertiary:disabled,
+roundbutton.tertiary:disabled,
+delaybutton.tertiary:disabled
+{
+    color: var(--pd-comp-button-disabled-label-color);
+    background-color: var(--pd-comp-button-tertiary-container-color);
+    border: none;
+}

@@ -1,0 +1,14 @@
+/*
+ * SPDX-License-Identifier: BSD-2-Clause
+ * SPDX-FileCopyrightText: 2025 Arjen Hiemstra <ahiemstra@heimr.nl>
+ */
+
+/* System Tokens */
+
+@import "color.css";
+@import "corner.css";
+@import "dimension.css";
+@import "icon.css";
+@import "shadow.css";
+@import "spacing.css";
+@import "stroke.css";

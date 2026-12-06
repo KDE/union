@@ -1,0 +1,55 @@
+/*
+ * SPDX-License-Identifier: BSD-2-Clause
+ * SPDX-FileCopyrightText: 2025 Arjen Hiemstra <ahiemstra@heimr.nl>
+ */
+
+/*
+ * System color roles. Each role points at a reference palette value; the role
+ * name is what components consume, so a theme can be re-mapped here alone.
+ */
+
+:root {
+    --pd-sys-color-background: var(--pd-ref-color-neutral98);
+    --pd-sys-color-on-background: var(--pd-ref-color-neutral00);
+
+    --pd-sys-color-error: var(--pd-ref-color-error50);
+    --pd-sys-color-on-error: var(--pd-ref-color-error100);
+    --pd-sys-color-error-container: var(--pd-ref-color-error90);
+    --pd-sys-color-on-error-container: var(--pd-ref-color-error10);
+
+    --pd-sys-color-primary: var(--pd-ref-color-primary40);
+    --pd-sys-color-on-primary: var(--pd-ref-color-primary100);
+    --pd-sys-color-primary-container: var(--pd-ref-color-primary90);
+    --pd-sys-color-on-primary-container: var(--pd-ref-color-primary10);
+
+    --pd-sys-color-inverse-surface: var(--pd-ref-color-neutral20);
+    --pd-sys-color-inverse-primary: var(--pd-ref-color-primary80);
+    --pd-sys-color-on-inverse-surface: var(--pd-ref-color-neutral95);
+
+    --pd-sys-color-surface: var(--pd-ref-color-neutral98);
+    --pd-sys-color-on-surface: var(--pd-ref-color-neutral10);
+    --pd-sys-color-surface-variant: var(--pd-ref-color-neutralvariant98);
+    --pd-sys-color-on-surface-variant: var(--pd-ref-color-neutralvariant30);
+    --pd-sys-color-surface-container-lowest: var(--pd-ref-color-white);
+    --pd-sys-color-surface-container-low: var(--pd-ref-color-neutral96);
+    --pd-sys-color-surface-container: var(--pd-ref-color-neutral94);
+    --pd-sys-color-surface-container-high: var(--pd-ref-color-neutral92);
+    --pd-sys-color-surface-container-highest: var(--pd-ref-color-neutral90);
+    --pd-sys-color-on-surface-container: var(--pd-ref-color-neutral10);
+
+    --pd-sys-color-outline: var(--pd-ref-color-neutralvariant50);
+    --pd-sys-color-outline-variant: var(--pd-ref-color-neutralvariant80);
+
+    --pd-sys-color-scrim: var(--pd-ref-color-neutral00);
+    --pd-sys-color-shadow: var(--pd-ref-color-neutral00);
+
+    /*
+     * Window chrome. KWin paints the titlebar from the colour scheme, so these
+     * read the scheme directly (same idiom as Breeze) to stay seamless against
+     * it. The two states intentionally read different groups: active follows
+     * the window background, while the decoration greys an unfocused titlebar
+     * to the *inactive view* background, not the inactive window one.
+     */
+    --pd-sys-color-window: custom-color("kcolorscheme", "active", "window", "background", "normal");
+    --pd-sys-color-window-inactive: custom-color("kcolorscheme", "inactive", "view", "background", "normal");
+}

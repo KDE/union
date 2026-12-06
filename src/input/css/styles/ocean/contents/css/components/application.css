@@ -1,0 +1,193 @@
+/*
+ * SPDX-License-Identifier: BSD-2-Clause
+ * SPDX-FileCopyrightText: 2026 Ocean VDG
+ */
+
+/*
+ * Window-structural elements: window, titlebar, toolbar, application header,
+ * drawer.
+ */
+
+:root {
+    /*
+     * Kirigami pages re-apply the application header's padding as contentItem
+     * margins (System Settings' CategoriesPage anchors its row to the header
+     * with the header's own left/top/right/bottomPadding). The padding is
+     * therefore applied twice: 8px here doubles to the 16px design inset.
+     * Vertically the app fixes the header at 46px, so 2px doubles to the 4px
+     * needed to keep the 40px search field inside the band instead of
+     * overflowing it by 16px.
+     */
+    --pd-comp-application-header-padding-horizontal: var(--pd-ref-spacing08);
+    --pd-comp-application-header-padding-vertical: var(--pd-ref-spacing02);
+    --pd-comp-toolbar-padding-horizontal: var(--pd-ref-spacing16);
+    --pd-comp-toolbar-padding-vertical: var(--pd-ref-spacing08);
+    --pd-comp-toolbar-spacing: var(--pd-ref-spacing08);
+    --pd-comp-toolbar-separator-color: var(--pd-sys-color-outline-variant);
+    --pd-comp-header-searchfield-width: 200px;
+
+    --pd-comp-drawer-padding: var(--pd-ref-spacing16);
+    --pd-comp-drawer-item-padding-horizontal: var(--pd-ref-spacing16);
+    --pd-comp-drawer-item-padding-vertical: var(--pd-ref-spacing08);
+    --pd-comp-drawer-item-padding-top: var(--pd-ref-spacing24);
+    --pd-comp-drawer-item-nested-padding-horizontal: var(--pd-ref-spacing24);
+}
+
+/*
+ * NOTE: no min-height/min-width tokens. Union CSS has no min-* properties,
+ * only width/height/max-*, which are minimums; content height already exceeds
+ * the 46px target band.
+ */
+
+/* Headers, toolbars and the titlebar sit on the white surface from the design,
+ * like drawers and cards, rather than on the window colour from the scheme.
+ * Penpot draws the application navigation bar and the sidebar on #FFFFFF. */
+applicationheader,
+ApplicationHeader,
+abstractapplicationheader,
+toolbar.header,
+toolbar[colorset="Header"],
+[colorset="Header"] toolbar
+{
+    background-color: var(--pd-sys-color-surface-container-lowest);
+    color: var(--pd-sys-color-on-surface);
+    border-bottom: 1px solid var(--pd-comp-toolbar-separator-color);
+    spacing: var(--pd-comp-toolbar-spacing);
+
+    .inactive & {
+        background-color: var(--pd-sys-color-window-inactive);
+        border-color: var(--pd-sys-color-outline);
+    }
+}
+
+/* The header's own padding is doubled by the page (see the token comment at the
+ * top of the file), so it is kept separate from the toolbar padding to avoid
+ * the `toolbar.header` selector picking up the halved values. */
+applicationheader,
+ApplicationHeader,
+abstractapplicationheader
+{
+    padding-left: var(--pd-comp-application-header-padding-horizontal);
+    padding-right: var(--pd-comp-application-header-padding-horizontal);
+    padding-top: var(--pd-comp-application-header-padding-vertical);
+    padding-bottom: var(--pd-comp-application-header-padding-vertical);
+}
+
+titlebar
+{
+    background-color: var(--pd-sys-color-surface-container-lowest);
+
+    .inactive & {
+        background-color: var(--pd-sys-color-window-inactive);
+    }
+}
+
+toolbar
+{
+    background-color: var(--pd-sys-color-surface-container-lowest);
+    color: var(--pd-sys-color-on-surface);
+    padding-left: var(--pd-comp-toolbar-padding-horizontal);
+    padding-right: var(--pd-comp-toolbar-padding-horizontal);
+    padding-top: var(--pd-comp-toolbar-padding-vertical);
+    padding-bottom: var(--pd-comp-toolbar-padding-vertical);
+    spacing: var(--pd-comp-toolbar-spacing);
+
+    .inactive & {
+        background-color: var(--pd-sys-color-window-inactive);
+    }
+
+    &.footer {
+        border-top: 1px solid var(--pd-comp-toolbar-separator-color);
+    }
+
+    &.header,
+    &[colorset="Header"],
+    [colorset="Header"] &
+    {
+        background-color: var(--pd-sys-color-surface-container-lowest);
+        border-color: var(--pd-comp-toolbar-separator-color);
+
+        .inactive & {
+            background-color: var(--pd-sys-color-window-inactive);
+            border-color: var(--pd-sys-color-outline);
+        }
+    }
+
+    & > separator {
+        width: var(--pd-ref-stroke-width-regular);
+        height: var(--pd-ref-stroke-width-regular);
+        border: none;
+        border-radius: 0px;
+        background-color: var(--pd-sys-color-outline);
+        padding: 0px;
+    }
+}
+
+toolbar.header > *,
+toolbar[colorset="Header"] > * {
+    margin: 0px var(--pd-ref-spacing08);
+}
+
+toolbar.header searchfield,
+[colorset="Header"] searchfield {
+    width: var(--pd-comp-header-searchfield-width);
+}
+
+/*
+ * NOTE: no toolbutton sizing rule in headers. Union CSS has no min-width/
+ * min-height and the 36px toolbutton height already gives the hamburger its
+ * geometry.
+ */
+
+/*
+ * Drawer surfaces are white: nav rows paint white with a transparent outer, so
+ * the drawer container has to be white for them to blend, matching page
+ * surfaces in Dolphin and System Settings. Using the toolbar surface here
+ * makes sidebars read darker than the pages they sit beside.
+ */
+drawer,
+overlaydrawer
+{
+    color: var(--pd-sys-color-on-surface);
+    background-color: var(--pd-sys-color-surface-container-lowest);
+    padding: var(--pd-comp-drawer-padding);
+    /* Push the first sidebar item down by 24px so it doesn't start flush
+     * against the top edge, matching Penpot's navigation page spec. */
+    padding-top: var(--pd-comp-drawer-item-padding-top);
+
+    &.modal {
+        color: var(--pd-sys-color-on-surface);
+        background-color: var(--pd-sys-color-surface-container-lowest);
+        padding-top: var(--pd-comp-drawer-item-padding-top);
+    }
+}
+
+/*
+ * NOTE: there is no `globaldrawer` element type. Kirigami GlobalDrawer is
+ * styled as `overlaydrawer`, so the rule above covers it; a `globaldrawer`
+ * selector would match nothing.
+ */
+overlaydrawer itemdelegate,
+drawer itemdelegate
+{
+    padding-left: var(--pd-comp-drawer-item-padding-horizontal);
+    padding-right: var(--pd-comp-drawer-item-padding-horizontal);
+    padding-top: var(--pd-comp-drawer-item-padding-vertical);
+    padding-bottom: var(--pd-comp-drawer-item-padding-vertical);
+
+    /* Zero the vertical insets set by the base itemdelegate rule: Union places
+     * the background at the inset rect and the content at the padding rect, so
+     * a non-zero inset pushes row content off-centre in the pill. */
+    inset-top: 0px;
+    inset-bottom: 0px;
+
+    background-color: var(--pd-sys-color-surface-container-lowest);
+    color: var(--pd-ref-color-neutral50);
+    border: none;
+}
+
+overlaydrawer itemdelegate itemdelegate,
+drawer itemdelegate itemdelegate
+{
+    padding-left: var(--pd-comp-drawer-item-nested-padding-horizontal);
+}

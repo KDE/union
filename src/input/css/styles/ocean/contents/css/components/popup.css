@@ -1,0 +1,260 @@
+/*
+ * SPDX-License-Identifier: BSD-2-Clause
+ * SPDX-FileCopyrightText: 2026 Arjen Hiemstra <ahiemstra@heimr.nl>
+ */
+
+/* Menus, popups, menu items, menu bar, separators and tooltips. */
+
+:root
+{
+    --pd-comp-menu-radius: var(--pd-sys-corner-radius);
+    --pd-comp-menu-spacing: var(--pd-ref-spacing04);
+    --pd-comp-menu-padding: var(--pd-ref-spacing12);
+    /* pd.ref.shadow-md is a three-layer stack; --pd-sys-shadow-md is the
+     * single-layer fit of the composite, calibrated on a 240x200 menu (see
+     * system/shadow.css for the method and the stack's layers). Downgraded
+     * from shadow-lg because context menus are smaller surfaces and the lg
+     * blur reads too heavy. */
+    --pd-comp-menu-shadow: var(--pd-sys-shadow-md);
+    /* Space the shadow needs around the popup: blur + spread, plus the
+     * vertical offset on the bottom edge. shadow-md: blur 36, spread -8. */
+    --pd-comp-menu-shadow-size: var(--pd-ref-spacing40);
+    --pd-comp-menu-background: var(--pd-sys-color-surface-container-lowest);
+    --pd-comp-menu-border: 1px solid var(--pd-ref-color-neutral90);
+    --pd-comp-menu-color: var(--pd-ref-color-neutral30);
+
+    --pd-comp-menuitem-height: var(--pd-ref-spacing36);
+    --pd-comp-menuitem-spacing: var(--pd-comp-menu-spacing);
+    --pd-comp-menuitem-padding-horizontal: var(--pd-ref-spacing16);
+    --pd-comp-menuitem-padding-vertical: var(--pd-ref-spacing08);
+
+    --pd-comp-menubar-background: var(--pd-sys-color-surface-container-lowest);
+    --pd-comp-menubar-border: 1px solid var(--pd-ref-color-neutral90);
+    --pd-comp-menubar-color: var(--pd-ref-color-neutral30);
+    --pd-comp-menubaritem-hovered-container-color: var(--pd-ref-color-neutral95);
+
+    --pd-comp-separator-color: var(--pd-ref-color-neutral90);
+
+    /* Dialog button box spacing. The padding reserves room for button shadows
+     * (shadow-xs: offset 2 + blur 6 = ~8px) so they aren't clipped at the
+     * dialog edges. */
+    --pd-comp-dialogbuttonbox-spacing: var(--pd-ref-spacing08);
+    --pd-comp-dialogbuttonbox-padding: var(--pd-ref-spacing08);
+
+    --pd-comp-tooltip-background: var(--pd-ref-color-neutral10);
+    --pd-comp-tooltip-color: var(--pd-ref-color-white);
+    /* Tooltips use the shadow-xs single-layer fit (see system/shadow.css),
+     * fitted for the small tooltip size. */
+    --pd-comp-tooltip-shadow: var(--pd-sys-shadow-xs);
+
+    --pd-comp-overlay-modal-scrim-color: rgba(0, 0, 0, 0.3);
+    /* pd.ref.shadow-xl is a four-layer stack; --pd-sys-shadow-xl is the
+     * single-layer fit of the composite, calibrated on the 343x360 modal
+     * (see system/shadow.css). */
+    --pd-comp-dialog-shadow: var(--pd-sys-shadow-xl);
+    /* The design's modal board uses a 12px corner; the system scale only
+     * defines the 6px regular radius, so this is component-local. */
+    --pd-comp-dialog-radius: 12px;
+}
+
+menu, popup
+{
+    border-radius: var(--pd-comp-menu-radius);
+    background-color: var(--pd-comp-menu-background);
+    border: var(--pd-comp-menu-border);
+    color: var(--pd-comp-menu-color);
+    box-shadow: var(--pd-comp-menu-shadow);
+    padding: var(--pd-comp-menu-padding);
+    margin: var(--pd-comp-menu-shadow-size);
+
+    &:disabled {
+        color: var(--pd-comp-button-disabled-label-color);
+        background-color: var(--pd-comp-menu-background);
+        border: var(--pd-comp-menu-border);
+    }
+}
+
+overlay.modal
+{
+    background-color: var(--pd-comp-overlay-modal-scrim-color);
+}
+
+/*
+ * Modal/dialog surface. The shadow needs a painted surface: the QML dialog
+ * background is a bare StyledRectangle, which is transparent without a
+ * background, so a shadow alone would float. Layout and padding stay
+ * app-owned. QtWidgets paints no box-shadow for dialogs (only frame and menu
+ * elements use ShadowRenderer), so there the window manager's shadow is used.
+ */
+dialog
+{
+    border-radius: var(--pd-comp-dialog-radius);
+    background-color: var(--pd-sys-color-surface-container-lowest);
+    color: var(--pd-ref-color-neutral30);
+    box-shadow: var(--pd-comp-dialog-shadow);
+}
+
+dialogbuttonbox
+{
+    spacing: var(--pd-comp-dialogbuttonbox-spacing);
+    padding-left: var(--pd-comp-dialogbuttonbox-padding);
+    padding-right: var(--pd-comp-dialogbuttonbox-padding);
+    padding-top: var(--pd-comp-dialogbuttonbox-padding);
+    padding-bottom: var(--pd-comp-dialogbuttonbox-padding);
+}
+
+menuitem
+{
+    height: var(--pd-comp-menuitem-height);
+    padding: var(--pd-comp-menuitem-padding-horizontal) var(--pd-comp-menuitem-padding-vertical);
+    spacing: var(--pd-comp-menuitem-spacing);
+    border-radius: var(--pd-comp-menu-radius);
+
+    background-color: var(--pd-comp-button-tertiary-container-color);
+    border: none;
+    color: var(--pd-comp-button-tertiary-label-color);
+
+    icon-size: var(--pd-sys-icon-size16);
+    icon-alignment: content start center 0;
+    text-alignment: content start center 1;
+
+    /* The shortcut hint is a tab column after the label. End alignment routes
+     * it to the End bucket so it hugs the row's right edge; in the Start
+     * bucket it butts against the label instead. */
+    shortcuttext {
+        text-alignment: content end center 0;
+        color: var(--pd-ref-color-neutral50);
+    }
+
+    &:hovered {
+        background-color: var(--pd-comp-button-tertiary-hovered-container-color);
+        color: var(--pd-comp-button-tertiary-hovered-label-color);
+    }
+
+    &:pressed {
+        background-color: var(--pd-comp-button-tertiary-pressed-container-color);
+        color: var(--pd-comp-button-tertiary-hovered-label-color);
+    }
+
+    &:disabled {
+        color: var(--pd-comp-button-disabled-label-color);
+        background-color: var(--pd-comp-button-tertiary-container-color);
+    }
+
+    &:checked,
+    &:highlighted {
+        background-color: var(--pd-comp-button-tertiary-hovered-container-color);
+        color: var(--pd-comp-button-tertiary-hovered-label-color);
+    }
+
+    arrow {
+        width: var(--pd-sys-icon-size16);
+        height: var(--pd-sys-icon-size16);
+        layout-alignment: content end center 1;
+        icon-name: "arrow-right-symbolic";
+    }
+
+    indicator {
+        width: var(--pd-sys-icon-size16);
+        height: var(--pd-sys-icon-size16);
+    }
+}
+
+menubar
+{
+    background-color: var(--pd-comp-menubar-background);
+    border-bottom: var(--pd-comp-menubar-border);
+    color: var(--pd-comp-menubar-color);
+}
+
+menubaritem
+{
+    padding: var(--pd-ref-spacing08) var(--pd-ref-spacing04);
+    border-radius: var(--pd-comp-menu-radius);
+
+    &:hovered,
+    &:pressed,
+    &:highlighted {
+        background-color: var(--pd-comp-menubaritem-hovered-container-color);
+    }
+}
+
+/* Union renders context menus as menu/menuitem, not as buttons. These rules
+ * only apply if a button does appear inside a menu or popup, so it matches
+ * the surrounding menu items. */
+menu button,
+menu toolbutton.raised,
+menu roundbutton,
+menu delaybutton,
+popup button,
+popup toolbutton.raised,
+popup roundbutton,
+popup delaybutton
+{
+    background-color: var(--pd-comp-button-tertiary-container-color);
+    border: none;
+    box-shadow: none;
+    color: var(--pd-comp-button-tertiary-label-color);
+}
+
+menu button:hovered,
+menu toolbutton.raised:hovered,
+menu roundbutton:hovered,
+menu delaybutton:hovered,
+popup button:hovered,
+popup toolbutton.raised:hovered,
+popup roundbutton:hovered,
+popup delaybutton:hovered
+{
+    background-color: var(--pd-comp-button-tertiary-hovered-container-color);
+    border: none;
+    color: var(--pd-comp-button-tertiary-hovered-label-color);
+}
+
+menu button:pressed,
+menu toolbutton.raised:pressed,
+menu roundbutton:pressed,
+menu delaybutton:pressed,
+popup button:pressed,
+popup toolbutton.raised:pressed,
+popup roundbutton:pressed,
+popup delaybutton:pressed
+{
+    background-color: var(--pd-comp-button-tertiary-pressed-container-color);
+    border: none;
+    box-shadow: none;
+}
+
+menu button:disabled,
+menu toolbutton.raised:disabled,
+menu roundbutton:disabled,
+menu delaybutton:disabled,
+popup button:disabled,
+popup toolbutton.raised:disabled,
+popup roundbutton:disabled,
+popup delaybutton:disabled
+{
+    color: var(--pd-comp-button-disabled-label-color);
+    background-color: var(--pd-comp-button-tertiary-container-color);
+    border: none;
+}
+
+menuseparator,
+separator
+{
+    height: var(--pd-ref-stroke-width-regular);
+    layout-alignment-horizontal: fill;
+    background-color: var(--pd-comp-separator-color);
+    inset: var(--pd-ref-spacing04);
+}
+
+/* Plasma tooltips are dark regardless of the light desktop. */
+tooltip
+{
+    padding: var(--pd-ref-spacing16) var(--pd-ref-spacing08);
+    color: var(--pd-comp-tooltip-color);
+    background-color: var(--pd-comp-tooltip-background);
+    border: none;
+    border-radius: var(--pd-comp-menu-radius);
+    box-shadow: var(--pd-comp-tooltip-shadow);
+}

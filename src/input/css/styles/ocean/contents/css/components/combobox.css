@@ -1,0 +1,193 @@
+/*
+ * SPDX-License-Identifier: BSD-2-Clause
+ * SPDX-FileCopyrightText: 2026 Arjen Hiemstra <ahiemstra@heimr.nl>
+ */
+
+/*
+ * Combobox: follows textfield.css for the input and popup.css menu tokens for
+ * the dropdown list.
+ */
+
+:root
+{
+    --pd-comp-combobox-height: var(--pd-ref-spacing40);
+    --pd-comp-combobox-radius: var(--pd-sys-corner-radius);
+    --pd-comp-combobox-spacing-horizontal: 14px;
+    --pd-comp-combobox-spacing-vertical: var(--pd-ref-spacing08);
+    --pd-comp-combobox-spacing-middle: var(--pd-ref-spacing08);
+
+    --pd-comp-combobox-container-color: var(--pd-ref-color-white);
+    --pd-comp-combobox-border-color: var(--pd-ref-color-neutral80);
+    --pd-comp-combobox-label-color: var(--pd-ref-color-neutral10);
+    --pd-comp-combobox-hovered-container-color: var(--pd-ref-color-neutral95);
+    --pd-comp-combobox-hovered-border-color: var(--pd-ref-color-neutral80);
+    --pd-comp-combobox-pressed-border-color: var(--pd-ref-color-primary60);
+    --pd-comp-combobox-focused-border-color: var(--pd-ref-color-primary60);
+    --pd-comp-combobox-disabled-container-color: var(--pd-ref-color-neutral92);
+    --pd-comp-combobox-disabled-border-color: var(--pd-ref-color-neutral80);
+    --pd-comp-combobox-disabled-label-color: var(--pd-ref-color-neutral60);
+    --pd-comp-combobox-editable-border-color: var(--pd-sys-color-outline);
+    --pd-comp-combobox-editable-hovered-border-color: var(--pd-ref-color-primary70);
+    --pd-comp-combobox-editable-focused-border-color: var(--pd-ref-color-primary70);
+    --pd-comp-combobox-icon-size: var(--pd-sys-icon-size16);
+    --pd-comp-combobox-icon-color: var(--pd-ref-color-neutral30);
+    --pd-comp-combobox-focus-ring: 2px solid var(--pd-ref-color-focus-ring);
+
+    --pd-comp-combobox-popup-padding: var(--pd-ref-spacing04);
+    --pd-comp-combobox-popup-background: var(--pd-sys-color-surface-container-lowest);
+    --pd-comp-combobox-popup-border: 1px solid var(--pd-ref-color-neutral90);
+    --pd-comp-combobox-item-selected-background: var(--pd-ref-color-neutral95);
+    --pd-comp-combobox-item-selected-border-color: var(--pd-ref-color-neutral90);
+    --pd-comp-combobox-item-selected-label-color: var(--pd-ref-color-neutral30);
+}
+
+combobox
+{
+    height: var(--pd-comp-combobox-height);
+    padding: var(--pd-comp-combobox-spacing-horizontal) var(--pd-comp-combobox-spacing-vertical);
+    spacing: var(--pd-comp-combobox-spacing-middle);
+    border-radius: var(--pd-comp-combobox-radius);
+
+    background-color: var(--pd-comp-combobox-container-color);
+    border: 1px solid var(--pd-comp-combobox-border-color);
+    box-shadow: var(--pd-sys-shadow-xs);
+    color: var(--pd-comp-combobox-label-color);
+
+    layout-alignment: content fill center 0;
+    text-alignment: content fill center 0;
+    icon-alignment: content start center 0;
+    text-wrap-mode: no-wrap;
+    text-elide: right;
+
+    icon-size: var(--pd-comp-combobox-icon-size);
+
+    &:hovered {
+        background-color: var(--pd-comp-combobox-hovered-container-color);
+        border-color: var(--pd-comp-combobox-hovered-border-color);
+    }
+
+    &:pressed {
+        background-color: var(--pd-comp-combobox-hovered-container-color);
+        border-color: var(--pd-comp-combobox-pressed-border-color);
+    }
+
+    &:visual-focus,
+    &:active-focus {
+        border-color: var(--pd-comp-combobox-focused-border-color);
+        outline: var(--pd-comp-combobox-focus-ring);
+    }
+
+    &:disabled {
+        color: var(--pd-comp-combobox-disabled-label-color);
+        background-color: var(--pd-comp-combobox-disabled-container-color);
+        border-color: var(--pd-comp-combobox-disabled-border-color);
+    }
+
+    & > indicator {
+        layout-alignment: content end center 0;
+        width: var(--pd-comp-combobox-icon-size);
+        height: var(--pd-comp-combobox-icon-size);
+        icon-name: "arrow-down-symbolic";
+        icon-color: var(--pd-comp-combobox-icon-color);
+        visibility: visible;
+    }
+}
+
+combobox.editable,
+combobox.flat.editable
+{
+    background-color: var(--pd-sys-color-surface-container-lowest);
+    border: 1px solid var(--pd-comp-combobox-editable-border-color);
+    text-elide: none;
+
+    &:hovered {
+        border-color: var(--pd-comp-combobox-editable-hovered-border-color);
+    }
+
+    &:pressed {
+        border-color: var(--pd-comp-combobox-editable-hovered-border-color);
+    }
+
+    &:visual-focus,
+    &:active-focus {
+        border-color: var(--pd-comp-combobox-editable-focused-border-color);
+        outline: var(--pd-comp-combobox-focus-ring);
+    }
+
+    &:disabled {
+        color: var(--pd-comp-combobox-disabled-label-color);
+        background-color: var(--pd-comp-combobox-disabled-container-color);
+        border-color: var(--pd-comp-combobox-disabled-border-color);
+    }
+}
+
+/* Borderless variant: tertiary gray, same as flat toolbuttons. Flat controls
+ * stay flat: no elevation, matching toolbutton.css. */
+combobox.flat
+{
+    background-color: var(--pd-comp-button-tertiary-container-color);
+    border: none;
+    box-shadow: none;
+    color: var(--pd-comp-button-tertiary-label-color);
+
+    &:hovered {
+        background-color: var(--pd-comp-button-tertiary-hovered-container-color);
+        color: var(--pd-comp-button-tertiary-hovered-label-color);
+    }
+
+    &:pressed {
+        background-color: var(--pd-comp-button-tertiary-pressed-container-color);
+    }
+
+    &:disabled {
+        color: var(--pd-comp-button-disabled-label-color);
+        background-color: var(--pd-comp-button-tertiary-container-color);
+    }
+}
+
+popup.combobox
+{
+    padding: var(--pd-comp-combobox-popup-padding);
+    background-color: var(--pd-comp-combobox-popup-background);
+    border: var(--pd-comp-combobox-popup-border);
+    border-radius: var(--pd-comp-menu-radius);
+    box-shadow: var(--pd-sys-shadow-md);
+    margin: var(--pd-comp-menu-shadow-size);
+}
+
+popup.combobox menuitem,
+popup.combobox itemdelegate,
+popup.combobox itemviewitem
+{
+    height: var(--pd-comp-menuitem-height);
+    padding: var(--pd-comp-menuitem-padding-horizontal) var(--pd-comp-menuitem-padding-vertical);
+    spacing: var(--pd-comp-menuitem-spacing);
+    border-radius: var(--pd-comp-menu-radius);
+    inset: 0px;
+
+    background-color: var(--pd-comp-button-tertiary-container-color);
+    border: none;
+    color: var(--pd-comp-button-tertiary-label-color);
+
+    &:hovered {
+        background-color: var(--pd-comp-button-tertiary-hovered-container-color);
+        color: var(--pd-comp-button-tertiary-hovered-label-color);
+    }
+
+    &:pressed {
+        background-color: var(--pd-comp-button-tertiary-pressed-container-color);
+        color: var(--pd-comp-button-tertiary-hovered-label-color);
+    }
+
+    &:highlighted,
+    &:checked {
+        background-color: var(--pd-comp-combobox-item-selected-background);
+        border-color: var(--pd-comp-combobox-item-selected-border-color);
+        color: var(--pd-comp-combobox-item-selected-label-color);
+    }
+
+    &:disabled {
+        color: var(--pd-comp-button-disabled-label-color);
+        background-color: var(--pd-comp-button-tertiary-container-color);
+    }
+}

@@ -1,0 +1,174 @@
+/*
+ * SPDX-License-Identifier: BSD-2-Clause
+ * SPDX-FileCopyrightText: 2026 Arjen Hiemstra <ahiemstra@heimr.nl>
+ */
+
+/*
+ * Tabs: Penpot type "button brand", size sm. Text and badge styling is
+ * app-side, and no font is set here on purpose: QtWidgets measures tab text
+ * with the app font, so a style font would mis-size tabs.
+ *
+ * Inactive tabs are plain text; the raised button treatment (white pill
+ * with elevation shadow) appears on the current tab and on hovered tabs,
+ * sitting on a neutral95 track, matching the "button border" component on
+ * the Penpot tabs page. Shadow is never applied to inactive tabs — only
+ * to the active (checked/highlighted) and hovered pills — so it never
+ * appears behind label text on inactive tabs.
+ *
+ * Tab separation is handled by tabbar padding/spacing rather than per-tab
+ * insets.
+ */
+
+:root
+{
+    --pd-comp-tab-height: 38px;
+    --pd-comp-tab-radius: var(--pd-sys-corner-radius);
+    --pd-comp-tab-spacing-horizontal: var(--pd-ref-spacing12);
+    --pd-comp-tab-spacing-vertical: 9px;
+    --pd-comp-tab-spacing-middle: var(--pd-ref-spacing08);
+    --pd-comp-tab-inset: var(--pd-ref-spacing02);
+    --pd-comp-tab-inset-edge: var(--pd-ref-spacing04);
+
+    --pd-comp-tabbar-padding: var(--pd-ref-spacing04);
+    --pd-comp-tabbar-spacing: var(--pd-ref-spacing02);
+    --pd-comp-tabbar-container-color: var(--pd-ref-color-neutral95);
+
+    /* Tabs are text-only at rest. The border stays as a transparent
+     * reservation because Union includes it in tab sizing; hover/current
+     * rules below only override border-color, keeping every state the
+     * same width. */
+    --pd-comp-tab-border: 1px solid transparent;
+    --pd-comp-tab-label-color: var(--pd-ref-color-neutral30);
+    --pd-comp-tab-hovered-container-color: var(--pd-ref-color-white);
+    --pd-comp-tab-hovered-label-color: var(--pd-ref-color-neutral30);
+    --pd-comp-tab-current-container-color: var(--pd-ref-color-white);
+    /* The design keeps the label neutral30 in every state; the white pill
+     * carries the selection, not the text color or elevation. */
+    --pd-comp-tab-current-label-color: var(--pd-ref-color-neutral30);
+    /* pd.ref.shadow-sm is a three-layer stack; --pd-sys-shadow-sm is the
+     * single-layer fit of the composite (see system/shadow.css). Applied
+     * only to the active tab pill so elevation never appears behind
+     * inactive tab labels. */
+    --pd-comp-tab-shadow: var(--pd-sys-shadow-sm);
+    --pd-comp-tab-focused-border-color: var(--pd-ref-color-primary50);
+    --pd-comp-tab-closebutton-hovered-container-color: var(--pd-ref-color-primary50);
+    --pd-comp-tab-closebutton-hovered-label-color: var(--pd-ref-color-neutral98);
+    --pd-comp-tab-closebutton-icon-color: var(--pd-ref-color-neutral30);
+}
+
+tabbar
+{
+    /* Visible track behind the tabs; rounded so it does not clash with the
+     * pill-shaped tabs it contains. */
+    background-color: var(--pd-comp-tabbar-container-color);
+    border: none;
+    border-radius: var(--pd-sys-corner-radius);
+
+    /*
+     * NOTE: the track is a QML-only feature right now. QtWidgets' TabBar
+     * element ignores padding/spacing entirely, and it also drops this fill:
+     * TabBarElement draws PE_FrameTabBarBase with BackgroundParts::FrameOnly
+     * (which skips the panel) over the thin base strip, not the bar rect. So
+     * background-color has no effect in QtWidgets until the engine paints
+     * the panel there. Tab separation is handled by tabbar padding/spacing
+     * rather than per-tab insets.
+     */
+    padding: var(--pd-comp-tabbar-padding);
+    spacing: var(--pd-comp-tabbar-spacing);
+}
+
+tabbutton,
+tab
+{
+    /* No width: Union treats width as a minimum, which would break tab bars
+     * that have to squeeze (e.g. Dolphin FullWidth). */
+    height: var(--pd-comp-tab-height);
+    padding: var(--pd-comp-tab-spacing-horizontal) var(--pd-comp-tab-spacing-vertical);
+    spacing: var(--pd-comp-tab-spacing-middle);
+    border-radius: var(--pd-comp-tab-radius);
+
+    background-color: transparent;
+    border: var(--pd-comp-tab-border);
+    color: var(--pd-comp-tab-label-color);
+
+    /* Elevation belongs to the raised white pill only, never to inactive
+     * text tabs. Shadow is applied to :checked/:highlighted (active) and
+     * :hovered so it never renders behind inactive tab labels. RENDERING
+     * NOTE: box-shadow is painted only by the QML backend (StyledRectangle;
+     * shader since Union 6.7). The QtWidgets backend has no shadow code at
+     * all — `UnionPainter::draw()` paints background and borders but no
+     * shadow — so tabs in QtWidgets apps (e.g. Dolphin) never get one
+     * regardless of CSS. This is an engine limitation, report it to the
+     * developers. Shadows drawn outside the item rect can still be clipped
+     * away by ancestors with clip: true. */
+    box-shadow: none;
+
+    text-wrap-mode: no-wrap;
+    text-elide: right;
+
+    icon-size: var(--pd-sys-icon-size16);
+
+    /* Union draws the label with QCommonStyle geometry, which ignores the
+     * icon+spacing layout, so a start-aligned label sits glued to the icon.
+     * Centering separates them; a true spec-left gap needs an engine fix. */
+    text-alignment-horizontal: center;
+    icon-alignment-horizontal: center;
+
+    &:hovered {
+        background-color: var(--pd-comp-tab-hovered-container-color);
+        border-color: var(--pd-comp-tab-hovered-container-color);
+        color: var(--pd-comp-tab-hovered-label-color);
+        box-shadow: var(--pd-comp-tab-shadow);
+    }
+
+    &:pressed {
+        background-color: var(--pd-comp-tab-hovered-container-color);
+        border-color: var(--pd-comp-tab-hovered-container-color);
+        color: var(--pd-comp-tab-hovered-label-color);
+    }
+
+    &:checked,
+    &:highlighted {
+        background-color: var(--pd-comp-tab-current-container-color);
+        border-color: var(--pd-comp-tab-current-container-color);
+        color: var(--pd-comp-tab-current-label-color);
+        box-shadow: var(--pd-comp-tab-shadow);
+    }
+
+    &:visual-focus,
+    &:active-focus {
+        border: 1px solid var(--pd-comp-tab-focused-border-color);
+    }
+
+    &:disabled {
+        color: var(--pd-comp-button-disabled-label-color);
+        background-color: var(--pd-comp-button-tertiary-container-color);
+    }
+
+    & > closebutton {
+        width: var(--pd-sys-icon-size16);
+        height: var(--pd-sys-icon-size16);
+        layout-alignment: content end center 0;
+        icon-name: "window-close-symbolic";
+        icon-color: var(--pd-comp-tab-closebutton-icon-color);
+
+        &:hovered,
+        &:pressed {
+            background-color: var(--pd-comp-tab-closebutton-hovered-container-color);
+            color: var(--pd-comp-tab-closebutton-hovered-label-color);
+            border-radius: var(--pd-sys-icon-size16);
+        }
+
+        &:disabled {
+            color: var(--pd-comp-button-disabled-label-color);
+        }
+    }
+}
+
+/* Button-style tabs show selection on the tab itself, so the sliding
+ * underline indicator stays transparent. */
+tabbarhighlight
+{
+    background-color: transparent;
+    border: none;
+}

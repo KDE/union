@@ -1,0 +1,124 @@
+/*
+ * SPDX-License-Identifier: BSD-2-Clause
+ * SPDX-FileCopyrightText: 2026 Arjen Hiemstra <ahiemstra@heimr.nl>
+ */
+
+/* Checkboxes, radio buttons and their indicators. */
+
+:root
+{
+    --pd-comp-checkbox-spacing: var(--pd-ref-spacing12);
+    --pd-comp-checkbox-icon-size: var(--pd-sys-icon-size16);
+
+    --pd-comp-checkbox-indicator-width: var(--pd-ref-spacing20);
+    --pd-comp-checkbox-indicator-height: var(--pd-ref-spacing20);
+    /* Penpot checkboxes use 4px corner radius — slightly rounded but not
+     * fully circular like radio buttons. 4px matches --pd-ref-spacing04. */
+    --pd-comp-checkbox-indicator-radius: var(--pd-ref-spacing04);
+    --pd-comp-checkbox-indicator-container-color: var(--pd-sys-color-surface-container-lowest);
+    --pd-comp-checkbox-indicator-outline-color: var(--pd-ref-color-neutral70);
+    --pd-comp-checkbox-indicator-border: 1px solid var(--pd-comp-checkbox-indicator-outline-color);
+    --pd-comp-checkbox-indicator-checked-background: var(--pd-ref-color-primary98);
+    --pd-comp-checkbox-indicator-checked-border-color: var(--pd-ref-color-primary50);
+    --pd-comp-checkbox-indicator-checked-mask-color: var(--pd-ref-color-primary50);
+    --pd-comp-checkbox-indicator-disabled-background: var(--pd-ref-color-neutral95);
+    --pd-comp-checkbox-indicator-disabled-border-color: var(--pd-ref-color-neutral80);
+    --pd-comp-checkbox-indicator-menuitem-size: var(--pd-sys-icon-size16);
+}
+
+checkbox,
+radiobutton,
+checkdelegate,
+radiodelegate
+{
+    icon-size: var(--pd-comp-checkbox-icon-size);
+    spacing: var(--pd-comp-checkbox-spacing);
+
+    & > indicator {
+        width: var(--pd-comp-checkbox-indicator-width);
+        height: var(--pd-comp-checkbox-indicator-height);
+        layout-alignment: content start center -1;
+
+        border: var(--pd-comp-checkbox-indicator-border);
+        border-radius: var(--pd-comp-checkbox-indicator-radius);
+
+        background-color: var(--pd-comp-checkbox-indicator-container-color);
+    }
+
+    &:checked > indicator {
+        background-color: var(--pd-comp-checkbox-indicator-checked-background);
+        border-color: var(--pd-comp-checkbox-indicator-checked-border-color);
+    }
+}
+
+radiobutton,
+radiodelegate
+{
+    & > indicator
+    {
+        /* Radio buttons are circular: 20px radius clamps to half-size = full circle. */
+        border-radius: var(--pd-ref-spacing20);
+    }
+
+    &:checked > indicator
+    {
+        background-color: var(--pd-comp-checkbox-indicator-checked-background);
+        border-color: var(--pd-comp-checkbox-indicator-checked-border-color);
+        background-image: url("../../images/radio.svg") mask var(--pd-comp-checkbox-indicator-checked-mask-color);
+    }
+}
+
+checkbox,
+checkdelegate
+{
+    &:checked > indicator
+    {
+        background-image: url("../../images/checkmark.svg") mask var(--pd-comp-checkbox-indicator-checked-mask-color);
+    }
+}
+
+/*
+ * Checkable menu items, e.g. System Settings context menus. The indicator
+ * needs the same box treatment, otherwise the check is invisible and the
+ * spacing between indicator, icon and label falls apart.
+ */
+menuitem
+{
+    indicator {
+        width: var(--pd-comp-checkbox-indicator-menuitem-size);
+        height: var(--pd-comp-checkbox-indicator-menuitem-size);
+        layout-alignment: content start center -1;
+
+        border: var(--pd-comp-checkbox-indicator-border);
+        border-radius: var(--pd-comp-checkbox-indicator-radius);
+
+        background-color: var(--pd-comp-checkbox-indicator-container-color);
+    }
+
+    &:checked indicator {
+        background-color: var(--pd-comp-checkbox-indicator-checked-background);
+        border-color: var(--pd-comp-checkbox-indicator-checked-border-color);
+        background-image: url("../../images/checkmark.svg") mask var(--pd-comp-checkbox-indicator-checked-mask-color);
+    }
+
+    &:disabled indicator {
+        border: 1px solid var(--pd-comp-checkbox-indicator-disabled-border-color);
+        background-color: var(--pd-comp-checkbox-indicator-disabled-background);
+    }
+}
+
+menuitem.exclusive
+{
+    indicator
+    {
+        /* Radio buttons are circular: 20px radius clamps to half-size = full circle. */
+        border-radius: var(--pd-ref-spacing20);
+    }
+
+    &:checked indicator
+    {
+        background-color: var(--pd-comp-checkbox-indicator-checked-background);
+        border-color: var(--pd-comp-checkbox-indicator-checked-border-color);
+        background-image: url("../../images/radio.svg") mask var(--pd-comp-checkbox-indicator-checked-mask-color);
+    }
+}

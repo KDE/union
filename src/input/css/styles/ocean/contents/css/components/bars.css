@@ -1,0 +1,198 @@
+/*
+ * SPDX-License-Identifier: BSD-2-Clause
+ * SPDX-FileCopyrightText: 2026 Arjen Hiemstra <ahiemstra@heimr.nl>
+ */
+
+/* Header separators, progress bar, slider, scrollbar, splitter, panel frame. */
+
+:root
+{
+    --pd-comp-application-header-separator: 1px solid var(--pd-ref-color-neutral90);
+
+    --pd-comp-progressbar-width: 320px;
+    --pd-comp-progressbar-height: var(--pd-ref-spacing08);
+    --pd-comp-progressbar-radius: var(--pd-ref-spacing04);
+    --pd-comp-progressbar-track-color: var(--pd-ref-color-neutral90);
+    --pd-comp-progressbar-fill-color: var(--pd-ref-color-primary40);
+    --pd-comp-progressbar-disabled-track-color: var(--pd-ref-color-neutral95);
+    --pd-comp-progressbar-disabled-fill-color: var(--pd-ref-color-neutral70);
+
+    --pd-comp-scrollbar-size: var(--pd-ref-spacing16);
+    --pd-comp-scrollbar-slim-size: 10px;
+    --pd-comp-scrollbar-padding: var(--pd-ref-spacing04);
+    --pd-comp-scrollbar-track-color: transparent;
+    --pd-comp-scrollbar-handle-color: var(--pd-ref-color-neutral60);
+    --pd-comp-scrollbar-handle-radius: var(--pd-ref-spacing08);
+    --pd-comp-scrollbar-handle-hovered-color: var(--pd-ref-color-neutral50);
+    --pd-comp-scrollbar-handle-disabled-color: var(--pd-ref-color-neutral95);
+
+    /* Reserve space on the trailing edge so vertical scrollbars paint inside
+     * the scrollview instead of at its outer edge. Union's ScrollView
+     * positions the scrollbar at width - rightPadding; without padding the
+     * scrollbar starts at the scrollview's right edge and can be clipped. */
+    --pd-comp-scrollbar-padding-right: var(--pd-comp-scrollbar-size);
+
+    --pd-comp-slider-track-height: var(--pd-ref-spacing08);
+    --pd-comp-slider-track-radius: var(--pd-ref-spacing04);
+    --pd-comp-slider-track-color: var(--pd-ref-color-neutral80);
+    --pd-comp-slider-fill-color: var(--pd-ref-color-primary40);
+    --pd-comp-slider-handle-size: var(--pd-ref-spacing24);
+    --pd-comp-slider-handle-color: var(--pd-ref-color-white);
+    --pd-comp-slider-handle-border: 1px solid var(--pd-ref-color-primary40);
+
+    --pd-comp-frame-panel-border-color: var(--pd-ref-color-neutral95);
+    --pd-comp-frame-panel-color: var(--pd-ref-color-neutral30);
+    --pd-comp-frame-panel-hovered-background-color: var(--pd-ref-color-neutral95);
+    --pd-comp-frame-panel-focused-border-color: var(--pd-ref-color-primary50);
+}
+
+/*
+ * NOTE: the application header background and label color are owned by
+ * application.css so they follow the window-chrome surface. Setting them here
+ * as well would win by import order and reintroduce the seam against the
+ * titlebar.
+ */
+applicationheader.with-separator
+{
+    border-bottom: var(--pd-comp-application-header-separator);
+}
+
+progressbar
+{
+    background-color: var(--pd-comp-progressbar-track-color);
+    border: none;
+    border-radius: var(--pd-comp-progressbar-radius);
+
+    &.horizontal
+    {
+        width: var(--pd-comp-progressbar-width);
+        height: var(--pd-comp-progressbar-height);
+    }
+
+    &.vertical
+    {
+        width: var(--pd-comp-progressbar-height);
+        height: var(--pd-comp-progressbar-width);
+    }
+
+    & > track,
+    & > chunk {
+        background-color: var(--pd-comp-progressbar-fill-color);
+        border: none;
+        border-radius: var(--pd-comp-progressbar-radius);
+    }
+
+    &:disabled {
+        background-color: var(--pd-comp-progressbar-disabled-track-color);
+
+        & > track,
+        & > chunk {
+            background-color: var(--pd-comp-progressbar-disabled-fill-color);
+        }
+    }
+}
+
+slider
+{
+    background-color: var(--pd-comp-slider-track-color);
+    border: none;
+    border-radius: var(--pd-comp-slider-track-radius);
+
+    &.horizontal
+    {
+        height: var(--pd-comp-slider-track-height);
+    }
+
+    &.vertical
+    {
+        width: var(--pd-comp-slider-track-height);
+    }
+
+    & > fill {
+        background-color: var(--pd-comp-slider-fill-color);
+        border: none;
+        border-radius: var(--pd-comp-slider-track-radius);
+    }
+
+    /* Penpot's slider handle carries pd.ref.shadow-xs; --pd-sys-shadow-xs is
+     * the single-layer fit of that stack (see system/shadow.css). The shared
+     * fit also matches the 24px handle's edge value, so no separate token. */
+    & > handle {
+        width: var(--pd-comp-slider-handle-size);
+        height: var(--pd-comp-slider-handle-size);
+        background-color: var(--pd-comp-slider-handle-color);
+        border: var(--pd-comp-slider-handle-border);
+        border-radius: 12px;
+        box-shadow: var(--pd-sys-shadow-xs);
+    }
+}
+
+scrollbar
+{
+    width: var(--pd-comp-scrollbar-size);
+    height: var(--pd-comp-scrollbar-size);
+    padding: var(--pd-comp-scrollbar-padding);
+
+    background-color: var(--pd-comp-scrollbar-track-color);
+    border: none;
+    border-radius: var(--pd-comp-scrollbar-handle-radius);
+
+    /* NOTE: Union CSS does not support the `>` child combinator, only
+     * descendant combinator. `& handle` matches any handle descendant
+     * of a scrollbar. */
+    & handle {
+        background-color: var(--pd-comp-scrollbar-handle-color);
+        border: none;
+        border-radius: var(--pd-comp-scrollbar-handle-radius);
+
+        &:hovered,
+        &:pressed
+        {
+            background-color: var(--pd-comp-scrollbar-handle-hovered-color);
+        }
+
+        &:disabled {
+            background-color: var(--pd-comp-scrollbar-handle-disabled-color);
+        }
+    }
+
+    &.noninteractive {
+        width: var(--pd-comp-scrollbar-slim-size);
+        height: var(--pd-comp-scrollbar-slim-size);
+        padding: var(--pd-ref-spacing02);
+    }
+}
+
+scrollview {
+    /* No right padding: Union's ScrollView positions the scrollbar at width -
+     * rightPadding. Without padding, the scrollbar may sit at the right edge,
+     * but the transparent track makes clipping barely noticeable. Reserving
+     * space globally caused uneven dropdown menus (extra space on the right
+     * side of expanded combobox lists). */
+}
+
+splitter
+{
+    width: var(--pd-ref-stroke-width-regular);
+    height: var(--pd-ref-stroke-width-regular);
+    background-color: var(--pd-ref-color-neutral70);
+}
+
+/* Panel frames, e.g. Dolphin's KUrlNavigator breadcrumb bar: long-button
+ * treatment. Crumb buttons inside paint themselves. */
+frame[shape="panel"]
+{
+    background-color: var(--pd-sys-color-surface-container-lowest);
+    border: 1px solid var(--pd-comp-frame-panel-border-color);
+    border-radius: var(--pd-sys-corner-radius);
+    color: var(--pd-comp-frame-panel-color);
+
+    &:hovered {
+        background-color: var(--pd-comp-frame-panel-hovered-background-color);
+    }
+
+    &:visual-focus,
+    &:active-focus {
+        border-color: var(--pd-comp-frame-panel-focused-border-color);
+    }
+}

@@ -1,0 +1,78 @@
+/*
+ * SPDX-License-Identifier: BSD-2-Clause
+ * SPDX-FileCopyrightText: 2026 Ocean VDG
+ */
+
+/*
+ * Cards: gallery-style lists such as Discover's application list (Kirigami
+ * CardsListView of AbstractCards, Union type "card"). Inner content is
+ * app-owned and left untouched.
+ *
+ * DEVIATION FROM SPEC: the spec separates cards with a shadow and no stroke,
+ * but Union paints no box-shadow in either backend (verified: an opaque test
+ * shadow renders zero pixels), which leaves a white card invisible on the
+ * near-white page surface. A neutral95 hairline carries the separation
+ * instead, and hover/pressed move fill and border rather than elevation. The
+ * shadow tokens now reference the system shadow-xs and shadow-sm tokens from
+ * system/shadow.css so cards regain spec elevation the moment shadows work;
+ * they are currently no-ops.
+ *
+ * NOTE: padding is app-owned (Discover's BasicAbstractCard forces the spec
+ * value); setting it here would stack with the app's.
+ */
+
+:root
+{
+    --pd-comp-card-background: var(--pd-sys-color-surface-container-lowest);
+    --pd-comp-card-color: var(--pd-ref-color-neutral30);
+    --pd-comp-card-radius: 12px;
+    --pd-comp-card-border-color: var(--pd-ref-color-neutral95);
+    --pd-comp-card-hovered-background: var(--pd-ref-color-neutral98);
+    --pd-comp-card-hovered-border-color: var(--pd-ref-color-neutral90);
+    --pd-comp-card-pressed-background: var(--pd-ref-color-neutral95);
+    --pd-comp-card-pressed-border-color: var(--pd-ref-color-neutral90);
+    --pd-comp-card-disabled-background: var(--pd-ref-color-neutral95);
+    --pd-comp-card-disabled-border-color: var(--pd-ref-color-neutral98);
+    --pd-comp-card-disabled-color: var(--pd-ref-color-neutral70);
+    --pd-comp-card-focused-outline: 2px solid var(--pd-ref-color-primary50);
+    --pd-comp-card-shadow: var(--pd-sys-shadow-xs);
+    --pd-comp-card-hovered-shadow: var(--pd-sys-shadow-sm);
+}
+
+card
+{
+    background-color: var(--pd-comp-card-background);
+    color: var(--pd-comp-card-color);
+    border: 1px solid var(--pd-comp-card-border-color);
+    border-radius: var(--pd-comp-card-radius);
+    box-shadow: var(--pd-comp-card-shadow);
+
+    /* Union's Card style reads display.opacity with no fallback. Write 1.0,
+     * not 1: the parser rejects integers here, and any parse error marks the
+     * whole style errored, which disables Union's style cache. */
+    opacity: 1.0;
+
+    &:hovered {
+        background-color: var(--pd-comp-card-hovered-background);
+        border-color: var(--pd-comp-card-hovered-border-color);
+        box-shadow: var(--pd-comp-card-hovered-shadow);
+    }
+
+    &:pressed {
+        background-color: var(--pd-comp-card-pressed-background);
+        border-color: var(--pd-comp-card-pressed-border-color);
+        box-shadow: var(--pd-comp-card-shadow);
+    }
+
+    &:visual-focus,
+    &:active-focus {
+        outline: var(--pd-comp-card-focused-outline);
+    }
+
+    &:disabled {
+        color: var(--pd-comp-card-disabled-color);
+        background-color: var(--pd-comp-card-disabled-background);
+        border-color: var(--pd-comp-card-disabled-border-color);
+        box-shadow: none;
+    }
+}
