@@ -19,6 +19,11 @@
     --pd-comp-toolbutton-spacing: var(--pd-ref-spacing08);
     --pd-comp-toolbutton-icononly-padding: 6px;
 
+    /* Flat push buttons (e.g. Dolphin's breadcrumb crumbs) are forced to the
+     * full height of their container by KIO. A small vertical inset keeps the
+     * hover fill clear of the parent frame's focus border. */
+    --pd-comp-toolbutton-inset-vertical: var(--pd-ref-spacing02);
+
     --pd-comp-toolbutton-container-color: transparent;
     --pd-comp-toolbutton-label-color: var(--pd-ref-color-neutral50);
     --pd-comp-toolbutton-hovered-container-color: var(--pd-ref-color-neutral95);
@@ -57,6 +62,18 @@ combobox.flat
     color: var(--pd-comp-toolbutton-label-color);
     box-shadow: none;
     border: none;
+}
+
+/*
+ * Flat push buttons are usually laid out flush with their container (Dolphin's
+ * breadcrumb bar even sets zero layout margins and matches the crumb height to
+ * the frame). inset shrinks only the painted background/border rect, leaving
+ * the label in place, so the address bar's blue focus line stays visible.
+ */
+button.flat
+{
+    inset-top: var(--pd-comp-toolbutton-inset-vertical);
+    inset-bottom: var(--pd-comp-toolbutton-inset-vertical);
 }
 
 toolbutton[display="icon-only"],
