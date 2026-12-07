@@ -32,6 +32,7 @@ Name[sr@ijekavianlatin]=Union (u razvoju)
 Name[sr@latin]=Union (u razvoju)
 Name[tr]=Union (Geliştirme Sürecinde)
 Name[uk]=Union (у розробці)
+Name[uz]=Union (Işlab çiqilmoqda)
 Name[zh_CN]=Union 和合 (开发中)
 Name[zh_TW]=Union（開發中）
 Comment=An in-development style engine intended to unify the various styling systems in KDE.
@@ -64,6 +65,7 @@ Comment[sr@ijekavianlatin]=Mehanizam stilova u razvoju, namijenjen ujednačavanj
 Comment[sr@latin]=Mehanizam stilova u razvoju, namenjen ujednačavanju raznih sistema stilizovanja u KDE‑u.
 Comment[tr]=KDE’deki çeşitli stil sistemlerini birleştirmeyi amaçlayan, geliştirme aşamasındaki bir stil işletkesi
 Comment[uk]=Незавершений рушій стилів, який призначено для уніфікації різноманітних систем стилів у KDE.
+Comment[uz]=KDE dagi turli uslub tizimlarini birlaştirişga möljallangan, işlab çiqilayotgan uslub mexanizmi.
 Comment[zh_CN]=一款旨在统一 KDE 中的各种样式系统的样式引擎 (开发中)。
 Comment[zh_TW]=開發中的樣式引擎，希望統合 KDE 的各種風格樣式化系統。
 [KDE]
