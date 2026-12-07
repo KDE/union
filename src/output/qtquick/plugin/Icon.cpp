@@ -261,7 +261,9 @@ void Icon::updatePolish()
         m_iconSize = iconSizeForSize(std::get<QIcon>(m_iconData), boundingSize);
     } else if (m_source.scheme() == u"image") {
         auto provider = static_cast<QQuickImageProvider *>(qmlEngine(this)->imageProvider(m_source.host()));
-        auto id = m_source.path();
+        // Remove leading slash from the path to make it behave like Qt itself:
+        // https://doc.qt.io/qt-6/qquickimageprovider.html#requestPixmap
+        auto id = m_source.path().remove(0, 1);
         QSize actualSize;
         if (provider) {
             switch (provider->imageType()) {
