@@ -7,31 +7,45 @@
 
 :root
 {
+    /* Penpot: Dropdowns / "_Input dropdown menu". Menu surfaces use the
+     * regular 6px system corner, a 1px neutral90 border and 4px vertical
+     * padding; there is no horizontal padding so items inset themselves. */
     --pd-comp-menu-radius: var(--pd-sys-corner-radius);
     --pd-comp-menu-spacing: var(--pd-ref-spacing04);
-    --pd-comp-menu-padding: var(--pd-ref-spacing12);
-    /* pd.ref.shadow-md is a three-layer stack; --pd-sys-shadow-md is the
-     * single-layer fit of the composite, calibrated on a 240x200 menu (see
-     * system/shadow.css for the method and the stack's layers). Downgraded
-     * from shadow-lg because context menus are smaller surfaces and the lg
-     * blur reads too heavy. */
+    --pd-comp-menu-padding: var(--pd-ref-spacing04);
+    /* Penpot uses elevation level-3 (pd.ref.shadow-lg) for menus. Kept at the
+     * previously approved md weight: lg reads too heavy on small context
+     * menus. --pd-sys-shadow-lg is the menu-sized fit if this is revisited. */
     --pd-comp-menu-shadow: var(--pd-sys-shadow-md);
     /* Space the shadow needs around the popup: blur + spread, plus the
-     * vertical offset on the bottom edge. shadow-md: blur 36, spread -8. */
+     * vertical offset on the bottom edge. */
     --pd-comp-menu-shadow-size: var(--pd-ref-spacing40);
     --pd-comp-menu-background: var(--pd-sys-color-surface-container-lowest);
     --pd-comp-menu-border: 1px solid var(--pd-ref-color-neutral90);
     --pd-comp-menu-color: var(--pd-ref-color-neutral30);
 
+    /* Penpot: "_Dropdown list item". A 36px row with a 1px/6px paint inset so
+     * the highlight floats inside the menu surface instead of touching it. */
     --pd-comp-menuitem-height: var(--pd-ref-spacing36);
-    --pd-comp-menuitem-spacing: var(--pd-comp-menu-spacing);
-    --pd-comp-menuitem-padding-horizontal: var(--pd-ref-spacing16);
+    --pd-comp-menuitem-spacing: var(--pd-ref-spacing08);
+    --pd-comp-menuitem-padding-horizontal: 10px;
     --pd-comp-menuitem-padding-vertical: var(--pd-ref-spacing08);
+    --pd-comp-menuitem-inset-vertical: 1px;
+    --pd-comp-menuitem-inset-horizontal: 6px;
+    --pd-comp-menuitem-radius: var(--pd-sys-corner-radius);
+    --pd-comp-menuitem-icon-size: var(--pd-sys-icon-size16);
+    --pd-comp-menuitem-label-color: var(--pd-ref-color-neutral30);
+    --pd-comp-menuitem-hovered-container-color: var(--pd-ref-color-primary98);
+    --pd-comp-menuitem-pressed-container-color: var(--pd-ref-color-primary95);
+    --pd-comp-menuitem-disabled-label-color: var(--pd-ref-color-neutral80);
+    --pd-comp-menuitem-shortcut-color: var(--pd-ref-color-neutral70);
+    --pd-comp-menuitem-shortcut-border: 1px solid var(--pd-sys-color-outline-variant);
 
     --pd-comp-menubar-background: var(--pd-sys-color-surface-container-lowest);
     --pd-comp-menubar-border: 1px solid var(--pd-ref-color-neutral90);
     --pd-comp-menubar-color: var(--pd-ref-color-neutral30);
-    --pd-comp-menubaritem-hovered-container-color: var(--pd-ref-color-neutral95);
+    --pd-comp-menubaritem-hovered-container-color: var(--pd-ref-color-primary98);
+    --pd-comp-menubaritem-pressed-container-color: var(--pd-ref-color-primary95);
 
     --pd-comp-separator-color: var(--pd-ref-color-neutral90);
 
@@ -57,18 +71,19 @@
     --pd-comp-dialog-radius: 12px;
 }
 
-menu, popup
+menu,
+popup
 {
     border-radius: var(--pd-comp-menu-radius);
     background-color: var(--pd-comp-menu-background);
     border: var(--pd-comp-menu-border);
     color: var(--pd-comp-menu-color);
     box-shadow: var(--pd-comp-menu-shadow);
-    padding: var(--pd-comp-menu-padding);
+    padding: var(--pd-comp-menu-padding) 0px;
     margin: var(--pd-comp-menu-shadow-size);
 
     &:disabled {
-        color: var(--pd-comp-button-disabled-label-color);
+        color: var(--pd-comp-menuitem-disabled-label-color);
         background-color: var(--pd-comp-menu-background);
         border: var(--pd-comp-menu-border);
     }
@@ -106,15 +121,19 @@ dialogbuttonbox
 menuitem
 {
     height: var(--pd-comp-menuitem-height);
-    padding: var(--pd-comp-menuitem-padding-horizontal) var(--pd-comp-menuitem-padding-vertical);
+    padding: var(--pd-comp-menuitem-padding-vertical) var(--pd-comp-menuitem-padding-horizontal);
+    inset: var(--pd-comp-menuitem-inset-vertical) var(--pd-comp-menuitem-inset-horizontal);
     spacing: var(--pd-comp-menuitem-spacing);
-    border-radius: var(--pd-comp-menu-radius);
+    border-radius: var(--pd-comp-menuitem-radius);
 
-    background-color: var(--pd-comp-button-tertiary-container-color);
+    background-color: transparent;
     border: none;
-    color: var(--pd-comp-button-tertiary-label-color);
+    color: var(--pd-comp-menuitem-label-color);
 
-    icon-size: var(--pd-sys-icon-size16);
+    font-size: var(--pd-ref-font-size-text-sm);
+    font-weight: var(--pd-ref-font-weight-medium);
+
+    icon-size: var(--pd-comp-menuitem-icon-size);
     icon-alignment: content start center 0;
     text-alignment: content start center 1;
 
@@ -122,29 +141,31 @@ menuitem
      * it to the End bucket so it hugs the row's right edge; in the Start
      * bucket it butts against the label instead. */
     shortcuttext {
+        padding: 1px var(--pd-ref-spacing04);
+        border: var(--pd-comp-menuitem-shortcut-border);
+        border-radius: var(--pd-ref-spacing04);
+        color: var(--pd-comp-menuitem-shortcut-color);
+        font-size: var(--pd-ref-font-size-text-xs);
+        font-weight: var(--pd-ref-font-weight-regular);
         text-alignment: content end center 0;
-        color: var(--pd-ref-color-neutral50);
     }
 
     &:hovered {
-        background-color: var(--pd-comp-button-tertiary-hovered-container-color);
-        color: var(--pd-comp-button-tertiary-hovered-label-color);
+        background-color: var(--pd-comp-menuitem-hovered-container-color);
     }
 
     &:pressed {
-        background-color: var(--pd-comp-button-tertiary-pressed-container-color);
-        color: var(--pd-comp-button-tertiary-hovered-label-color);
+        background-color: var(--pd-comp-menuitem-pressed-container-color);
     }
 
     &:disabled {
-        color: var(--pd-comp-button-disabled-label-color);
-        background-color: var(--pd-comp-button-tertiary-container-color);
+        background-color: transparent;
+        color: var(--pd-comp-menuitem-disabled-label-color);
     }
 
     &:checked,
     &:highlighted {
-        background-color: var(--pd-comp-button-tertiary-hovered-container-color);
-        color: var(--pd-comp-button-tertiary-hovered-label-color);
+        background-color: var(--pd-comp-menuitem-hovered-container-color);
     }
 
     arrow {
@@ -169,13 +190,25 @@ menubar
 
 menubaritem
 {
-    padding: var(--pd-ref-spacing08) var(--pd-ref-spacing04);
-    border-radius: var(--pd-comp-menu-radius);
+    height: var(--pd-comp-menuitem-height);
+    padding: var(--pd-comp-menuitem-padding-vertical) var(--pd-comp-menuitem-padding-horizontal);
+    border-radius: var(--pd-comp-menuitem-radius);
+
+    color: var(--pd-comp-menuitem-label-color);
+    font-size: var(--pd-ref-font-size-text-sm);
+    font-weight: var(--pd-ref-font-weight-medium);
 
     &:hovered,
-    &:pressed,
     &:highlighted {
         background-color: var(--pd-comp-menubaritem-hovered-container-color);
+    }
+
+    &:pressed {
+        background-color: var(--pd-comp-menubaritem-pressed-container-color);
+    }
+
+    &:disabled {
+        color: var(--pd-comp-menuitem-disabled-label-color);
     }
 }
 
@@ -191,10 +224,10 @@ popup toolbutton.raised,
 popup roundbutton,
 popup delaybutton
 {
-    background-color: var(--pd-comp-button-tertiary-container-color);
+    background-color: transparent;
     border: none;
     box-shadow: none;
-    color: var(--pd-comp-button-tertiary-label-color);
+    color: var(--pd-comp-menuitem-label-color);
 }
 
 menu button:hovered,
@@ -206,9 +239,8 @@ popup toolbutton.raised:hovered,
 popup roundbutton:hovered,
 popup delaybutton:hovered
 {
-    background-color: var(--pd-comp-button-tertiary-hovered-container-color);
+    background-color: var(--pd-comp-menuitem-hovered-container-color);
     border: none;
-    color: var(--pd-comp-button-tertiary-hovered-label-color);
 }
 
 menu button:pressed,
@@ -220,7 +252,7 @@ popup toolbutton.raised:pressed,
 popup roundbutton:pressed,
 popup delaybutton:pressed
 {
-    background-color: var(--pd-comp-button-tertiary-pressed-container-color);
+    background-color: var(--pd-comp-menuitem-pressed-container-color);
     border: none;
     box-shadow: none;
 }
@@ -234,8 +266,8 @@ popup toolbutton.raised:disabled,
 popup roundbutton:disabled,
 popup delaybutton:disabled
 {
-    color: var(--pd-comp-button-disabled-label-color);
-    background-color: var(--pd-comp-button-tertiary-container-color);
+    color: var(--pd-comp-menuitem-disabled-label-color);
+    background-color: transparent;
     border: none;
 }
 
@@ -245,7 +277,7 @@ separator
     height: var(--pd-ref-stroke-width-regular);
     layout-alignment-horizontal: fill;
     background-color: var(--pd-comp-separator-color);
-    inset: var(--pd-ref-spacing04);
+    inset: var(--pd-comp-menu-padding) 0px;
 }
 
 /* Plasma tooltips are dark regardless of the light desktop. */

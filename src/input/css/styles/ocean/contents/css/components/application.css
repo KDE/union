@@ -27,7 +27,7 @@
     --pd-comp-header-searchfield-width: 200px;
 
     --pd-comp-drawer-padding: var(--pd-ref-spacing16);
-    --pd-comp-drawer-item-padding-horizontal: var(--pd-ref-spacing16);
+    --pd-comp-drawer-item-padding-horizontal: var(--pd-ref-spacing12);
     --pd-comp-drawer-item-padding-vertical: var(--pd-ref-spacing08);
     --pd-comp-drawer-item-padding-top: var(--pd-ref-spacing24);
     --pd-comp-drawer-item-nested-padding-horizontal: var(--pd-ref-spacing24);
@@ -140,10 +140,11 @@ toolbar.header searchfield,
  */
 
 /*
- * Drawer surfaces are white: nav rows paint white with a transparent outer, so
- * the drawer container has to be white for them to blend, matching page
- * surfaces in Dolphin and System Settings. Using the toolbar surface here
- * makes sidebars read darker than the pages they sit beside.
+ * Drawer surfaces are white: nav rows are transparent by default (hover
+ * neutral96, current neutral98), so the drawer container has to be white for
+ * them to blend, matching page surfaces in Dolphin and System Settings. Using
+ * the toolbar surface here makes sidebars read darker than the pages they sit
+ * beside.
  */
 drawer,
 overlaydrawer
@@ -170,6 +171,8 @@ overlaydrawer
 overlaydrawer itemdelegate,
 drawer itemdelegate
 {
+    /* The drawer already provides the outer 16px inset, so rows use the
+     * design's 12px inner padding without an extra horizontal inset. */
     padding-left: var(--pd-comp-drawer-item-padding-horizontal);
     padding-right: var(--pd-comp-drawer-item-padding-horizontal);
     padding-top: var(--pd-comp-drawer-item-padding-vertical);
@@ -180,10 +183,6 @@ drawer itemdelegate
      * a non-zero inset pushes row content off-centre in the pill. */
     inset-top: 0px;
     inset-bottom: 0px;
-
-    background-color: var(--pd-sys-color-surface-container-lowest);
-    color: var(--pd-ref-color-neutral50);
-    border: none;
 }
 
 overlaydrawer itemdelegate itemdelegate,

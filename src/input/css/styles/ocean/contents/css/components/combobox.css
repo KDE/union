@@ -33,12 +33,8 @@
     --pd-comp-combobox-icon-color: var(--pd-ref-color-neutral30);
     --pd-comp-combobox-focus-ring: 2px solid var(--pd-ref-color-focus-ring);
 
-    --pd-comp-combobox-popup-padding: var(--pd-ref-spacing04);
     --pd-comp-combobox-popup-background: var(--pd-sys-color-surface-container-lowest);
     --pd-comp-combobox-popup-border: 1px solid var(--pd-ref-color-neutral90);
-    --pd-comp-combobox-item-selected-background: var(--pd-ref-color-neutral95);
-    --pd-comp-combobox-item-selected-border-color: var(--pd-ref-color-neutral90);
-    --pd-comp-combobox-item-selected-label-color: var(--pd-ref-color-neutral30);
 }
 
 combobox
@@ -147,47 +143,46 @@ combobox.flat
 
 popup.combobox
 {
-    padding: var(--pd-comp-combobox-popup-padding);
+    padding: var(--pd-comp-menu-padding) 0px;
     background-color: var(--pd-comp-combobox-popup-background);
     border: var(--pd-comp-combobox-popup-border);
     border-radius: var(--pd-comp-menu-radius);
-    box-shadow: var(--pd-sys-shadow-md);
+    box-shadow: var(--pd-comp-menu-shadow);
     margin: var(--pd-comp-menu-shadow-size);
 }
 
+/* Penpot: "_Input dropdown menu item" reuses the dropdown list item metrics. */
 popup.combobox menuitem,
 popup.combobox itemdelegate,
 popup.combobox itemviewitem
 {
     height: var(--pd-comp-menuitem-height);
-    padding: var(--pd-comp-menuitem-padding-horizontal) var(--pd-comp-menuitem-padding-vertical);
+    padding: var(--pd-comp-menuitem-padding-vertical) var(--pd-comp-menuitem-padding-horizontal);
+    inset: var(--pd-comp-menuitem-inset-vertical) var(--pd-comp-menuitem-inset-horizontal);
     spacing: var(--pd-comp-menuitem-spacing);
-    border-radius: var(--pd-comp-menu-radius);
-    inset: 0px;
+    border-radius: var(--pd-comp-menuitem-radius);
 
-    background-color: var(--pd-comp-button-tertiary-container-color);
+    background-color: transparent;
     border: none;
-    color: var(--pd-comp-button-tertiary-label-color);
+    color: var(--pd-comp-menuitem-label-color);
+    font-size: var(--pd-ref-font-size-text-sm);
+    font-weight: var(--pd-ref-font-weight-medium);
 
-    &:hovered {
-        background-color: var(--pd-comp-button-tertiary-hovered-container-color);
-        color: var(--pd-comp-button-tertiary-hovered-label-color);
+    &:hovered,
+    &:highlighted,
+    &:checked {
+        background-color: var(--pd-comp-menuitem-hovered-container-color);
+        border-color: transparent;
+        color: var(--pd-comp-menuitem-label-color);
     }
 
     &:pressed {
-        background-color: var(--pd-comp-button-tertiary-pressed-container-color);
-        color: var(--pd-comp-button-tertiary-hovered-label-color);
-    }
-
-    &:highlighted,
-    &:checked {
-        background-color: var(--pd-comp-combobox-item-selected-background);
-        border-color: var(--pd-comp-combobox-item-selected-border-color);
-        color: var(--pd-comp-combobox-item-selected-label-color);
+        background-color: var(--pd-comp-menuitem-pressed-container-color);
+        color: var(--pd-comp-menuitem-label-color);
     }
 
     &:disabled {
-        color: var(--pd-comp-button-disabled-label-color);
-        background-color: var(--pd-comp-button-tertiary-container-color);
+        color: var(--pd-comp-menuitem-disabled-label-color);
+        background-color: transparent;
     }
 }

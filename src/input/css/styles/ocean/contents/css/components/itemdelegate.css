@@ -3,27 +3,33 @@
  * SPDX-FileCopyrightText: 2025 Andy Betts <anditosan@kde.org>
  */
 
-/* List item delegates: navigation rows, list rows and their states. */
+/*
+ * List item delegates: navigation rows, list rows and their states.
+ *
+ * Penpot: - Application navigation / "_Nav item base", "Sidebar navigation"
+ * (simple). Navigation items have no outline; state is shown by the background
+ * only. Default is transparent, hover neutral96, current neutral98.
+ */
 
 :root
 {
     --pd-comp-itemdelegate-container-width: 100px;
-    --pd-comp-itemdelegate-container-height: 44px;
-    --pd-comp-itemdelegate-icon-size: var(--pd-ref-spacing16);
+    --pd-comp-itemdelegate-container-height: var(--pd-ref-spacing40);
+    --pd-comp-itemdelegate-padding-horizontal: var(--pd-ref-spacing12);
+    --pd-comp-itemdelegate-padding-vertical: var(--pd-ref-spacing08);
+    --pd-comp-itemdelegate-icon-size: var(--pd-sys-icon-size16);
     --pd-comp-itemdelegate-radius: var(--pd-sys-corner-radius);
     --pd-comp-itemdelegate-spacing: var(--pd-ref-spacing08);
+    --pd-comp-itemdelegate-inset-list-vertical: var(--pd-ref-spacing02);
     --pd-comp-itemdelegate-inset-list-horizontal: var(--pd-ref-spacing16);
     --pd-comp-itemdelegate-inset-list-padding-horizontal: var(--pd-ref-spacing24);
 
-    --pd-comp-itemdelegate-container-color: var(--pd-ref-color-white);
-    --pd-comp-itemdelegate-label-color: var(--pd-ref-color-neutral00);
-    --pd-comp-itemdelegate-hovered-container-color: var(--pd-ref-color-neutral95);
-    --pd-comp-itemdelegate-hovered-border: 1px solid var(--pd-ref-color-neutral95);
-    --pd-comp-itemdelegate-hovered-label-color: var(--pd-ref-color-neutral40);
-    --pd-comp-itemdelegate-pressed-container-color: var(--pd-ref-color-neutral90);
-    --pd-comp-itemdelegate-current-container-color: var(--pd-ref-color-neutral95);
+    --pd-comp-itemdelegate-container-color: transparent;
+    --pd-comp-itemdelegate-label-color: var(--pd-sys-color-on-background);
+    --pd-comp-itemdelegate-hovered-container-color: var(--pd-ref-color-neutral96);
+    --pd-comp-itemdelegate-current-container-color: var(--pd-ref-color-neutral98);
+    --pd-comp-itemdelegate-current-focused-container-color: var(--pd-ref-color-neutralvariant98);
     --pd-comp-itemdelegate-disabled-label-color: var(--pd-ref-color-neutral70);
-    --pd-comp-itemdelegate-focused-outline: 2px solid var(--pd-ref-color-focus-ring);
 }
 
 itemdelegate,
@@ -33,7 +39,7 @@ switchdelegate
 {
     width: var(--pd-comp-itemdelegate-container-width);
     height: var(--pd-comp-itemdelegate-container-height);
-    icon-size: var(--pd-comp-itemdelegate-icon-size);
+    padding: var(--pd-comp-itemdelegate-padding-vertical) var(--pd-comp-itemdelegate-padding-horizontal);
     spacing: var(--pd-comp-itemdelegate-spacing);
     border-radius: var(--pd-comp-itemdelegate-radius);
 
@@ -41,58 +47,75 @@ switchdelegate
     color: var(--pd-comp-itemdelegate-label-color);
     border: none;
 
+    font-size: var(--pd-ref-font-size-text-md);
+    font-weight: var(--pd-ref-font-weight-semibold);
+
+    icon-size: var(--pd-comp-itemdelegate-icon-size);
+
     layout-alignment: content fill fill 0;
     icon-alignment: content start center 0;
-    text-alignment: content fill center 0;
-    text-wrap-mode: wrap;
+    text-alignment: content fill center 1;
+    text-wrap-mode: no-wrap;
+    text-elide: right;
 
-    &:hovered {
-        background-color: var(--pd-comp-itemdelegate-hovered-container-color);
-        color: var(--pd-comp-itemdelegate-hovered-label-color);
-        border: var(--pd-comp-itemdelegate-hovered-border);
-        border-radius: var(--pd-comp-itemdelegate-radius);
-    }
-
+    &:hovered,
     &:pressed {
-        background-color: var(--pd-comp-itemdelegate-pressed-container-color);
-        color: var(--pd-comp-itemdelegate-hovered-label-color);
-        border: var(--pd-comp-itemdelegate-hovered-border);
-        border-radius: var(--pd-comp-itemdelegate-radius);
+        background-color: var(--pd-comp-itemdelegate-hovered-container-color);
     }
 
-    &:highlighted {
+    /* "Current" item (Penpot Current=true). Hovering it keeps neutral98. */
+    &:highlighted,
+    &:checked {
         background-color: var(--pd-comp-itemdelegate-current-container-color);
-        color: var(--pd-comp-itemdelegate-hovered-label-color);
-        border: var(--pd-comp-itemdelegate-hovered-border);
-        border-radius: var(--pd-comp-itemdelegate-radius);
     }
 
-    &:visual-focus {
-        outline: var(--pd-comp-itemdelegate-focused-outline);
-        border: none;
+    &:highlighted:visual-focus,
+    &:checked:visual-focus {
+        background-color: var(--pd-comp-itemdelegate-current-focused-container-color);
     }
 
     &:disabled {
         background-color: var(--pd-comp-itemdelegate-container-color);
         color: var(--pd-comp-itemdelegate-disabled-label-color);
-        border: none;
     }
 
     /*
-     * Rows inside a list or table, e.g. the System Settings sidebar. The list
-     * itself cannot be padded, so side separation lives on the items; rows
-     * stay flush vertically. Inset only shrinks the highlight while content
-     * follows padding, so the horizontal padding covers inset plus gap.
-     * Keep these nested: flat `element.hint` selectors do not match.
+     * Rows inside a list or table, e.g. a sidebar. The list itself cannot be
+     * padded, so side separation lives on the items. Inset only shrinks the
+     * highlight while content follows padding, so the horizontal padding
+     * covers inset plus gap. Keep these nested: flat `element.hint` selectors
+     * do not match.
      */
     &.inside-list,
     &.inside-table
     {
         inset-left: var(--pd-comp-itemdelegate-inset-list-horizontal);
         inset-right: var(--pd-comp-itemdelegate-inset-list-horizontal);
-        inset-top: 0px;
-        inset-bottom: 0px;
+        inset-top: var(--pd-comp-itemdelegate-inset-list-vertical);
+        inset-bottom: var(--pd-comp-itemdelegate-inset-list-vertical);
         padding-left: var(--pd-comp-itemdelegate-inset-list-padding-horizontal);
         padding-right: var(--pd-comp-itemdelegate-inset-list-padding-horizontal);
+    }
+
+    /* Inside tables, delegates fill the cell edge to edge. */
+    &.inside-table
+    {
+        inset: 0px;
+        border-radius: 0px;
+    }
+}
+
+/* Check/radio/switch delegates: the indicator is the state, not the row
+ * background. */
+checkdelegate,
+radiodelegate,
+switchdelegate
+{
+    &:checked {
+        background-color: var(--pd-comp-itemdelegate-container-color);
+
+        &:hovered {
+            background-color: var(--pd-comp-itemdelegate-hovered-container-color);
+        }
     }
 }

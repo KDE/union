@@ -49,10 +49,38 @@ treeviewdelegate
 
     /* Union sets the inside-list hint for plain list rows (QListView, file
      * dialog sidebars, Dolphin's list mode). Tree and table cells stay
-     * untouched: their geometry is view-driven. */
+     * untouched: their geometry is view-driven.
+     *
+     * Sidebar-style rows follow the application navigation colours (hover
+     * neutral96, current neutral98, current focused neutralvariant98) instead
+     * of the denser view colours above. */
     &.inside-list
     {
         padding: var(--pd-comp-itemview-inside-list-padding);
+
+        &:hovered
+        {
+            background-color: var(--pd-ref-color-neutral96);
+        }
+
+        &:highlighted,
+        &.selected
+        {
+            background-color: var(--pd-ref-color-neutral98);
+        }
+
+        &:highlighted:visual-focus,
+        &.selected:visual-focus
+        {
+            background-color: var(--pd-ref-color-neutralvariant98);
+        }
+
+        /* The navigation design has no outline; focus is a background state. */
+        &:visual-focus,
+        &:active-focus
+        {
+            outline: none;
+        }
     }
 
     &.alternating-colors
