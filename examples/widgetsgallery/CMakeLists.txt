@@ -13,6 +13,7 @@ target_sources(union-widgets-gallery PRIVATE
     numberpage.cpp
     checkablepage.cpp
     listpage.cpp
+    tabspage.cpp
 )
 
 target_link_libraries(union-widgets-gallery PRIVATE Qt::Widgets)

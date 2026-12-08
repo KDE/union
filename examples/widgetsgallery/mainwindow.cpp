@@ -14,6 +14,7 @@
 #include "checkablepage.h"
 #include "listpage.h"
 #include "numberpage.h"
+#include "tabspage.h"
 #include "textpage.h"
 #include "widgetpage.h"
 
@@ -36,6 +37,7 @@ MainWindow::MainWindow(QWidget *parent)
     pages.append(new NumberPage(this));
     pages.append(new CheckablePage(this));
     pages.append(new ListPage(this));
+    pages.append(new TabsPage(this));
 
     auto *tabModel = new QStandardItemModel(this);
     auto *contents = new QStackedWidget(this);
@@ -79,6 +81,9 @@ MainWindow::MainWindow(QWidget *parent)
     });
     menu->addAction(u"Lists"_s, this, [contents]() {
         contents->setCurrentIndex(4);
+    });
+    menu->addAction(u"Tabs"_s, this, [contents]() {
+        contents->setCurrentIndex(5);
     });
 
     menu = mb->addMenu(u"&Help"_s);

@@ -105,18 +105,9 @@ ListPage::ListPage(QWidget *parent)
     auto *treeView = new QTreeView(this);
     treeView->setModel(fsModel);
 
-    auto *tabWidget = new QTabWidget(this);
-    tabWidget->addTab(new QLabel(QStringLiteral("One day")), QIcon::fromTheme(QStringLiteral("document-save")), QStringLiteral("Tab 1"));
-    tabWidget->addTab(new QLabel(QStringLiteral("I went to the park")), QIcon::fromTheme(QStringLiteral("document-save")), QStringLiteral("Tab 2"));
-    tabWidget->addTab(new QLabel(QStringLiteral("The park had")), QStringLiteral("Tab 3"));
-    tabWidget->addTab(new QLabel(QStringLiteral("Many pine trees")), QStringLiteral("Tab 4"));
-    tabWidget->setTabsClosable(true);
-    tabWidget->setMovable(true);
-
     layout->addWidget(listView);
     layout->addLayout(tablesLayout);
     layout->addWidget(treeView);
-    layout->addWidget(tabWidget);
 
     layout->addStretch(1);
 }
