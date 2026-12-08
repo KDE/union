@@ -122,7 +122,11 @@ menuitem
 {
     height: var(--pd-comp-menuitem-height);
     padding: var(--pd-comp-menuitem-padding-vertical) var(--pd-comp-menuitem-padding-horizontal);
-    inset: var(--pd-comp-menuitem-inset-vertical) var(--pd-comp-menuitem-inset-horizontal);
+    /* Paint inset: horizontal only. QtWidgets also subtracts the inset from
+     * the content rect before applying padding, so a vertical inset would
+     * de-center the label (8px padding + 1px inset per side no longer fits the
+     * 36px row). */
+    inset: 0px var(--pd-comp-menuitem-inset-horizontal);
     spacing: var(--pd-comp-menuitem-spacing);
     border-radius: var(--pd-comp-menuitem-radius);
 
@@ -150,24 +154,6 @@ menuitem
         text-alignment: content end center 0;
     }
 
-    &:hovered {
-        background-color: var(--pd-comp-menuitem-hovered-container-color);
-    }
-
-    &:pressed {
-        background-color: var(--pd-comp-menuitem-pressed-container-color);
-    }
-
-    &:disabled {
-        background-color: transparent;
-        color: var(--pd-comp-menuitem-disabled-label-color);
-    }
-
-    &:checked,
-    &:highlighted {
-        background-color: var(--pd-comp-menuitem-hovered-container-color);
-    }
-
     arrow {
         width: var(--pd-sys-icon-size16);
         height: var(--pd-sys-icon-size16);
@@ -179,6 +165,26 @@ menuitem
         width: var(--pd-sys-icon-size16);
         height: var(--pd-sys-icon-size16);
     }
+}
+
+/* Flat state rules: nested `&:state` selectors do not merge reliably in the
+ * Union CSS engine, so states are duplicated as standalone rules. */
+menuitem:hovered {
+    background-color: var(--pd-comp-menuitem-hovered-container-color);
+}
+
+menuitem:pressed {
+    background-color: var(--pd-comp-menuitem-pressed-container-color);
+}
+
+menuitem:disabled {
+    background-color: transparent;
+    color: var(--pd-comp-menuitem-disabled-label-color);
+}
+
+menuitem:checked,
+menuitem:highlighted {
+    background-color: var(--pd-comp-menuitem-hovered-container-color);
 }
 
 menubar
@@ -197,19 +203,60 @@ menubaritem
     color: var(--pd-comp-menuitem-label-color);
     font-size: var(--pd-ref-font-size-text-sm);
     font-weight: var(--pd-ref-font-weight-medium);
+}
 
-    &:hovered,
-    &:highlighted {
-        background-color: var(--pd-comp-menubaritem-hovered-container-color);
-    }
+menubaritem:hovered,
+menubaritem:highlighted {
+    background-color: var(--pd-comp-menubaritem-hovered-container-color);
+}
 
-    &:pressed {
-        background-color: var(--pd-comp-menubaritem-pressed-container-color);
-    }
+menubaritem:pressed {
+    background-color: var(--pd-comp-menubaritem-pressed-container-color);
+}
 
-    &:disabled {
-        color: var(--pd-comp-menuitem-disabled-label-color);
-    }
+menubaritem:disabled {
+    color: var(--pd-comp-menuitem-disabled-label-color);
+}
+
+/*
+ * Menu rows can surface as plain ToolButtons in some QML menus. Give them the
+ * menu-item metrics: otherwise toolbutton.css wins with its 14px vertical
+ * padding (which de-centers the label), neutral95 hover and no inset.
+ */
+menu toolbutton,
+popup toolbutton
+{
+    height: var(--pd-comp-menuitem-height);
+    padding: var(--pd-comp-menuitem-padding-vertical) var(--pd-comp-menuitem-padding-horizontal);
+    inset: 0px var(--pd-comp-menuitem-inset-horizontal);
+    border-radius: var(--pd-comp-menuitem-radius);
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+    color: var(--pd-comp-menuitem-label-color);
+}
+
+menu toolbutton:hovered,
+popup toolbutton:hovered
+{
+    background-color: var(--pd-comp-menuitem-hovered-container-color);
+    border: none;
+}
+
+menu toolbutton:pressed,
+popup toolbutton:pressed
+{
+    background-color: var(--pd-comp-menuitem-pressed-container-color);
+    border: none;
+    box-shadow: none;
+}
+
+menu toolbutton:disabled,
+popup toolbutton:disabled
+{
+    color: var(--pd-comp-menuitem-disabled-label-color);
+    background-color: transparent;
+    border: none;
 }
 
 /* Union renders context menus as menu/menuitem, not as buttons. These rules
