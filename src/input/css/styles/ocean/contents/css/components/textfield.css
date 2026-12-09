@@ -4,10 +4,11 @@
  */
 
 /*
- * Text entry fields and spinboxes. Penpot has no stepper board, so the
- * spinner follows the design brief: textfield container with borderless
- * icon-only steppers (decrease left, increase right, value centred) and no
- * top/bottom container padding, so stepper hover spans the full height.
+ * Text entry fields and spinboxes. Penpot "- Inputs" defines a stepper
+ * (buttons left and right of the value, 40x40 each) and a spinner (a 28px
+ * trailing column with two stacked 28x20 chevron buttons, a divider and a left
+ * border). Union renders the stepper in wide QML and the spinner whenever the
+ * "constrained" hint is set - which the QtWidgets backend forces.
  */
 
 :root
@@ -37,13 +38,17 @@
     --pd-comp-textfield-focus-ring: 2px solid var(--pd-ref-color-focus-ring);
 
     --pd-comp-spinbox-container-spacing-horizontal: var(--pd-ref-spacing04);
-    --pd-comp-spinbox-indicator-width: var(--pd-ref-spacing40);
-    --pd-comp-spinbox-indicator-height: var(--pd-ref-spacing20);
-    --pd-comp-spinbox-indicator-container-color: var(--pd-sys-color-surface-container-lowest);
+    /* Stepper buttons are full-height squares; the spinner column is 28px
+     * wide (no spacing token is 28) with two half-height chevron buttons. */
+    --pd-comp-spinbox-indicator-size: var(--pd-ref-spacing40);
+    --pd-comp-spinbox-spinner-width: 28px;
+    --pd-comp-spinbox-spinner-height: var(--pd-ref-spacing20);
+    --pd-comp-spinbox-indicator-radius: var(--pd-sys-corner-radius);
+    --pd-comp-spinbox-indicator-color: var(--pd-ref-color-neutral50);
     --pd-comp-spinbox-indicator-hovered-container-color: var(--pd-ref-color-neutral95);
     --pd-comp-spinbox-indicator-pressed-container-color: var(--pd-ref-color-neutral90);
-    --pd-comp-spinbox-indicator-disabled-color: var(--pd-ref-color-primary90);
-    --pd-comp-spinbox-indicator-constrained-width: var(--pd-ref-spacing24);
+    --pd-comp-spinbox-indicator-disabled-color: var(--pd-ref-color-neutral70);
+    --pd-comp-spinbox-divider-color: var(--pd-sys-color-outline);
 
     --pd-comp-textarea-height: 320px;
 }
@@ -80,7 +85,7 @@ searchfield
 
 textarea
 {
-    height: var(--pd-comp-textfield-height);
+    height: var(--pd-comp-textarea-height);
 }
 
 spinbox,
@@ -91,16 +96,17 @@ doublespinbox
     /* Content must fill the field, or the value hugs the left at implicit
      * width instead of honouring text-alignment. */
     layout-alignment: content fill fill 0;
-    /* No top/bottom padding: the steppers span the full field height so hover
-     * is never crunched by container insets. */
+    /* No top/bottom padding: indicators span the full field height. */
     padding: var(--pd-comp-spinbox-container-spacing-horizontal) 0px;
     border-radius: var(--pd-comp-textfield-radius);
 
     background-color: var(--pd-comp-textfield-container-color);
     border: 1px solid var(--pd-comp-textfield-border-color);
     box-shadow: var(--pd-sys-shadow-xs);
-    color: var(--pd-comp-textfield-label-color);
+    color: var(--pd-ref-color-neutral10);
 
+    font-size: var(--pd-ref-font-size-text-md);
+    font-weight: var(--pd-ref-font-weight-regular);
     text-alignment: content center center 0;
 
     &:hovered {
@@ -119,83 +125,83 @@ doublespinbox
         background-color: var(--pd-comp-textfield-disabled-background);
         color: var(--pd-comp-textfield-disabled-label-color);
     }
+}
 
-    indicator {
-        width: var(--pd-comp-spinbox-indicator-width);
-        height: var(--pd-comp-spinbox-indicator-height);
+/* Shared indicator treatment for both layouts. */
+spinbox indicator,
+doublespinbox indicator
+{
+    width: var(--pd-comp-spinbox-indicator-size);
+    height: var(--pd-comp-spinbox-indicator-size);
+    border-radius: var(--pd-comp-spinbox-indicator-radius);
+    background-color: transparent;
+    color: var(--pd-comp-spinbox-indicator-color);
+}
 
-        background-color: var(--pd-comp-spinbox-indicator-container-color);
-        color: var(--pd-comp-textfield-label-color);
-        icon-size: var(--pd-sys-icon-size16);
+spinbox indicator:hovered,
+doublespinbox indicator:hovered
+{
+    background-color: var(--pd-comp-spinbox-indicator-hovered-container-color);
+}
 
-        &:hovered {
-            background-color: var(--pd-comp-spinbox-indicator-hovered-container-color);
-        }
+spinbox indicator:pressed,
+doublespinbox indicator:pressed
+{
+    background-color: var(--pd-comp-spinbox-indicator-pressed-container-color);
+}
 
-        &:pressed {
-            background-color: var(--pd-comp-spinbox-indicator-pressed-container-color);
-        }
+spinbox indicator:disabled,
+doublespinbox indicator:disabled
+{
+    color: var(--pd-comp-spinbox-indicator-disabled-color);
+}
 
-        &:disabled {
-            color: var(--pd-comp-spinbox-indicator-disabled-color);
-            icon-color: var(--pd-comp-spinbox-indicator-disabled-color);
-        }
-    }
+/* Stepper: decrease leads, increase trails, value centered between them. */
+spinbox indicator.decrease,
+doublespinbox indicator.decrease
+{
+    layout-alignment-horizontal: start;
+    icon-name: "list-remove-symbolic";
+}
 
-    /* Borderless steppers by design: no dividers in the default state, only
-     * the corners shape the hover background. */
-    indicator.decrease
-    {
-        layout-alignment-horizontal: start;
-        icon-name: "spinbox-decrease";
-        border: none;
-        border-radius: var(--pd-comp-textfield-radius);
-        border-top-right-radius: 0px;
-        border-bottom-right-radius: 0px;
-    }
+spinbox indicator.increase,
+doublespinbox indicator.increase
+{
+    layout-alignment-horizontal: end;
+    icon-name: "list-add-symbolic";
+}
 
-    indicator.increase
-    {
-        layout-alignment-horizontal: end;
-        icon-name: "spinbox-increase";
-        border: none;
-        border-radius: var(--pd-comp-textfield-radius);
-        border-top-left-radius: 0px;
-        border-bottom-left-radius: 0px;
-    }
+/*
+ * Spinner: the constrained layout stacks both indicators in a trailing
+ * column. QtWidgets always reports "constrained" (SpinBoxElement forces the
+ * hint), so its arrangement cannot be changed by CSS.
+ */
+spinbox.constrained,
+doublespinbox.constrained
+{
+    layout-alignment: item start fill 0;
+}
 
-    /*
-     * Narrow fields, e.g. KCM unit spinners. The split layout is kept because
-     * the design is always a horizontal counter; only the steppers shrink.
-     * Value stays centred, which symmetric steppers keep optically centred.
-     */
-    &.constrained {
-        layout-alignment: item start fill 0;
-    }
+spinbox.constrained indicator,
+doublespinbox.constrained indicator
+{
+    width: var(--pd-comp-spinbox-spinner-width);
+    height: var(--pd-comp-spinbox-spinner-height);
+    margin: 0px;
+    border-radius: 0px;
+    border-left: 1px solid var(--pd-comp-spinbox-divider-color);
+    layout-alignment: item end stack-fill 0;
+}
 
-    &.constrained > indicator {
-        width: var(--pd-comp-spinbox-indicator-constrained-width);
+spinbox.constrained indicator.increase,
+doublespinbox.constrained indicator.increase
+{
+    icon-name: "arrow-up-symbolic";
+    border-bottom: 1px solid var(--pd-comp-spinbox-divider-color);
+}
 
-        background-color: transparent;
-        border: none;
-        margin: 0px;
-
-        &:hovered {
-            background-color: var(--pd-comp-button-tertiary-hovered-container-color);
-            border: none;
-        }
-
-        &:pressed {
-            background-color: var(--pd-comp-button-tertiary-pressed-container-color);
-            border: none;
-        }
-
-        &.decrease {
-            layout-alignment: item start stack-fill 0;
-        }
-
-        &.increase {
-            layout-alignment: item end stack-fill 0;
-        }
-    }
+spinbox.constrained indicator.decrease,
+doublespinbox.constrained indicator.decrease
+{
+    icon-name: "arrow-down-symbolic";
 }
