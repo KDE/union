@@ -1,0 +1,82 @@
+/*
+ * SPDX-License-Identifier: BSD-2-Clause
+ * SPDX-FileCopyrightText: 2026 Ocean VDG
+ */
+
+/*
+ * Inline messages. Penpot: "- Alerts and notifications" / "Alert".
+ * The Notification component on the same page has no Union element type and
+ * is app-owned.
+ */
+
+:root
+{
+    --pd-comp-inlinemessage-padding: var(--pd-ref-spacing16);
+    --pd-comp-inlinemessage-spacing: var(--pd-ref-spacing16);
+    /* No system token exists for the 12px alert corner or the 40px icon. */
+    --pd-comp-inlinemessage-radius: 12px;
+    --pd-comp-inlinemessage-icon-size: 40px;
+
+    --pd-comp-inlinemessage-container-color: var(--pd-sys-color-surface-container-lowest);
+    --pd-comp-inlinemessage-border: var(--pd-ref-stroke-width-regular) solid var(--pd-sys-color-outline-variant);
+    --pd-comp-inlinemessage-shadow: var(--pd-sys-shadow-xs);
+
+    --pd-comp-inlinemessage-information-icon-color: var(--pd-ref-color-primary50);
+    --pd-comp-inlinemessage-positive-icon-color: var(--pd-ref-color-success50);
+    --pd-comp-inlinemessage-warning-icon-color: var(--pd-ref-color-warning50);
+    --pd-comp-inlinemessage-error-icon-color: var(--pd-ref-color-error50);
+
+    --pd-comp-inlinemessage-strip-padding-horizontal: var(--pd-ref-spacing32);
+    --pd-comp-inlinemessage-strip-padding-vertical: var(--pd-ref-spacing12);
+}
+
+inlinemessage
+{
+    padding: var(--pd-comp-inlinemessage-padding);
+    spacing: var(--pd-comp-inlinemessage-spacing);
+    border-radius: var(--pd-comp-inlinemessage-radius);
+
+    background-color: var(--pd-comp-inlinemessage-container-color);
+    border: var(--pd-comp-inlinemessage-border);
+    box-shadow: var(--pd-comp-inlinemessage-shadow);
+
+    font-size: var(--pd-ref-font-size-text-sm);
+    icon-size: var(--pd-comp-inlinemessage-icon-size);
+    icon-color: var(--pd-comp-inlinemessage-information-icon-color);
+}
+
+inlinemessage[type="positive"]
+{
+    icon-color: var(--pd-comp-inlinemessage-positive-icon-color);
+}
+
+inlinemessage[type="warning"]
+{
+    icon-color: var(--pd-comp-inlinemessage-warning-icon-color);
+}
+
+inlinemessage[type="error"]
+{
+    icon-color: var(--pd-comp-inlinemessage-error-icon-color);
+}
+
+/* Header and footer strips are full-width: no card corner, border or shadow.
+ * Union's two-value shorthand is horizontal then vertical. */
+inlinemessage[position="header"],
+inlinemessage[position="footer"]
+{
+    padding: var(--pd-comp-inlinemessage-strip-padding-horizontal) var(--pd-comp-inlinemessage-strip-padding-vertical);
+    border-radius: 0px;
+    border: none;
+    box-shadow: none;
+}
+
+inlinemessage[position="header"]
+{
+    border-bottom: var(--pd-comp-inlinemessage-border);
+}
+
+inlinemessage[position="footer"]
+{
+    border-top: var(--pd-comp-inlinemessage-border);
+}
