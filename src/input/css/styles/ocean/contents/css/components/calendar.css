@@ -1,0 +1,76 @@
+/*
+ * SPDX-License-Identifier: BSD-2-Clause
+ * SPDX-FileCopyrightText: 2026 Ocean VDG
+ */
+
+/*
+ * Calendars. Penpot: "- Calendar" / "_Calendar cell date",
+ * "_Calendar column header", "_Calendar row label".
+ *
+ * The selected-date circle (primary50 with white text) is not styled: Union's
+ * MonthGrid delegate exposes only the current-month and today hints plus
+ * focus/enabled states, with no highlighted or selected state. That needs
+ * engine support.
+ */
+
+:root
+{
+    --pd-comp-calendar-surface: var(--pd-sys-color-surface-container-lowest);
+    --pd-comp-calendar-day-size: var(--pd-ref-spacing24);
+    --pd-comp-calendar-day-radius: var(--pd-ref-spacing24);
+    --pd-comp-calendar-day-color: var(--pd-ref-color-neutral30);
+    --pd-comp-calendar-day-othermonth-color: var(--pd-ref-color-neutral70);
+    --pd-comp-calendar-today-color-surface: var(--pd-ref-color-neutral98);
+    --pd-comp-calendar-header-color: var(--pd-ref-color-neutral70);
+    --pd-comp-calendar-outline: var(--pd-sys-color-outline-variant);
+}
+
+monthgrid,
+dayofweekrow,
+weeknumbercolumn
+{
+    background-color: var(--pd-comp-calendar-surface);
+}
+
+monthgrid label
+{
+    width: var(--pd-comp-calendar-day-size);
+    height: var(--pd-comp-calendar-day-size);
+    border-radius: var(--pd-comp-calendar-day-radius);
+
+    color: var(--pd-comp-calendar-day-othermonth-color);
+    font-size: var(--pd-ref-font-size-text-xs);
+    font-weight: var(--pd-ref-font-weight-semibold);
+    text-alignment-horizontal: center;
+    text-alignment-vertical: center;
+}
+
+monthgrid label.current-month
+{
+    color: var(--pd-comp-calendar-day-color);
+}
+
+monthgrid label.today
+{
+    background-color: var(--pd-comp-calendar-today-color-surface);
+}
+
+monthgrid label:disabled
+{
+    color: var(--pd-comp-calendar-header-color);
+}
+
+dayofweekrow
+{
+    border-bottom: var(--pd-ref-stroke-width-regular) solid var(--pd-comp-calendar-outline);
+}
+
+dayofweekrow label,
+weeknumbercolumn label
+{
+    color: var(--pd-comp-calendar-header-color);
+    font-size: var(--pd-ref-font-size-text-xs);
+    font-weight: var(--pd-ref-font-weight-medium);
+    text-alignment-horizontal: center;
+    text-alignment-vertical: center;
+}
