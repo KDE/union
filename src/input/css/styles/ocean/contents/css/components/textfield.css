@@ -5,10 +5,11 @@
 
 /*
  * Text entry fields and spinboxes. Penpot "- Inputs" defines a stepper
- * (buttons left and right of the value, 40x40 each) and a spinner (a 28px
- * trailing column with two stacked 28x20 chevron buttons, a divider and a left
- * border). Union renders the stepper in wide QML and the spinner whenever the
- * "constrained" hint is set - which the QtWidgets backend forces.
+ * (buttons left and right of the value) and a spinner (a trailing column with
+ * two stacked chevron buttons, a divider and a left border). Union renders the
+ * stepper in wide QML and the spinner whenever the "constrained" hint is set -
+ * which the QtWidgets backend forces. Indicators are 16x16 because
+ * Union::Icon sizes the icon to the indicator rect.
  */
 
 :root
@@ -38,11 +39,13 @@
     --pd-comp-textfield-focus-ring: 2px solid var(--pd-ref-color-focus-ring);
 
     --pd-comp-spinbox-container-spacing-horizontal: var(--pd-ref-spacing04);
-    /* Stepper buttons are full-height squares; the spinner column is 28px
-     * wide (no spacing token is 28) with two half-height chevron buttons. */
-    --pd-comp-spinbox-indicator-size: var(--pd-ref-spacing40);
-    --pd-comp-spinbox-spinner-width: 28px;
-    --pd-comp-spinbox-spinner-height: var(--pd-ref-spacing20);
+    /* Union::Icon picks the largest theme icon that fits the indicator rect,
+     * so the indicator has to be 16x16 for the icon to render at 16x16. The
+     * Penpot buttons are larger (40x40 stepper, 28x20 spinner) but the engine
+     * ties icon size to the indicator size. */
+    --pd-comp-spinbox-indicator-size: var(--pd-ref-spacing16);
+    --pd-comp-spinbox-spinner-width: var(--pd-ref-spacing16);
+    --pd-comp-spinbox-spinner-height: var(--pd-ref-spacing16);
     --pd-comp-spinbox-indicator-radius: var(--pd-sys-corner-radius);
     --pd-comp-spinbox-indicator-color: var(--pd-ref-color-neutral50);
     --pd-comp-spinbox-indicator-hovered-container-color: var(--pd-ref-color-neutral95);
