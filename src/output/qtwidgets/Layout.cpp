@@ -4,6 +4,7 @@
 
 #include "Layout.h"
 
+#include "SharedLayouter.h"
 #include "StyleGroupWrapper.h"
 #include "elements/AbstractElement.h"
 #include "elements/IconSubElement.h"
@@ -12,20 +13,18 @@
 using namespace Union::Widgets;
 using namespace Union::Properties;
 
-Layout::LayoutMap Layout::layout(AbstractElement *element, const QRectF &rect)
+void WidgetsLayouter::update(AbstractElement *parent)
 {
-    LayoutMap map;
-    QList<LayoutItem> items;
+    QList<SharedLayouter::LayoutItem> items;
 
-    if (!element || !element->properties()) {
-        return map;
+    if (!parent || !parent->properties()) {
+        return;
     }
-    // Setup the container rectangle
-    const QRectF availableSpace = (rect.isNull() ? element->rect() : rect).marginsRemoved(element->propertyWrapper().padding());
-    m_spacing = element->propertyWrapper().spacing();
 
+    // Setup the container rectangle
+    const QRectF availableSpace = parent->rect();
     // Prepare all subelements
-    const auto subElements = element->childElements();
+    const auto subElements = parent->childElements();
     for (const auto &subElement : subElements) {
         // NOTE: Currently text and icon are part of the main element, but eventually
         // will be moved as their own elements<
@@ -37,6 +36,7 @@ Layout::LayoutMap Layout::layout(AbstractElement *element, const QRectF &rect)
         const auto propertyWrapper = subElement->propertyWrapper();
         Union::Properties::Alignment horizontalAlignment;
         Union::Properties::Alignment verticalAlignment;
+        Union::Properties::AlignmentContainer container;
         int order = 0;
         QRectF elementRect = availableSpace;
         // NOTE: For now icon and text are their own things, so check them separately.
@@ -60,6 +60,10 @@ Layout::LayoutMap Layout::layout(AbstractElement *element, const QRectF &rect)
                                                                &IconPropertyGroup::alignment,
                                                                &AlignmentPropertyGroup::vertical);
             order = properties->safePropertyLookup(0, &StylePropertyGroup::icon, &IconPropertyGroup::alignment, &AlignmentPropertyGroup::order);
+            container = properties->safePropertyLookup(Union::Properties::AlignmentContainer::Content,
+                                                       &StylePropertyGroup::icon,
+                                                       &IconPropertyGroup::alignment,
+                                                       &AlignmentPropertyGroup::container);
         } else if (auto textElement = qobject_pointer_cast<TextSubElement>(subElement) /*|| subElement == ElementString::ShortcutText */) {
             horizontalAlignment = safePropertyLookup(properties,
                                                      Alignment::Unspecified,
@@ -96,6 +100,10 @@ Layout::LayoutMap Layout::layout(AbstractElement *element, const QRectF &rect)
             }
             elementRect = fontMetrics.boundingRect(availableSpace.toRect(), textFlags, optionText);
             order = properties->safePropertyLookup(0, &StylePropertyGroup::text, &TextPropertyGroup::alignment, &AlignmentPropertyGroup::order);
+            container = properties->safePropertyLookup(Union::Properties::AlignmentContainer::Content,
+                                                       &StylePropertyGroup::text,
+                                                       &TextPropertyGroup::alignment,
+                                                       &AlignmentPropertyGroup::container);
         } else {
             elementRect.setWidth(properties->safePropertyLookup(0.0, &StylePropertyGroup::layout, &LayoutPropertyGroup::width));
             elementRect.setHeight(properties->safePropertyLookup(0.0, &StylePropertyGroup::layout, &LayoutPropertyGroup::height));
@@ -108,235 +116,99 @@ Layout::LayoutMap Layout::layout(AbstractElement *element, const QRectF &rect)
                                                                &LayoutPropertyGroup::alignment,
                                                                &AlignmentPropertyGroup::vertical);
             order = properties->safePropertyLookup(0, &StylePropertyGroup::layout, &LayoutPropertyGroup::alignment, &AlignmentPropertyGroup::order);
+            container = properties->safePropertyLookup(Union::Properties::AlignmentContainer::Content,
+                                                       &StylePropertyGroup::layout,
+                                                       &LayoutPropertyGroup::alignment,
+                                                       &AlignmentPropertyGroup::container);
         }
-        LayoutItem item = LayoutItem();
-        item.element = subElement;
+        SharedLayouter::LayoutItem item = SharedLayouter::LayoutItem();
+        item.object = qobject_cast<QObject *>(subElement.get());
         item.horizontalAlignment = horizontalAlignment;
         item.verticalAlignment = verticalAlignment;
         item.order = order;
-        item.rect = elementRect;
+        item.implicitSize = elementRect.size();
+        item.container = container;
         items.append(item);
     }
 
     // Actual layouting starts here
-    // QtWidgets containment is always within Widget, since we can't draw outside of a widget due
-    // widgets limitations.
+    SharedLayouter layout;
 
-    // Create buckets
-    LayoutBucket startBucket = createBucket(items, BucketType::Start, availableSpace);
-    LayoutBucket centerBucket = createBucket(items, BucketType::Center, availableSpace);
-    LayoutBucket endBucket = createBucket(items, BucketType::End, availableSpace);
-    LayoutBucket fillBucket = createBucket(items, BucketType::Fill, availableSpace);
-    auto startOffset = startBucket.rect.width();
-    auto endOffSet = endBucket.rect.width();
+    for (const auto &item : std::as_const(items)) {
+        auto element = qobject_cast<AbstractElement *>(item.object);
+        if (!element) {
+            continue;
+        }
+        auto properties = element->properties();
 
-    startBucket.rect.moveLeft(availableSpace.left());
-    mapBucketItems(startBucket, map);
+        SharedLayouter::LayoutContainer *container = &(layout.itemContainer);
+        switch (item.container) {
+        case AlignmentContainer::Content:
+            container = &(layout.contentContainer);
+            break;
+        case AlignmentContainer::Background:
+            container = &(layout.backgroundContainer);
+            break;
+        case AlignmentContainer::Item:
+            break;
+        }
 
-    endBucket.rect.moveRight(availableSpace.right());
-    mapBucketItems(endBucket, map);
+        bool stackCenter = item.verticalAlignment == Union::Properties::Alignment::StackCenter;
+        bool stackFill = item.verticalAlignment == Union::Properties::Alignment::StackFill;
 
-    QRectF remainingSpace = availableSpace;
-
-    if (startBucket.items.count() > 0) {
-        remainingSpace.setLeft(remainingSpace.left() + startOffset + m_spacing);
-    }
-
-    if (endBucket.items.count() > 0) {
-        remainingSpace.setRight(remainingSpace.right() - endOffSet - m_spacing);
-    }
-
-    centerBucket.rect.moveCenter(remainingSpace.center());
-    mapBucketItems(centerBucket, map);
-
-    fillBucket.rect = remainingSpace;
-    mapBucketItems(fillBucket, map);
-
-    if (m_enableDebug) {
-        auto data = m_debugData.value_or(DebugData{});
-        data.containerRect = availableSpace;
-        data.startBucketRect = startBucket.rect;
-        data.centerBucketRect = centerBucket.rect;
-        data.endBucketRect = endBucket.rect;
-        data.fillBucketRect = fillBucket.rect;
-        m_debugData = data;
-    }
-
-    m_layoutMap = map;
-
-    return map;
-}
-
-Layout::LayoutBucket Layout::createBucket(const QList<LayoutItem> &items, const BucketType &type, const QRectF &containerRect) const
-{
-    LayoutBucket bucket;
-    bucket.type = type;
-    bucket.rect = containerRect;
-
-    for (auto &item : items) {
         switch (item.horizontalAlignment) {
-        case Alignment::Unspecified:
-        case Alignment::StackCenter:
-        case Alignment::StackFill:
-        case Alignment::Start:
-            if (bucket.type == BucketType::Start) {
-                bucket.items.append(item);
-            }
-            break;
-        case Alignment::Center:
-            if (bucket.type == BucketType::Center) {
-                bucket.items.append(item);
-            }
-            break;
-        case Alignment::End:
-            if (bucket.type == BucketType::End) {
-                bucket.items.append(item);
-            }
-            break;
-        case Alignment::Fill:
-            if (bucket.type == BucketType::Fill) {
-                bucket.items.append(item);
-            }
-            break;
-        }
-    }
-
-    // Sort the items according their order
-    std::sort(bucket.items.begin(), bucket.items.end(), [bucket](const LayoutItem &lhs, const LayoutItem &rhs) {
-        return lhs.order < rhs.order;
-    });
-
-    // No need for spacing as there are no items
-    bucket.rect = bucket.items.count() > 0 ? resizeBucket(bucket) : QRectF();
-    return bucket;
-}
-
-void Layout::mapBucketItems(LayoutBucket &bucket, LayoutMap &map) const
-{
-    auto bucketRect = bucket.rect;
-    bool last = false;
-    for (int i = 0; i < bucket.items.size(); ++i) {
-        auto &item = bucket.items[i];
-        const auto itemWidth = item.rect.width() + (last ? 0 : m_spacing);
-        const auto itemHeight = item.rect.height() + (last ? 0 : m_spacing);
-
-        last = (i == bucket.items.size() - 1);
-
-        // For stackcenter/stackfill, we just want to center the rectangle based on its size.
-        if (item.horizontalAlignment == Union::Properties::Alignment::Center
-            && (item.verticalAlignment == Union::Properties::Alignment::StackCenter || item.verticalAlignment == Union::Properties::Alignment::StackFill)) {
-            item.rect = centerRect(bucketRect.toRect(), item.rect.width(), item.rect.height());
-        } else {
-            switch (item.horizontalAlignment) {
-            case Alignment::Unspecified:
-            case Alignment::StackCenter:
-            case Alignment::StackFill:
-            case Alignment::Start:
-            case Alignment::End:
-                item.rect.moveLeft(bucketRect.left());
-                bucketRect.setLeft(item.rect.left() + itemWidth);
-                break;
-            case Alignment::Center:
-                if (bucket.items.count() > 1) {
-                    item.rect.moveLeft(bucketRect.left());
-                    bucketRect.setLeft(item.rect.left() + itemWidth);
-                } else {
-                    item.rect.moveCenter(bucketRect.center());
-                }
-                break;
-            case Alignment::Fill:
-                item.rect.setLeft(bucketRect.left());
-                item.rect.setRight(bucketRect.right());
-                bucketRect.setLeft(item.rect.left() + itemWidth);
-                break;
-            }
-        }
-
-        switch (item.verticalAlignment) {
         case Union::Properties::Alignment::Unspecified:
+        case Union::Properties::Alignment::StackCenter:
+        case Union::Properties::Alignment::StackFill:
+            qCWarning(UNION_QTWIDGETS()) << "Alignment" << item.horizontalAlignment << "not supported for horizontal alignment, item" << item.object
+                                         << "will use Start alignment";
+            [[fallthrough]];
         case Union::Properties::Alignment::Start:
-            item.rect.moveTop(bucketRect.top());
+            container->start.items.append(item);
+            container->start.stackCenter = container->start.stackCenter || stackCenter;
+            container->start.stackFill = container->start.stackFill || stackFill;
             break;
-            // We can safely center the element within its rectangle here
         case Union::Properties::Alignment::Center:
-            item.rect.moveCenter(QPoint(item.rect.center().x(), bucketRect.center().y()));
+            container->center.items.append(item);
+            container->center.stackCenter = container->center.stackCenter || stackCenter;
+            container->center.stackFill = container->center.stackFill || stackFill;
             break;
         case Union::Properties::Alignment::End:
-            item.rect.moveBottom(bucketRect.bottom());
+            container->end.items.append(item);
+            container->end.stackCenter = container->end.stackCenter || stackCenter;
+            container->end.stackFill = container->end.stackFill || stackFill;
             break;
         case Union::Properties::Alignment::Fill:
-            item.rect.setTop(bucketRect.top());
-            item.rect.setBottom(bucketRect.bottom());
-            break;
-        case Union::Properties::Alignment::StackFill:
-        case Union::Properties::Alignment::StackCenter:
-            item.rect.moveTop(bucketRect.top());
-            bucketRect.moveTop(item.rect.top() + itemHeight);
-            break;
-        }
-
-        map[item.element] = item;
-    }
-}
-
-QRectF Layout::resizeBucket(const LayoutBucket &bucket) const
-{
-    qreal width = 0;
-    qreal height = 0;
-    QRectF bucketRect = bucket.rect;
-    bool stacked = false;
-
-    // Check if we are stacking or not
-    for (auto &item : bucket.items) {
-        if (item.verticalAlignment == Union::Properties::Alignment::StackFill || item.verticalAlignment == Union::Properties::Alignment::StackCenter) {
-            stacked = true;
+            container->fill.items.append(item);
+            container->fill.stackCenter = container->fill.stackCenter || stackCenter;
+            container->fill.stackFill = container->fill.stackFill || stackFill;
             break;
         }
     }
 
-    bool first = true;
-    for (auto &item : bucket.items) {
-        const qreal itemWidth = item.rect.width();
-        const qreal itemHeight = item.rect.height();
-        if (stacked) {
-            width = std::max(bucketRect.width(), itemWidth);
-            height += itemHeight + (first ? 0 : m_spacing);
-        } else {
-            width += itemWidth + (first ? 0 : m_spacing);
-            height = std::max(bucketRect.height(), itemHeight);
+    layout.size = parent->rect().size();
+    layout.spacing = parent->propertyWrapper().spacing();
+    layout.padding = parent->propertyWrapper().padding();
+    layout.inset = parent->propertyWrapper().inset();
+
+    layout.layout();
+
+    for (auto container : {layout.itemContainer, layout.backgroundContainer, layout.contentContainer}) {
+        for (auto bucket : container.buckets()) {
+            for (auto item : std::as_const(bucket->items)) {
+                auto abstractElement = qobject_cast<AbstractElement *>(item.object);
+                if (!abstractElement) {
+                    continue;
+                }
+                auto positionInParent = item.position;
+                auto mapped = positionInParent + parent->rect().topLeft();
+                auto newRect = abstractElement->rect();
+                newRect.setX(std::round(mapped.x()));
+                newRect.setY(std::round(mapped.y()));
+                newRect.setSize(QSizeF{std::ceil(item.size.width()), std::ceil(item.size.height())});
+                abstractElement->setRect(newRect);
+            }
         }
-        first = false;
     }
-    bucketRect.setWidth(width);
-    bucketRect.setHeight(height);
-
-    return bucketRect;
 }
 
-void Layout::paintDebug(QPainter *painter) const
-{
-    if (!m_debugData) {
-        return;
-    }
-
-    auto data = *m_debugData;
-
-    painter->save();
-    painter->setPen(Qt::black);
-    painter->setBrush(QBrush());
-    painter->drawRect(data.containerRect);
-
-    painter->setPen(Qt::red);
-    painter->drawRect(data.startBucketRect);
-
-    painter->setPen(Qt::green);
-    painter->drawRect(data.centerBucketRect);
-
-    painter->setPen(Qt::blue);
-    painter->drawRect(data.endBucketRect);
-
-    painter->setPen(Qt::yellow);
-    painter->drawRect(data.fillBucketRect);
-
-    painter->restore();
-}

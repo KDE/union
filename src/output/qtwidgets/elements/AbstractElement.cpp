@@ -201,6 +201,15 @@ void AbstractElement::update(const QStyleOption *option)
     }
 }
 
+void AbstractElement::layout()
+{
+    if (m_flags.testFlag(AbstractElementFlag::SubElement)) {
+        return;
+    }
+
+    m_layout.update(this);
+}
+
 bool AbstractElement::draw([[maybe_unused]] const QStyleOption *option, [[maybe_unused]] QPainter *painter, [[maybe_unused]] DrawVariant what) const
 {
     return false;

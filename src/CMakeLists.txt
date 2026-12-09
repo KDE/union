@@ -19,6 +19,7 @@ target_sources(Union PRIVATE
     StyleCache.cpp
     StylePackage.cpp
     PackageHandler.cpp
+    SharedLayouter.cpp
 )
 
 target_sources(Union PUBLIC
@@ -42,6 +43,7 @@ target_sources(Union PUBLIC
     PlatformPlugin.h
     StylePackage.h
     PackageHandler.h
+    SharedLayouter.h
 )
 
 ecm_qt_declare_logging_category(Union
