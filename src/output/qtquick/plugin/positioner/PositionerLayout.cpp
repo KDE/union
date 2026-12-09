@@ -8,7 +8,7 @@
 
 #include <properties/StylePropertyGroup.h>
 
-#include "Layout.h"
+#include "Layouter.h"
 #include "Positioner.h"
 #include "QuickStyle.h"
 
@@ -191,7 +191,7 @@ void PositionerLayout::updatePolish()
     d->layouting = true;
     d->layoutDirty = false;
 
-    Layout layout;
+    Layouter layout;
 
     debug("Performing layout for positioner of", parentItem());
 
@@ -250,12 +250,12 @@ void PositionerLayout::updatePolish()
             }
         }
 
-        LayoutItem layoutItem{
+        Layouter::LayoutItem layoutItem{
             .implicitSize = QSizeF{item->implicitWidth(), item->implicitHeight()},
             .verticalAlignment = verticalAlignment,
             .order = alignment->order().value_or(0),
             .margins = QMarginsF{},
-            .item = item,
+            .object = item,
         };
 
         if (positionedItemAttached) {
@@ -267,7 +267,7 @@ void PositionerLayout::updatePolish()
             layoutItem.margins = layoutProperties->safePropertyLookup(QMarginsF{}, &LayoutPropertyGroup::margins, &SizePropertyGroup::toMargins);
         }
 
-        LayoutContainer *container = &(layout.itemContainer);
+        Layouter::LayoutContainer *container = &(layout.itemContainer);
         switch (alignment->container().value_or(AlignmentContainer::Item)) {
         case AlignmentContainer::Content:
             container = &(layout.contentContainer);
@@ -369,7 +369,28 @@ void PositionerLayout::updatePolish()
         }
     }
 
-    layout.positionItems(parentItem(), direction);
+    // Apply our calculations to the items
+    for (auto container : {layout.itemContainer, layout.backgroundContainer, layout.contentContainer}) {
+        for (auto bucket : container.buckets()) {
+            for (auto item : std::as_const(bucket->items)) {
+                auto quickItem = qobject_cast<QQuickItem *>(item.object);
+                if (!quickItem) {
+                    continue;
+                }
+                auto positionInParent = item.position;
+                if (direction == Qt::RightToLeft) {
+                    auto parentSize = parentItem()->boundingRect().size();
+                    positionInParent = QPointF{parentSize.width() - item.size.width() - item.position.x(), item.position.y()};
+                }
+
+                auto mapped = parentItem()->mapToItem(quickItem->parentItem(), positionInParent);
+                quickItem->setX(std::round(mapped.x()));
+                quickItem->setY(std::round(mapped.y()));
+                quickItem->setSize(QSizeF{std::ceil(item.size.width()), std::ceil(item.size.height())});
+            }
+        }
+    }
+
     d->ignorePositionChange = false;
 
     d->layouting = false;

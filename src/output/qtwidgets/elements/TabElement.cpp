@@ -86,15 +86,10 @@ void TabElement::doLayout()
     auto l = layout();
     auto r = rect();
     if (m_direction == Direction::Top || m_direction == Direction::Bottom) {
-        l.layout(this);
+        l.update(this);
     } else {
         r = QRectF{r.x(), r.y(), r.height(), r.width()};
-        l.layout(this, r);
-    }
-
-    const auto children = childElements();
-    for (auto child : children) {
-        child->setRect(UnionStyle::visualRect(direction(), r, l.m_layoutMap.value(child).rect));
+        l.update(this, r);
     }
 }
 

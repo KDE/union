@@ -372,7 +372,7 @@ Union::Element::States AbstractElement::states(const QStyleOption *option) const
     return states;
 }
 
-const Layout &AbstractElement::layout() const
+const WidgetsLayouter &AbstractElement::layout() const
 {
     return m_layout;
 }
@@ -387,10 +387,6 @@ void AbstractElement::doLayout()
         return;
     }
 
-    m_layout.layout(this);
+    m_layout.update(this);
     m_layoutDirty = false;
-
-    for (const auto &child : std::as_const(m_childElements)) {
-        child->setRect(UnionStyle::visualRect(m_direction, m_rect, m_layout.m_layoutMap.value(child).rect));
-    }
 }

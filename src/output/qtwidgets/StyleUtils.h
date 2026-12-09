@@ -21,27 +21,6 @@ namespace Union
 namespace Widgets
 {
 
-enum class BucketType {
-    Start,
-    Center,
-    End,
-    Fill
-};
-
-struct LayoutItem {
-    QString elementName;
-    int order;
-    Union::Properties::Alignment horizontalAlignment;
-    Union::Properties::Alignment verticalAlignment;
-    QRectF rect;
-};
-
-struct LayoutBucket {
-    BucketType type;
-    QRectF rect;
-    QList<LayoutItem> items;
-};
-
 const char property_union_member_list[] = "_union_member_list";
 
 Qt::Alignment toQtHorizontalAlignment(Union::Properties::Alignment alignment);
@@ -79,8 +58,5 @@ QRectF centerRect(const QRectF &rect, qreal width, qreal height);
  * Used when widget is null.
  */
 QString styleOptionToElementName(const QStyleOption *option);
-
-// Calculates the bounding box rectangle from items inside layoutMap
-QRectF unifiedRect(const QMap<QString, LayoutItem> &layoutMap);
 }
 }

@@ -173,7 +173,7 @@ protected:
 
     virtual Union::Element::States states(const QStyleOption *option) const;
 
-    const Layout &layout() const;
+    const WidgetsLayouter &layout() const;
     virtual void doLayout();
 
 private:
@@ -186,7 +186,7 @@ private:
     QList<AbstractElement::Ptr> m_childElements;
     AbstractElement::Ptr m_parentElement = nullptr;
 
-    Layout m_layout;
+    WidgetsLayouter m_layout;
 
     QRectF m_rect;
     Qt::LayoutDirection m_direction = Qt::LayoutDirectionAuto;
