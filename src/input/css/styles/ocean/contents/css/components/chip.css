@@ -1,0 +1,96 @@
+/*
+ * SPDX-License-Identifier: BSD-2-Clause
+ * SPDX-FileCopyrightText: 2026 Ocean VDG
+ */
+
+/*
+ * Chips. Penpot: "- Tags" / "Tags" composed component, used as the Plasma
+ * equivalent of a tag. Badges have no Union element type and are app-owned
+ * content, so they are not styled here.
+ */
+
+:root
+{
+    --pd-comp-chip-height: var(--pd-ref-spacing24);
+    --pd-comp-chip-padding-horizontal: var(--pd-ref-spacing04);
+    --pd-comp-chip-padding-vertical: var(--pd-ref-spacing02);
+    --pd-comp-chip-spacing: var(--pd-ref-spacing04);
+    --pd-comp-chip-radius: var(--pd-sys-corner-radius);
+    --pd-comp-chip-icon-size: var(--pd-sys-icon-size16);
+
+    --pd-comp-chip-container-color: var(--pd-sys-color-surface-container-lowest);
+    --pd-comp-chip-border: var(--pd-ref-stroke-width-regular) solid var(--pd-sys-color-outline);
+    --pd-comp-chip-label-color: var(--pd-ref-color-neutral10);
+
+    --pd-comp-chip-hovered-container-color: var(--pd-ref-color-neutral96);
+    --pd-comp-chip-checked-container-color: var(--pd-ref-color-primary95);
+    --pd-comp-chip-checked-label-color: var(--pd-ref-color-primary30);
+    --pd-comp-chip-disabled-label-color: var(--pd-ref-color-neutral70);
+    --pd-comp-chip-focus-ring: 2px solid var(--pd-ref-color-focus-ring);
+
+    --pd-comp-chip-indicator-size: var(--pd-sys-icon-size16);
+    --pd-comp-chip-indicator-color: var(--pd-ref-color-neutral10);
+}
+
+chip
+{
+    height: var(--pd-comp-chip-height);
+    /* Union's two-value shorthand is horizontal then vertical. */
+    padding: var(--pd-comp-chip-padding-horizontal) var(--pd-comp-chip-padding-vertical);
+    spacing: var(--pd-comp-chip-spacing);
+    border-radius: var(--pd-comp-chip-radius);
+
+    background-color: var(--pd-comp-chip-container-color);
+    border: var(--pd-comp-chip-border);
+    color: var(--pd-comp-chip-label-color);
+
+    font-size: var(--pd-ref-font-size-text-sm);
+    font-weight: var(--pd-ref-font-weight-medium);
+    icon-size: var(--pd-comp-chip-icon-size);
+
+    layout-alignment: content fill fill 0;
+    icon-alignment: content start center 0;
+    text-alignment: content fill center 1;
+}
+
+/*
+ * The close button is a ToolButton with the "indicator" hint. Reset the
+ * generic toolbutton geometry so it fits the chip instead of a 36px toolbar.
+ */
+chip toolbutton.indicator
+{
+    width: var(--pd-comp-chip-indicator-size);
+    height: var(--pd-comp-chip-indicator-size);
+    padding: 0px;
+    spacing: 0px;
+    icon-size: var(--pd-comp-chip-indicator-size);
+
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+    color: var(--pd-comp-chip-indicator-color);
+}
+
+/* Flat state rules: nested `&:state` selectors do not merge reliably in the
+ * Union CSS engine. */
+chip:hovered,
+chip:pressed
+{
+    background-color: var(--pd-comp-chip-hovered-container-color);
+}
+
+chip:checked
+{
+    background-color: var(--pd-comp-chip-checked-container-color);
+    color: var(--pd-comp-chip-checked-label-color);
+}
+
+chip:visual-focus
+{
+    outline: var(--pd-comp-chip-focus-ring);
+}
+
+chip:disabled
+{
+    color: var(--pd-comp-chip-disabled-label-color);
+}
