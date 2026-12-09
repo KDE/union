@@ -17,7 +17,8 @@
 
 :root
 {
-    --pd-comp-tab-height: 44px;
+    /* sm size from "button border / sm / desktop": no spacing token is 38. */
+    --pd-comp-tab-height: 38px;
     --pd-comp-tab-radius: var(--pd-sys-corner-radius);
     --pd-comp-tab-spacing-horizontal: var(--pd-ref-spacing12);
     --pd-comp-tab-spacing-vertical: var(--pd-ref-spacing08);
@@ -113,7 +114,7 @@ tab
  * font, so a style font there would mis-size the tabs. */
 tabbutton
 {
-    font-size: var(--pd-ref-font-size-text-md);
+    font-size: var(--pd-ref-font-size-text-sm);
     font-weight: var(--pd-ref-font-weight-semibold);
 }
 
