@@ -18,6 +18,14 @@
     --pd-ref-font-size-text-xl: 20px;
     --pd-ref-font-size-text-xs: 12px;
     --pd-ref-font-tracking-display: -2px;
+    /* Penpot Type styles per size. Text styles have no tracking. */
+    --pd-ref-font-tracking-display-2xl: -1.8px;
+    --pd-ref-font-tracking-display-xl: -1.4px;
+    --pd-ref-font-tracking-display-lg: -0.96px;
+    --pd-ref-font-tracking-display-md: -0.72px;
+    --pd-ref-font-tracking-display-sm: 0px;
+    --pd-ref-font-tracking-display-xs: 0px;
+    --pd-ref-font-tracking-text: 0px;
     --pd-ref-font-weight-bold: 700;
     --pd-ref-font-weight-medium: 500;
     --pd-ref-font-weight-regular: 400;

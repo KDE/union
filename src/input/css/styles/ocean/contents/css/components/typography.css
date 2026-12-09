@@ -1,0 +1,62 @@
+/*
+ * SPDX-License-Identifier: BSD-2-Clause
+ * SPDX-FileCopyrightText: 2026 Ocean VDG
+ */
+
+/*
+ * Typography. Penpot: "- Typography" type scale.
+ *
+ * Line heights from Penpot are not applied: Union has no line-height property.
+ */
+
+:root
+{
+    --pd-comp-label-color: var(--pd-ref-color-neutral30);
+    --pd-comp-label-disabled-color: var(--pd-ref-color-neutral70);
+
+    --pd-comp-heading-color: var(--pd-ref-color-neutral10);
+    --pd-comp-heading-secondary-color: var(--pd-ref-color-neutral50);
+}
+
+label
+{
+    color: var(--pd-comp-label-color);
+}
+
+label:disabled
+{
+    color: var(--pd-comp-label-disabled-color);
+}
+
+heading
+{
+    color: var(--pd-comp-heading-color);
+    font-weight: var(--pd-ref-font-weight-semibold);
+
+    /* Keep hint rules nested: flat `element.hint` selectors do not match. */
+    &.level-1 {
+        font-size: var(--pd-ref-font-size-display-xs);
+    }
+
+    &.level-2 {
+        font-size: var(--pd-ref-font-size-text-xl);
+    }
+
+    &.level-3 {
+        font-size: var(--pd-ref-font-size-text-lg);
+    }
+
+    &.level-4 {
+        font-size: var(--pd-ref-font-size-text-md);
+    }
+
+    &.level-5,
+    &.level-6 {
+        font-size: var(--pd-ref-font-size-text-sm);
+    }
+
+    &.secondary {
+        color: var(--pd-comp-heading-secondary-color);
+        font-weight: var(--pd-ref-font-weight-regular);
+    }
+}
