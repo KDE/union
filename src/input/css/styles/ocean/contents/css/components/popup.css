@@ -57,9 +57,10 @@
 
     --pd-comp-tooltip-background: var(--pd-ref-color-neutral10);
     --pd-comp-tooltip-color: var(--pd-ref-color-white);
-    /* Tooltips use the shadow-xs single-layer fit (see system/shadow.css),
-     * fitted for the small tooltip size. */
-    --pd-comp-tooltip-shadow: var(--pd-sys-shadow-xs);
+    /* Penpot's tooltip uses the elevation level-3 stack. Union paints only one
+     * shadow layer, so this is the single-layer fit that mimics the composite
+     * (see system/shadow.css) - never the multi-layer value. */
+    --pd-comp-tooltip-shadow: var(--pd-sys-shadow-lg);
 
     --pd-comp-overlay-modal-scrim-color: rgba(0, 0, 0, 0.3);
     /* pd.ref.shadow-xl is a four-layer stack; --pd-sys-shadow-xl is the
@@ -332,10 +333,14 @@ separator
 /* Plasma tooltips are dark regardless of the light desktop. */
 tooltip
 {
-    padding: var(--pd-ref-spacing16) var(--pd-ref-spacing08);
+    /* Union's two-value shorthand is horizontal then vertical. */
+    padding: var(--pd-ref-spacing12) var(--pd-ref-spacing08);
     color: var(--pd-comp-tooltip-color);
     background-color: var(--pd-comp-tooltip-background);
     border: none;
-    border-radius: var(--pd-comp-menu-radius);
+    border-radius: var(--pd-sys-corner-radius);
     box-shadow: var(--pd-comp-tooltip-shadow);
+
+    font-size: var(--pd-ref-font-size-text-xs);
+    font-weight: var(--pd-ref-font-weight-semibold);
 }
