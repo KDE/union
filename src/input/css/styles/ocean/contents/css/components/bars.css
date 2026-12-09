@@ -140,6 +140,9 @@ slider
         width: var(--pd-comp-slider-track-height);
     }
 
+    /* BarBackground names the filled portion "Filled"; "fill" is kept as an
+     * alias. Without "Filled" the groove is drawn but the fill is invisible. */
+    & > filled,
     & > fill {
         background-color: var(--pd-comp-slider-fill-color);
         border: none;
