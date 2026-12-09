@@ -4,38 +4,49 @@
  */
 
 /*
- * Buttons. Plasma has no primary-button concept, so every variant below
- * renders as secondary gray (borderless tertiary gray for .tertiary).
+ * Buttons. Penpot: "- Buttons" / "Button" (Size=sm, Shape=square).
+ *
+ * Every button is "secondary gray" by default. "primary" is used only where
+ * Union can identify the call to action: QML dialog accept/yes buttons (role
+ * attribute) and highlighted round/delay buttons. Plain :highlighted is not
+ * styled because QtWidgets sets it for nearly every dialog button.
  */
 
-:root {
-    --pd-comp-button-container-width: 106px;
+:root
+{
     --pd-comp-button-container-height: var(--pd-ref-spacing36);
     --pd-comp-button-container-radius: var(--pd-sys-corner-radius);
+    /* No spacing token is 14. */
     --pd-comp-button-container-spacing-horizontal: 14px;
     --pd-comp-button-container-spacing-vertical: var(--pd-ref-spacing08);
     --pd-comp-button-container-spacing-middle: var(--pd-ref-spacing08);
-    --pd-comp-button-container-color: var(--pd-ref-color-white);
+    --pd-comp-button-container-color: var(--pd-sys-color-surface-container-lowest);
     --pd-comp-button-container-border-color: var(--pd-ref-color-neutral95);
-    --pd-comp-button-container-border: 1px solid var(--pd-comp-button-container-border-color);
+    --pd-comp-button-container-border: var(--pd-ref-stroke-width-regular) solid var(--pd-comp-button-container-border-color);
+    --pd-comp-button-container-shadow: var(--pd-sys-shadow-xs);
     --pd-comp-button-label-color: var(--pd-ref-color-neutral30);
-    --pd-comp-button-icon-size: var(--pd-sys-spacing06);
+    --pd-comp-button-icon-size: var(--pd-sys-icon-size16);
 
     --pd-comp-button-hovered-container-color: var(--pd-ref-color-neutral95);
     --pd-comp-button-hovered-border-color: var(--pd-ref-color-neutral95);
     --pd-comp-button-hovered-label-color: var(--pd-ref-color-neutral20);
 
-    --pd-comp-button-focused-outline: 2px solid var(--pd-ref-color-primary50);
+    --pd-comp-button-focused-outline: 2px solid var(--pd-ref-color-focus-ring);
 
-    --pd-comp-button-disabled-container-color: var(--pd-ref-color-white);
+    --pd-comp-button-disabled-container-color: var(--pd-sys-color-surface-container-lowest);
     --pd-comp-button-disabled-border-color: var(--pd-ref-color-neutral98);
     --pd-comp-button-disabled-label-color: var(--pd-ref-color-neutral70);
 
-    --pd-comp-button-tertiary-container-color: transparent;
-    --pd-comp-button-tertiary-label-color: var(--pd-ref-color-neutral30);
-    --pd-comp-button-tertiary-hovered-container-color: var(--pd-ref-color-neutral95);
-    --pd-comp-button-tertiary-hovered-label-color: var(--pd-ref-color-neutral20);
-    --pd-comp-button-tertiary-pressed-container-color: var(--pd-ref-color-neutral90);
+    --pd-comp-button-flat-label-color: var(--pd-ref-color-neutral50);
+    --pd-comp-button-flat-hovered-container-color: var(--pd-ref-color-neutral95);
+    --pd-comp-button-flat-hovered-label-color: var(--pd-ref-color-neutral40);
+    --pd-comp-button-flat-pressed-container-color: var(--pd-ref-color-neutral90);
+
+    --pd-comp-button-primary-container-color: var(--pd-ref-color-primary50);
+    --pd-comp-button-primary-label-color: var(--pd-ref-color-primary98);
+    --pd-comp-button-primary-hovered-container-color: var(--pd-ref-color-primary30);
+    --pd-comp-button-primary-disabled-container-color: var(--pd-ref-color-primary80);
+    --pd-comp-button-primary-disabled-label-color: var(--pd-ref-color-neutral40);
 
     --pd-comp-button-icononly-size: var(--pd-ref-spacing36);
     --pd-comp-button-icononly-padding: 6px;
@@ -46,21 +57,21 @@ toolbutton.raised,
 roundbutton,
 delaybutton
 {
-    width: var(--pd-comp-button-container-width);
     height: var(--pd-comp-button-container-height);
+    /* No width: Union treats width as a minimum, and Penpot buttons size to
+     * their content. */
     padding: var(--pd-comp-button-container-spacing-horizontal) var(--pd-comp-button-container-spacing-vertical);
     spacing: var(--pd-comp-button-container-spacing-middle);
+    border-radius: var(--pd-comp-button-container-radius);
 
     background-color: var(--pd-comp-button-container-color);
     border: var(--pd-comp-button-container-border);
-    border-radius: var(--pd-comp-button-container-radius);
-    box-shadow: var(--pd-sys-shadow-xs);
+    box-shadow: var(--pd-comp-button-container-shadow);
 
     color: var(--pd-comp-button-label-color);
     font-size: var(--pd-ref-font-size-text-sm);
     font-weight: var(--pd-ref-font-weight-semibold);
     font-family: var(--pd-ref-font-family);
-
     icon-size: var(--pd-comp-button-icon-size);
 
     layout-alignment: content fill fill 0;
@@ -68,8 +79,7 @@ delaybutton
     icon-alignment-horizontal: center;
 }
 
-/* Icon-only buttons must not inherit the text button's 106px width. The
- * display attribute is exposed by Union for AbstractButton. */
+/* Icon-only buttons must not inherit the text button's width. */
 button[display="icon-only"],
 toolbutton.raised[display="icon-only"],
 roundbutton[display="icon-only"],
@@ -83,6 +93,34 @@ tab[display="icon-only"]
     spacing: 0px;
 }
 
+/* Flat: the tertiary gray treatment. */
+button.flat
+{
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+    color: var(--pd-comp-button-flat-label-color);
+}
+
+button.flat:hovered
+{
+    background-color: var(--pd-comp-button-flat-hovered-container-color);
+    color: var(--pd-comp-button-flat-hovered-label-color);
+}
+
+button.flat:pressed
+{
+    background-color: var(--pd-comp-button-flat-pressed-container-color);
+}
+
+button.flat:disabled
+{
+    background-color: transparent;
+    color: var(--pd-comp-button-disabled-label-color);
+}
+
+/* Flat state rules: nested `&:state` selectors do not merge reliably in
+ * Union, so every state is a standalone rule. */
 button:hovered,
 toolbutton.raised:hovered,
 roundbutton:hovered,
@@ -93,25 +131,18 @@ delaybutton:hovered
     color: var(--pd-comp-button-hovered-label-color);
 }
 
-button:visual-focus,
-toolbutton.raised:visual-focus,
-roundbutton:visual-focus,
-delaybutton:visual-focus,
-button:active-focus,
-toolbutton.raised:active-focus,
-roundbutton:active-focus,
-delaybutton:active-focus
-{
-    outline: var(--pd-comp-button-focused-outline);
-}
-
 button:pressed,
 toolbutton.raised:pressed,
 roundbutton:pressed,
-delaybutton:pressed
+delaybutton:pressed,
+button:checked,
+toolbutton.raised:checked,
+roundbutton:checked,
+delaybutton:checked
 {
     background-color: var(--pd-comp-button-hovered-container-color);
     border-color: var(--pd-comp-button-hovered-border-color);
+    color: var(--pd-comp-button-hovered-label-color);
     box-shadow: none;
 }
 
@@ -120,103 +151,64 @@ toolbutton.raised:disabled,
 roundbutton:disabled,
 delaybutton:disabled
 {
-    color: var(--pd-comp-button-disabled-label-color);
     background-color: var(--pd-comp-button-disabled-container-color);
     border-color: var(--pd-comp-button-disabled-border-color);
+    color: var(--pd-comp-button-disabled-label-color);
 }
 
-/*
- * .primary, .secondary, :highlighted and :disabled all resolve to the same
- * secondary gray treatment above, deliberately: no variant may paint blue.
- */
-button.primary,
-toolbutton.raised.primary,
-roundbutton.primary,
-delaybutton.primary,
-button.secondary,
-toolbutton.raised.secondary,
-roundbutton.secondary,
-delaybutton.secondary,
-button:highlighted,
-toolbutton.raised:highlighted,
+button:visual-focus,
+toolbutton.raised:visual-focus,
+roundbutton:visual-focus,
+delaybutton:visual-focus
+{
+    outline: var(--pd-comp-button-focused-outline);
+}
+
+/* Primary: only where Union identifies the call to action. These come after
+ * the generic states so their higher specificity wins. */
+button[role="accept"],
+button[role="yes"],
 roundbutton:highlighted,
 delaybutton:highlighted
 {
-    color: var(--pd-comp-button-label-color);
-    background-color: var(--pd-comp-button-container-color);
-    border-color: var(--pd-comp-button-container-border-color);
+    background-color: var(--pd-comp-button-primary-container-color);
+    border-color: var(--pd-comp-button-primary-container-color);
+    color: var(--pd-comp-button-primary-label-color);
 }
 
-button.primary:hovered,
-toolbutton.raised.primary:hovered,
-roundbutton.primary:hovered,
-delaybutton.primary:hovered,
-button.secondary:hovered,
-toolbutton.raised.secondary:hovered,
-roundbutton.secondary:hovered,
-delaybutton.secondary:hovered,
-button:highlighted:hovered,
-toolbutton.raised:highlighted:hovered,
+button[role="accept"]:hovered,
+button[role="accept"]:pressed,
+button[role="yes"]:hovered,
+button[role="yes"]:pressed,
 roundbutton:highlighted:hovered,
-delaybutton:highlighted:hovered
+roundbutton:highlighted:pressed,
+delaybutton:highlighted:hovered,
+delaybutton:highlighted:pressed
 {
-    background-color: var(--pd-comp-button-hovered-container-color);
-    border-color: var(--pd-comp-button-hovered-border-color);
-    color: var(--pd-comp-button-hovered-label-color);
+    background-color: var(--pd-comp-button-primary-hovered-container-color);
+    border-color: var(--pd-comp-button-primary-hovered-container-color);
+    color: var(--pd-comp-button-primary-label-color);
 }
 
-button.primary:disabled,
-toolbutton.raised.primary:disabled,
-roundbutton.primary:disabled,
-delaybutton.primary:disabled,
-button.secondary:disabled,
-toolbutton.raised.secondary:disabled,
-roundbutton.secondary:disabled,
-delaybutton.secondary:disabled
+button[role="accept"]:disabled,
+button[role="yes"]:disabled,
+roundbutton:highlighted:disabled,
+delaybutton:highlighted:disabled
 {
-    color: var(--pd-comp-button-disabled-label-color);
-    background-color: var(--pd-comp-button-disabled-container-color);
-    border-color: var(--pd-comp-button-disabled-border-color);
+    background-color: var(--pd-comp-button-primary-disabled-container-color);
+    border-color: var(--pd-comp-button-primary-disabled-container-color);
+    color: var(--pd-comp-button-primary-disabled-label-color);
 }
 
-/* Tertiary gray: borderless, e.g. context menu buttons. */
-button.tertiary,
-toolbutton.raised.tertiary,
-roundbutton.tertiary,
-delaybutton.tertiary
+roundbutton
 {
-    color: var(--pd-comp-button-tertiary-label-color);
-    background-color: var(--pd-comp-button-tertiary-container-color);
-    border: none;
-    box-shadow: none;
+    border-radius: var(--pd-ref-spacing36);
 }
 
-button.tertiary:hovered,
-toolbutton.raised.tertiary:hovered,
-roundbutton.tertiary:hovered,
-delaybutton.tertiary:hovered
+button.with-menu indicator
 {
-    background-color: var(--pd-comp-button-tertiary-hovered-container-color);
-    border: none;
-    color: var(--pd-comp-button-tertiary-hovered-label-color);
-}
-
-button.tertiary:pressed,
-toolbutton.raised.tertiary:pressed,
-roundbutton.tertiary:pressed,
-delaybutton.tertiary:pressed
-{
-    background-color: var(--pd-comp-button-tertiary-pressed-container-color);
-    border: none;
-    box-shadow: none;
-}
-
-button.tertiary:disabled,
-toolbutton.raised.tertiary:disabled,
-roundbutton.tertiary:disabled,
-delaybutton.tertiary:disabled
-{
-    color: var(--pd-comp-button-disabled-label-color);
-    background-color: var(--pd-comp-button-tertiary-container-color);
-    border: none;
+    width: var(--pd-sys-icon-size16);
+    height: var(--pd-sys-icon-size16);
+    layout-alignment: content end center 0;
+    icon-name: "arrow-down-symbolic";
 }
