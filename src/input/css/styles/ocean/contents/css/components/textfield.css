@@ -39,13 +39,13 @@
     --pd-comp-textfield-focus-ring: 2px solid var(--pd-ref-color-focus-ring);
 
     --pd-comp-spinbox-container-spacing-horizontal: var(--pd-ref-spacing04);
-    /* Union::Icon picks the largest theme icon that fits the indicator rect,
-     * so the indicator has to be 16x16 for the icon to render at 16x16. The
-     * Penpot buttons are larger (40x40 stepper, 28x20 spinner) but the engine
-     * ties icon size to the indicator size. */
-    --pd-comp-spinbox-indicator-size: var(--pd-ref-spacing16);
+    /* Union::Icon fits the glyph to both the indicator width and height, so
+     * a 16px-wide indicator keeps a 16x16 glyph while the button stays as
+     * tall as the field (stepper) or half of it (spinner). */
+    --pd-comp-spinbox-indicator-width: var(--pd-ref-spacing16);
+    --pd-comp-spinbox-indicator-height: var(--pd-ref-spacing40);
     --pd-comp-spinbox-spinner-width: var(--pd-ref-spacing16);
-    --pd-comp-spinbox-spinner-height: var(--pd-ref-spacing16);
+    --pd-comp-spinbox-spinner-height: var(--pd-ref-spacing20);
     --pd-comp-spinbox-indicator-radius: var(--pd-sys-corner-radius);
     --pd-comp-spinbox-indicator-color: var(--pd-ref-color-neutral50);
     --pd-comp-spinbox-indicator-hovered-container-color: var(--pd-ref-color-neutral95);
@@ -134,8 +134,8 @@ doublespinbox
 spinbox indicator,
 doublespinbox indicator
 {
-    width: var(--pd-comp-spinbox-indicator-size);
-    height: var(--pd-comp-spinbox-indicator-size);
+    width: var(--pd-comp-spinbox-indicator-width);
+    height: var(--pd-comp-spinbox-indicator-height);
     border-radius: var(--pd-comp-spinbox-indicator-radius);
     background-color: transparent;
     color: var(--pd-comp-spinbox-indicator-color);
