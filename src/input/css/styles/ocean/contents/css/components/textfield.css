@@ -39,10 +39,11 @@
     --pd-comp-textfield-focus-ring: 2px solid var(--pd-ref-color-focus-ring);
 
     --pd-comp-spinbox-container-spacing-horizontal: var(--pd-ref-spacing04);
-    /* Union::Icon fits the glyph to both the indicator width and height, so
-     * a 16px-wide indicator keeps a 16x16 glyph while the button stays as
-     * tall as the field (stepper) or half of it (spinner). */
-    --pd-comp-spinbox-indicator-width: var(--pd-ref-spacing16);
+    /* Union::Icon fits the glyph to the indicator rect. The stepper button is
+     * 40x40, so its glyph is the largest icon that fits (~24px) until the +/-
+     * icons exist only at 16px. The spinner stays 16 wide, which keeps its
+     * glyph at 16 while two 20px-high buttons fill the 40px column. */
+    --pd-comp-spinbox-indicator-width: var(--pd-ref-spacing40);
     --pd-comp-spinbox-indicator-height: var(--pd-ref-spacing40);
     --pd-comp-spinbox-spinner-width: var(--pd-ref-spacing16);
     --pd-comp-spinbox-spinner-height: var(--pd-ref-spacing20);
