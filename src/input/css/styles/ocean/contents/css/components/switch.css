@@ -34,7 +34,13 @@ switchdelegate
     spacing: var(--pd-comp-switch-spacing);
 }
 
-Track {
+/*
+ * Scope Track/Handle to switches: bare element selectors match every Track or
+ * Handle in the style, which leaked the 20px handle size onto scrollbar and
+ * slider handles.
+ */
+switch Track,
+switchdelegate Track {
     width: var(--pd-comp-switch-indicator-width);
     height: var(--pd-comp-switch-indicator-height);
     layout-alignment: content start center -1;
@@ -43,7 +49,8 @@ Track {
     background-color: var(--pd-comp-switch-indicator-container-color);
 }
 
-Handle {
+switch Handle,
+switchdelegate Handle {
     width: var(--pd-comp-switch-handle-width);
     height: var(--pd-comp-switch-handle-height);
     border-radius: var(--pd-comp-switch-handle-radius);
