@@ -184,6 +184,11 @@ spinbox.constrained,
 doublespinbox.constrained
 {
     layout-alignment: item start fill 0;
+    /* Penpot puts the value at 12px from the leading edge of a 292px content
+     * area, so keep it start-aligned with that padding. Padding shifts only
+     * the content container; the trailing chevron column stays at the edge. */
+    text-alignment: content start center 0;
+    padding-left: var(--pd-ref-spacing12);
 }
 
 spinbox.constrained indicator,
