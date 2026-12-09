@@ -79,7 +79,7 @@ popup
     border: var(--pd-comp-menu-border);
     color: var(--pd-comp-menu-color);
     box-shadow: var(--pd-comp-menu-shadow);
-    padding: var(--pd-comp-menu-padding) 0px;
+    padding: 0px var(--pd-comp-menu-padding);
     margin: var(--pd-comp-menu-shadow-size);
 
     &:disabled {
@@ -121,12 +121,13 @@ dialogbuttonbox
 menuitem
 {
     height: var(--pd-comp-menuitem-height);
-    padding: var(--pd-comp-menuitem-padding-vertical) var(--pd-comp-menuitem-padding-horizontal);
+    /* Union's two-value shorthand is horizontal then vertical. */
+    padding: var(--pd-comp-menuitem-padding-horizontal) var(--pd-comp-menuitem-padding-vertical);
     /* Paint inset: horizontal only. QtWidgets also subtracts the inset from
      * the content rect before applying padding, so a vertical inset would
      * de-center the label (8px padding + 1px inset per side no longer fits the
      * 36px row). */
-    inset: 0px var(--pd-comp-menuitem-inset-horizontal);
+    inset: var(--pd-comp-menuitem-inset-horizontal) 0px;
     spacing: var(--pd-comp-menuitem-spacing);
     border-radius: var(--pd-comp-menuitem-radius);
 
@@ -145,7 +146,7 @@ menuitem
      * it to the End bucket so it hugs the row's right edge; in the Start
      * bucket it butts against the label instead. */
     shortcuttext {
-        padding: 1px var(--pd-ref-spacing04);
+        padding: var(--pd-ref-spacing04) 1px;
         border: var(--pd-comp-menuitem-shortcut-border);
         border-radius: var(--pd-ref-spacing04);
         color: var(--pd-comp-menuitem-shortcut-color);
@@ -197,7 +198,7 @@ menubar
 menubaritem
 {
     height: var(--pd-comp-menuitem-height);
-    padding: var(--pd-comp-menuitem-padding-vertical) var(--pd-comp-menuitem-padding-horizontal);
+    padding: var(--pd-comp-menuitem-padding-horizontal) var(--pd-comp-menuitem-padding-vertical);
     border-radius: var(--pd-comp-menuitem-radius);
 
     color: var(--pd-comp-menuitem-label-color);
@@ -227,8 +228,9 @@ menu toolbutton,
 popup toolbutton
 {
     height: var(--pd-comp-menuitem-height);
-    padding: var(--pd-comp-menuitem-padding-vertical) var(--pd-comp-menuitem-padding-horizontal);
-    inset: 0px var(--pd-comp-menuitem-inset-horizontal);
+    /* Union's two-value shorthand is horizontal then vertical. */
+    padding: var(--pd-comp-menuitem-padding-horizontal) var(--pd-comp-menuitem-padding-vertical);
+    inset: var(--pd-comp-menuitem-inset-horizontal) 0px;
     border-radius: var(--pd-comp-menuitem-radius);
     background-color: transparent;
     border: none;

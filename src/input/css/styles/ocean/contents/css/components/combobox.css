@@ -143,7 +143,7 @@ combobox.flat
 
 popup.combobox
 {
-    padding: var(--pd-comp-menu-padding) 0px;
+    padding: 0px var(--pd-comp-menu-padding);
     background-color: var(--pd-comp-combobox-popup-background);
     border: var(--pd-comp-combobox-popup-border);
     border-radius: var(--pd-comp-menu-radius);
@@ -157,8 +157,9 @@ popup.combobox itemdelegate,
 popup.combobox itemviewitem
 {
     height: var(--pd-comp-menuitem-height);
-    padding: var(--pd-comp-menuitem-padding-vertical) var(--pd-comp-menuitem-padding-horizontal);
-    inset: var(--pd-comp-menuitem-inset-vertical) var(--pd-comp-menuitem-inset-horizontal);
+    /* Union's two-value shorthand is horizontal then vertical. */
+    padding: var(--pd-comp-menuitem-padding-horizontal) var(--pd-comp-menuitem-padding-vertical);
+    inset: var(--pd-comp-menuitem-inset-horizontal) 0px;
     spacing: var(--pd-comp-menuitem-spacing);
     border-radius: var(--pd-comp-menuitem-radius);
 

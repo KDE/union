@@ -22,7 +22,7 @@
     --pd-comp-itemdelegate-spacing: var(--pd-ref-spacing08);
     --pd-comp-itemdelegate-inset-list-vertical: var(--pd-ref-spacing02);
     --pd-comp-itemdelegate-inset-list-horizontal: var(--pd-ref-spacing16);
-    --pd-comp-itemdelegate-inset-list-padding-horizontal: var(--pd-ref-spacing24);
+    --pd-comp-itemdelegate-inset-list-padding-horizontal: var(--pd-ref-spacing12);
 
     --pd-comp-itemdelegate-container-color: transparent;
     --pd-comp-itemdelegate-label-color: var(--pd-sys-color-on-background);
@@ -39,7 +39,8 @@ switchdelegate
 {
     width: var(--pd-comp-itemdelegate-container-width);
     height: var(--pd-comp-itemdelegate-container-height);
-    padding: var(--pd-comp-itemdelegate-padding-vertical) var(--pd-comp-itemdelegate-padding-horizontal);
+    /* Union's two-value shorthand is horizontal then vertical. */
+    padding: var(--pd-comp-itemdelegate-padding-horizontal) var(--pd-comp-itemdelegate-padding-vertical);
     spacing: var(--pd-comp-itemdelegate-spacing);
     border-radius: var(--pd-comp-itemdelegate-radius);
 
@@ -58,33 +59,13 @@ switchdelegate
     text-wrap-mode: no-wrap;
     text-elide: right;
 
-    &:hovered,
-    &:pressed {
-        background-color: var(--pd-comp-itemdelegate-hovered-container-color);
-    }
-
-    /* "Current" item (Penpot Current=true). Hovering it keeps neutral98. */
-    &:highlighted,
-    &:checked {
-        background-color: var(--pd-comp-itemdelegate-current-container-color);
-    }
-
-    &:highlighted:visual-focus,
-    &:checked:visual-focus {
-        background-color: var(--pd-comp-itemdelegate-current-focused-container-color);
-    }
-
-    &:disabled {
-        background-color: var(--pd-comp-itemdelegate-container-color);
-        color: var(--pd-comp-itemdelegate-disabled-label-color);
-    }
-
     /*
      * Rows inside a list or table, e.g. a sidebar. The list itself cannot be
-     * padded, so side separation lives on the items. Inset only shrinks the
-     * highlight while content follows padding, so the horizontal padding
-     * covers inset plus gap. Keep these nested: flat `element.hint` selectors
-     * do not match.
+     * padded, so side separation lives on the items. Union lays content out at
+     * the background rect (widget minus inset) minus padding, so the 16px
+     * inset and the design's 12px inner gap compose to 28px from the edge;
+     * 24px padding would instead place content 40px out. Keep these nested:
+     * flat `element.hint` selectors do not match.
      */
     &.inside-list,
     &.inside-table
@@ -105,17 +86,57 @@ switchdelegate
     }
 }
 
+/* Flat state rules: nested `&:state` selectors do not merge reliably in the
+ * Union CSS engine, so states are duplicated as standalone rules. */
+itemdelegate:hovered,
+itemdelegate:pressed,
+checkdelegate:hovered,
+checkdelegate:pressed,
+radiodelegate:hovered,
+radiodelegate:pressed,
+switchdelegate:hovered,
+switchdelegate:pressed
+{
+    background-color: var(--pd-comp-itemdelegate-hovered-container-color);
+}
+
+/* "Current" item (Penpot Current=true). Hovering it keeps neutral98. */
+itemdelegate:highlighted,
+itemdelegate:checked,
+checkdelegate:highlighted,
+radiodelegate:highlighted,
+switchdelegate:highlighted
+{
+    background-color: var(--pd-comp-itemdelegate-current-container-color);
+}
+
+itemdelegate:highlighted:visual-focus,
+itemdelegate:checked:visual-focus
+{
+    background-color: var(--pd-comp-itemdelegate-current-focused-container-color);
+}
+
+itemdelegate:disabled,
+checkdelegate:disabled,
+radiodelegate:disabled,
+switchdelegate:disabled
+{
+    background-color: var(--pd-comp-itemdelegate-container-color);
+    color: var(--pd-comp-itemdelegate-disabled-label-color);
+}
+
 /* Check/radio/switch delegates: the indicator is the state, not the row
  * background. */
-checkdelegate,
-radiodelegate,
-switchdelegate
+checkdelegate:checked,
+radiodelegate:checked,
+switchdelegate:checked
 {
-    &:checked {
-        background-color: var(--pd-comp-itemdelegate-container-color);
+    background-color: var(--pd-comp-itemdelegate-container-color);
+}
 
-        &:hovered {
-            background-color: var(--pd-comp-itemdelegate-hovered-container-color);
-        }
-    }
+checkdelegate:checked:hovered,
+radiodelegate:checked:hovered,
+switchdelegate:checked:hovered
+{
+    background-color: var(--pd-comp-itemdelegate-hovered-container-color);
 }

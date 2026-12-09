@@ -1,0 +1,103 @@
+/*
+ * SPDX-License-Identifier: BSD-2-Clause
+ * SPDX-FileCopyrightText: 2026 Ocean VDG
+ */
+
+/*
+ * Navigation bars, e.g. Kirigami NavigationTabBar used for header/footer
+ * navigation. Penpot: "- Application navigation".
+ *
+ * Every value below resolves from a declared Ocean token. The composed
+ * sidebar on the Penpot page is white; the gray around the primitive
+ * gallery is only the canvas.
+ */
+
+:root
+{
+    --pd-comp-navigationtabbar-background: var(--pd-sys-color-surface-container-lowest);
+    --pd-comp-navigationtabbar-border: var(--pd-ref-stroke-width-regular) solid var(--pd-sys-color-outline-variant);
+
+    --pd-comp-navigationtabbutton-height: var(--pd-ref-spacing40);
+    --pd-comp-navigationtabbutton-padding-horizontal: var(--pd-ref-spacing12);
+    --pd-comp-navigationtabbutton-padding-vertical: var(--pd-ref-spacing08);
+    --pd-comp-navigationtabbutton-inset: var(--pd-ref-spacing02);
+    --pd-comp-navigationtabbutton-spacing: var(--pd-ref-spacing08);
+    --pd-comp-navigationtabbutton-radius: var(--pd-sys-corner-radius);
+    --pd-comp-navigationtabbutton-icon-size: var(--pd-sys-icon-size16);
+
+    --pd-comp-navigationtabbutton-label-color: var(--pd-sys-color-on-background);
+    --pd-comp-navigationtabbutton-hovered-container-color: var(--pd-ref-color-neutral96);
+    --pd-comp-navigationtabbutton-current-container-color: var(--pd-ref-color-neutral98);
+    --pd-comp-navigationtabbutton-current-focused-container-color: var(--pd-ref-color-neutralvariant98);
+    --pd-comp-navigationtabbutton-disabled-label-color: var(--pd-ref-color-neutral70);
+
+    --pd-comp-navigationtabbutton-text-under-icon-height: var(--pd-ref-spacing64);
+}
+
+navigationtabbar
+{
+    background-color: var(--pd-comp-navigationtabbar-background);
+}
+
+navigationtabbar.header
+{
+    border-bottom: var(--pd-comp-navigationtabbar-border);
+}
+
+navigationtabbar.footer
+{
+    border-top: var(--pd-comp-navigationtabbar-border);
+}
+
+navigationtabbutton
+{
+    height: var(--pd-comp-navigationtabbutton-height);
+    /* Union's two-value shorthand is horizontal then vertical, not the CSS
+     * standard's vertical then horizontal. */
+    padding: var(--pd-comp-navigationtabbutton-padding-horizontal) var(--pd-comp-navigationtabbutton-padding-vertical);
+    inset: var(--pd-comp-navigationtabbutton-inset);
+    spacing: var(--pd-comp-navigationtabbutton-spacing);
+    border-radius: var(--pd-comp-navigationtabbutton-radius);
+
+    background-color: transparent;
+    border: none;
+    color: var(--pd-comp-navigationtabbutton-label-color);
+
+    font-size: var(--pd-ref-font-size-text-md);
+    font-weight: var(--pd-ref-font-weight-semibold);
+    icon-size: var(--pd-comp-navigationtabbutton-icon-size);
+
+    layout-alignment: content fill fill 0;
+    icon-alignment-horizontal: start;
+    text-alignment-horizontal: start;
+}
+
+navigationtabbutton[display="text-under-icon"],
+navigationtabbutton[display="text-below-icon"]
+{
+    height: var(--pd-comp-navigationtabbutton-text-under-icon-height);
+    font-size: var(--pd-ref-font-size-text-xs);
+    icon-alignment: content center stack-center 0;
+    text-alignment: content center stack-center 1;
+}
+
+navigationtabbutton:hovered,
+navigationtabbutton:pressed
+{
+    background-color: var(--pd-comp-navigationtabbutton-hovered-container-color);
+}
+
+navigationtabbutton:checked
+{
+    background-color: var(--pd-comp-navigationtabbutton-current-container-color);
+}
+
+navigationtabbutton:checked:visual-focus
+{
+    background-color: var(--pd-comp-navigationtabbutton-current-focused-container-color);
+}
+
+navigationtabbutton:disabled
+{
+    color: var(--pd-comp-navigationtabbutton-disabled-label-color);
+}
