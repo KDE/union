@@ -22,7 +22,7 @@
     --pd-comp-itemdelegate-spacing: var(--pd-ref-spacing08);
     --pd-comp-itemdelegate-inset-list-vertical: var(--pd-ref-spacing02);
     --pd-comp-itemdelegate-inset-list-horizontal: var(--pd-ref-spacing16);
-    --pd-comp-itemdelegate-inset-list-padding-horizontal: var(--pd-ref-spacing12);
+    --pd-comp-itemdelegate-inset-list-padding-horizontal: var(--pd-ref-spacing24);
 
     --pd-comp-itemdelegate-container-color: transparent;
     --pd-comp-itemdelegate-label-color: var(--pd-sys-color-on-background);
@@ -61,11 +61,11 @@ switchdelegate
 
     /*
      * Rows inside a list or table, e.g. a sidebar. The list itself cannot be
-     * padded, so side separation lives on the items. Union lays content out at
-     * the background rect (widget minus inset) minus padding, so the 16px
-     * inset and the design's 12px inner gap compose to 28px from the edge;
-     * 24px padding would instead place content 40px out. Keep these nested:
-     * flat `element.hint` selectors do not match.
+     * padded, so side separation lives on the items. In the QML output the
+     * content follows padding while the pill follows inset independently, so
+     * horizontal padding must exceed the 16px inset or content spills outside
+     * the pill; 24px leaves an 8px gap inside it. Keep these nested: flat
+     * `element.hint` selectors do not match.
      */
     &.inside-list,
     &.inside-table
