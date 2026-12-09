@@ -4,152 +4,193 @@
  */
 
 /*
- * Table and item views, e.g. Dolphin. Row geometry is app-driven (column
- * widths and icon sizes), so only colour and text behaviour are set here.
+ * Table and item views. Penpot: "- Tables" / "Table header cell", "Table
+ * cell".
+ *
+ * QtWidgets item-view rows receive paint properties only: layout properties
+ * (padding, inset, width, height, outline) have been linked to crashes in a
+ * few applications. Metrics live on the QML delegates instead.
  */
 
 :root
 {
+    --pd-comp-tablehairline-color: var(--pd-ref-color-neutral95);
+
     --pd-comp-itemview-border-radius: var(--pd-sys-corner-radius);
-    --pd-comp-itemview-container-color: transparent;
-    --pd-comp-itemview-label-color: var(--pd-ref-color-neutral30);
-    --pd-comp-itemview-inside-list-padding: var(--pd-ref-spacing08);
-    --pd-comp-itemview-alternating-background: var(--pd-ref-color-neutral98);
-    --pd-comp-itemview-hovered-background: var(--pd-ref-color-neutral92);
-    --pd-comp-itemview-hovered-label-color: var(--pd-ref-color-neutral20);
-    --pd-comp-itemview-selected-background: var(--pd-ref-color-neutral92);
-    --pd-comp-itemview-selected-label-color: var(--pd-ref-color-neutral20);
+    --pd-comp-itemview-container-color: var(--pd-sys-color-surface-container-lowest);
+    --pd-comp-itemview-label-color: var(--pd-ref-color-neutral10);
+    --pd-comp-itemview-secondary-label-color: var(--pd-ref-color-neutral50);
+    --pd-comp-itemview-alternating-background: var(--pd-ref-color-neutral95);
+    --pd-comp-itemview-hovered-background: var(--pd-ref-color-neutral98);
+    --pd-comp-itemview-hovered-label-color: var(--pd-ref-color-neutral10);
+    --pd-comp-itemview-selected-background: var(--pd-ref-color-primary95);
+    --pd-comp-itemview-selected-label-color: var(--pd-ref-color-primary30);
     --pd-comp-itemview-focused-outline: 2px solid var(--pd-ref-color-primary50);
+    --pd-comp-itemview-disabled-label-color: var(--pd-ref-color-neutral70);
 
     --pd-comp-headerview-height: 44px;
-    --pd-comp-headerview-padding: var(--pd-ref-spacing24) var(--pd-ref-spacing12);
+    --pd-comp-headerview-padding-horizontal: var(--pd-ref-spacing24);
+    --pd-comp-headerview-padding-vertical: var(--pd-ref-spacing12);
     --pd-comp-headerview-background: var(--pd-ref-color-neutral98);
     --pd-comp-headerview-label-color: var(--pd-ref-color-neutral50);
-    --pd-comp-headerview-border-color: var(--pd-ref-color-neutral80);
+
+    --pd-comp-tablecell-height: 52px;
+    --pd-comp-tablecell-padding-horizontal: var(--pd-ref-spacing24);
+    --pd-comp-tablecell-padding-vertical: var(--pd-ref-spacing16);
+    --pd-comp-tablecell-spacing: var(--pd-ref-spacing12);
 
     --pd-comp-treeview-indicator-size: var(--pd-sys-icon-size16);
     --pd-comp-treeview-indicator-color: var(--pd-ref-color-neutral30);
     --pd-comp-treeview-indentation-width: var(--pd-ref-spacing24);
+
+    /* No token or color function exists for a 15% tint of primary50. */
+    --pd-comp-selectionrectangle-border: var(--pd-ref-stroke-width-regular) solid var(--pd-ref-color-primary50);
+    --pd-comp-selectionrectangle-background: rgba(65, 114, 222, 0.15);
 }
 
-itemviewitem,
-tableviewdelegate,
-treeviewdelegate
+/*
+ * QtWidgets item-view rows: paint properties only (see the file comment).
+ */
+itemviewitem
 {
     border-radius: var(--pd-comp-itemview-border-radius);
-
     background-color: var(--pd-comp-itemview-container-color);
     color: var(--pd-comp-itemview-label-color);
     border: none;
 
     text-wrap-mode: wrap;
-    /* Cells must elide: Union defaults to no elision and paints overlong
-     * text into the neighbouring column. */
     text-elide: right;
+}
 
-    /* Union sets the inside-list hint for plain list rows (QListView, file
-     * dialog sidebars, Dolphin's list mode). Tree and table cells stay
-     * untouched: their geometry is view-driven.
-     *
-     * Sidebar-style rows follow the application navigation colours (hover
-     * neutral96, current neutral98, current focused neutralvariant98) instead
-     * of the denser view colours above. */
-    &.inside-list
-    {
-        padding: var(--pd-comp-itemview-inside-list-padding);
+itemviewitem.alternating-colors
+{
+    background-color: var(--pd-comp-itemview-alternating-background);
+}
 
-        &:hovered
-        {
-            background-color: var(--pd-ref-color-neutral96);
-        }
+itemviewitem:hovered
+{
+    background-color: var(--pd-comp-itemview-hovered-background);
+    color: var(--pd-comp-itemview-hovered-label-color);
+}
 
-        &:highlighted,
-        &.selected
-        {
-            background-color: var(--pd-ref-color-neutral98);
-        }
+itemviewitem:highlighted,
+itemviewitem.selected
+{
+    background-color: var(--pd-comp-itemview-selected-background);
+    color: var(--pd-comp-itemview-selected-label-color);
+}
 
-        &:highlighted:visual-focus,
-        &.selected:visual-focus
-        {
-            background-color: var(--pd-ref-color-neutralvariant98);
-        }
+itemviewitem:disabled
+{
+    color: var(--pd-comp-itemview-disabled-label-color);
+}
 
-        /* The navigation design has no outline; focus is a background state. */
-        &:visual-focus,
-        &:active-focus
-        {
-            outline: none;
-        }
-    }
+/*
+ * QML delegates carry the metrics. Union's two-value shorthand is horizontal
+ * then vertical.
+ */
+tableviewdelegate,
+treeviewdelegate
+{
+    height: var(--pd-comp-tablecell-height);
+    padding: var(--pd-comp-tablecell-padding-horizontal) var(--pd-comp-tablecell-padding-vertical);
+    spacing: var(--pd-comp-tablecell-spacing);
 
-    &.alternating-colors
-    {
-        background-color: var(--pd-comp-itemview-alternating-background);
-    }
+    background-color: var(--pd-comp-itemview-container-color);
+    border: none;
+    border-bottom: var(--pd-ref-stroke-width-regular) solid var(--pd-comp-tablehairline-color);
 
-    &:hovered
-    {
-        background-color: var(--pd-comp-itemview-hovered-background);
-        color: var(--pd-comp-itemview-hovered-label-color);
-    }
+    color: var(--pd-comp-itemview-secondary-label-color);
+    font-size: var(--pd-ref-font-size-text-sm);
+    font-weight: var(--pd-ref-font-weight-regular);
+    icon-size: var(--pd-sys-icon-size16);
 
-    &:highlighted,
-    &.selected
-    {
-        background-color: var(--pd-comp-itemview-selected-background);
-        color: var(--pd-comp-itemview-selected-label-color);
-    }
+    layout-alignment: content fill center 0;
+    icon-alignment: content start center 1;
+    text-alignment: content fill center 2;
 
-    &:visual-focus,
-    &:active-focus
-    {
-        outline: var(--pd-comp-itemview-focused-outline);
-    }
+    text-wrap-mode: no-wrap;
+    text-elide: right;
+}
 
-    &:disabled {
-        color: var(--pd-comp-button-disabled-label-color);
-    }
+tableviewdelegate.alternating-colors,
+treeviewdelegate.alternating-colors
+{
+    background-color: var(--pd-comp-itemview-alternating-background);
+}
+
+tableviewdelegate:hovered,
+treeviewdelegate:hovered
+{
+    background-color: var(--pd-comp-itemview-hovered-background);
+    color: var(--pd-comp-itemview-hovered-label-color);
+}
+
+tableviewdelegate:highlighted,
+treeviewdelegate:highlighted,
+tableviewdelegate.selected,
+treeviewdelegate.selected
+{
+    background-color: var(--pd-comp-itemview-selected-background);
+    color: var(--pd-comp-itemview-selected-label-color);
+}
+
+tableviewdelegate:visual-focus,
+treeviewdelegate:visual-focus
+{
+    outline: var(--pd-comp-itemview-focused-outline);
+}
+
+tableviewdelegate:disabled,
+treeviewdelegate:disabled
+{
+    color: var(--pd-comp-itemview-disabled-label-color);
+}
+
+headerview
+{
+    background-color: var(--pd-comp-headerview-background);
 }
 
 headerviewdelegate
 {
     height: var(--pd-comp-headerview-height);
-    padding: var(--pd-comp-headerview-padding);
+    padding: var(--pd-comp-headerview-padding-horizontal) var(--pd-comp-headerview-padding-vertical);
 
     background-color: var(--pd-comp-headerview-background);
-    /* Color only: setting a font here mis-sizes QtWidgets headers, which
-     * measure their text with the app font. */
     color: var(--pd-comp-headerview-label-color);
-    /* neutral95 is invisible against neutral98, so the hairline needs the
-     * stronger neutral80. */
-    border-bottom: 1px solid var(--pd-comp-headerview-border-color);
-    border-right: 1px solid var(--pd-comp-headerview-border-color);
+    border: none;
+    border-bottom: var(--pd-ref-stroke-width-regular) solid var(--pd-comp-tablehairline-color);
 
+    font-size: var(--pd-ref-font-size-text-xs);
+    font-weight: var(--pd-ref-font-weight-medium);
+    icon-size: var(--pd-sys-icon-size16);
     text-wrap-mode: no-wrap;
-    /* NOTE: Union's QtWidgets output currently ignores ElideRight (Left and
-     * Middle do work); kept as right for parity with Breeze. */
     text-elide: right;
 }
 
-treeviewdelegate
+treeviewdelegate indicator
 {
-    & > indicator
-    {
-        width: var(--pd-comp-treeview-indicator-size);
-        height: var(--pd-comp-treeview-indicator-size);
-        layout-alignment: item start center 1;
-        color: var(--pd-comp-treeview-indicator-color);
-        icon-name: "arrow-right-symbolic";
-    }
+    width: var(--pd-comp-treeview-indicator-size);
+    height: var(--pd-comp-treeview-indicator-size);
+    layout-alignment: item start center 1;
+    color: var(--pd-comp-treeview-indicator-color);
+    icon-name: "arrow-right-symbolic";
+}
 
-    &.expanded > indicator
-    {
-        icon-name: "arrow-down-symbolic";
-    }
+treeviewdelegate.expanded indicator
+{
+    icon-name: "arrow-down-symbolic";
+}
 
-    & > indentation
-    {
-        width: var(--pd-comp-treeview-indentation-width);
-    }
+treeviewdelegate indentation
+{
+    width: var(--pd-comp-treeview-indentation-width);
+}
+
+selectionrectangle
+{
+    border: var(--pd-comp-selectionrectangle-border);
+    border-radius: var(--pd-sys-corner-radius);
+    background-color: var(--pd-comp-selectionrectangle-background);
 }
