@@ -13,7 +13,7 @@
 using namespace Union::Widgets;
 using namespace Union::Properties;
 
-void WidgetsLayouter::update(AbstractElement *parent)
+void WidgetsLayouter::update(AbstractElement *parent, const QRectF &rect)
 {
     QList<SharedLayouter::LayoutItem> items;
 
@@ -22,7 +22,7 @@ void WidgetsLayouter::update(AbstractElement *parent)
     }
 
     // Setup the container rectangle
-    const QRectF availableSpace = parent->rect();
+    const QRectF availableSpace = rect.isNull() ? parent->rect() : rect;
     // Prepare all subelements
     const auto subElements = parent->childElements();
     for (const auto &subElement : subElements) {
@@ -186,7 +186,7 @@ void WidgetsLayouter::update(AbstractElement *parent)
         }
     }
 
-    layout.size = parent->rect().size();
+    layout.size = availableSpace.size();
     layout.spacing = parent->propertyWrapper().spacing();
     layout.padding = parent->propertyWrapper().padding();
     layout.inset = parent->propertyWrapper().inset();
@@ -201,7 +201,7 @@ void WidgetsLayouter::update(AbstractElement *parent)
                     continue;
                 }
                 auto positionInParent = item.position;
-                auto mapped = positionInParent + parent->rect().topLeft();
+                auto mapped = positionInParent + availableSpace.topLeft();
                 auto newRect = abstractElement->rect();
                 newRect.setX(std::round(mapped.x()));
                 newRect.setY(std::round(mapped.y()));

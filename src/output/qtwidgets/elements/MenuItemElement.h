@@ -16,7 +16,7 @@ class MenuItemElement : public AbstractElement
     Q_OBJECT
 
 public:
-    MenuItemElement(const UnionStyle *style, QWidget *widget);
+    MenuItemElement(const UnionStyle *style, QWidget *widget, bool hasCheckableItems = false);
 
     void update(const QStyleOption *option) override;
     bool draw(const QStyleOption *option, QPainter *painter, DrawVariant what = std::nullopt) const override;
@@ -36,6 +36,7 @@ private:
     bool m_hasRadioButton = false;
     bool m_hasText = false;
     bool m_hasIcon = false;
+    bool m_hasCheckableItems = false;
     QString m_shortcutText;
     QIcon m_subMenuArrow;
 };

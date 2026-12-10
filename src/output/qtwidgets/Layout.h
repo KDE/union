@@ -15,7 +15,7 @@ class AbstractElement;
 class WidgetsLayouter
 {
 public:
-    void update(AbstractElement *parent);
+    void update(AbstractElement *parent, const QRectF &rect = QRectF());
 };
 }
 }

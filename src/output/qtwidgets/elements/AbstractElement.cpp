@@ -201,15 +201,6 @@ void AbstractElement::update(const QStyleOption *option)
     }
 }
 
-void AbstractElement::layout()
-{
-    if (m_flags.testFlag(AbstractElementFlag::SubElement)) {
-        return;
-    }
-
-    m_layout.update(this);
-}
-
 bool AbstractElement::draw([[maybe_unused]] const QStyleOption *option, [[maybe_unused]] QPainter *painter, [[maybe_unused]] DrawVariant what) const
 {
     return false;
@@ -362,7 +353,7 @@ Union::Element::States AbstractElement::states(const QStyleOption *option) const
     return states;
 }
 
-const Layout &AbstractElement::layout() const
+const WidgetsLayouter &AbstractElement::layout() const
 {
     return m_layout;
 }
@@ -373,9 +364,5 @@ void AbstractElement::doLayout()
         return;
     }
 
-    m_layout.layout(this);
-
-    for (const auto &child : std::as_const(m_childElements)) {
-        child->setRect(UnionStyle::visualRect(m_direction, m_rect, m_layout.m_layoutMap.value(child).rect));
-    }
+    m_layout.update(this);
 }

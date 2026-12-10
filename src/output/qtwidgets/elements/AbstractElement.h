@@ -174,7 +174,7 @@ protected:
 
     virtual Union::Element::States states(const QStyleOption *option) const;
 
-    const Layout &layout() const;
+    const WidgetsLayouter &layout() const;
     virtual void doLayout();
 
 private:
