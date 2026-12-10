@@ -10,7 +10,6 @@
 
 #include <ElementQuery.h>
 
-#include "ElementCache.h"
 #include "Layout.h"
 #include "StyleGroupWrapper.h"
 #include "StyleUtils.h"

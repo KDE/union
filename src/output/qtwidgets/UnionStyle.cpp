@@ -15,7 +15,6 @@
 
 #include <StyleRegistry.h>
 
-#include "ElementCache.h"
 #include "SharedNames.h"
 #include "StyleUtils.h"
 #include "UnionGraphicsEffect.h"

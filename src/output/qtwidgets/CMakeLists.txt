@@ -51,7 +51,6 @@ target_sources(UnionWidgetsStyle PRIVATE
         elements/SplitterElement.cpp
         elements/StatusBarElement.cpp
         elements/TabElement.cpp
-        # elements/TabCloseButtonElement.cpp
         elements/TabBarElement.cpp
         elements/TabElement.cpp
         elements/TabWidgetElement.cpp
@@ -60,8 +59,6 @@ target_sources(UnionWidgetsStyle PRIVATE
         elements/ToolBoxTabElement.cpp
         elements/ToolButtonElement.cpp
         elements/ToolTipElement.cpp
-        # elements/WidgetElement.cpp
-        # elements/IndicatorElement.cpp
         elements/BranchElement.cpp
 
         elements/IconSubElement.cpp
@@ -112,7 +109,6 @@ target_sources(UnionWidgetsStyle PUBLIC
         elements/SplitterElement.h
         elements/StatusBarElement.h
         elements/TabElement.h
-        # elements/TabCloseButtonElement.h
         elements/TabBarElement.h
         elements/TabElement.h
         elements/TabWidgetElement.h
@@ -121,8 +117,6 @@ target_sources(UnionWidgetsStyle PUBLIC
         elements/ToolBoxTabElement.h
         elements/ToolButtonElement.h
         elements/ToolTipElement.h
-        # elements/WidgetElement.h
-        # elements/IndicatorElement.h
         elements/BranchElement.h
 
         elements/IconSubElement.h
