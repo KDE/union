@@ -208,7 +208,7 @@ tabbutton.immutable
 
     &:checked
     {
-        background-color: var(--highlight-hover-color);
+        background-color: var(--button-active-highlight-color);
         color: var(--button-active-text-color);
     }
 
@@ -291,20 +291,34 @@ tabbar {
 }
 
 tabwidget {
-    padding: var(--small-spacing);
+    padding: var(--large-spacing);
     border: 1px solid var(--window-border-color);
     border-radius: var(--corner-radius);
-    background-color: var(--view-background-color);
+    background-color: var(--window-background-color);
+
+    & > tabbar[direction] {
+        border: none;
+    }
+
     &[direction="top"] {
-        inset-top: 1px;
+        inset-top: -1px;
+        border-top-left-radius: 0px;
     }
     &[direction="bottom"] {
-        inset-bottom: 1px;
+        inset-bottom: -1px;
+        border-bottom-left-radius: 0px;
     }
     &[direction="left"] {
-        inset-left: 1px;
+        inset-left: -1px;
+        border-top-left-radius: 0px;
     }
     &[direction="right"] {
-        inset-right: 1px;
+        inset-right: -1px;
+        border-top-right-radius: 0px;
+    }
+
+    &.without-tabbar {
+        inset: 0px;
+        border-radius: var(--corner-radius);
     }
 }
