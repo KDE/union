@@ -16,7 +16,12 @@ static TypeMapping::Registration spinboxRegistration{[] {
                                          QStyle::PE_IndicatorSpinUp,
                                          QStyle::PE_IndicatorSpinMinus,
                                          QStyle::PE_IndicatorSpinDown>();
-    TypeMapping::registerFallbackElement<SpinBoxElement, QStyle::SubControl, QStyle::SC_SpinBoxUp, QStyle::SC_SpinBoxDown>();
+    TypeMapping::registerFallbackElement<SpinBoxElement,
+                                         QStyle::SubControl,
+                                         QStyle::SC_SpinBoxUp,
+                                         QStyle::SC_SpinBoxDown,
+                                         QStyle::SC_SpinBoxFrame,
+                                         QStyle::SC_SpinBoxEditField>();
     TypeMapping::registerFallbackElement<SpinBoxElement, QStyle::PixelMetric, QStyle::PM_SpinBoxFrameWidth>();
     TypeMapping::registerFallbackElement<SpinBoxElement, QStyle::ContentsType, QStyle::CT_SpinBox>();
 }};
@@ -103,7 +108,23 @@ bool SpinBoxElement::draw(const QStyleOption *option, QPainter *painter, DrawVar
     return handled;
 }
 
-std::optional<QRectF> SpinBoxElement::subControlRect(const QStyleOption *option, QStyle::SubControl subControl) const
+std::optional<QSizeF> SpinBoxElement::contentsSize(const QStyleOption *option, QSizeF contentsSizeFromStyle, QStyle::ContentsType contentsType) const
+{
+    if (contentsType != QStyle::CT_SpinBox) {
+        return contentsSizeFromStyle;
+    }
+    auto size = contentsSizeFromStyle;
+    if (m_hasButtons) {
+        auto topButton = subControlRect(option, QStyle::SC_SpinBoxUp).value_or(QRectF()).size();
+        auto bottomButton = subControlRect(option, QStyle::SC_SpinBoxDown).value_or(QRectF()).size();
+        const auto buttonWidth = topButton.expandedTo(bottomButton).width();
+        size.rwidth() += buttonWidth + propertyWrapper().spacing();
+    }
+
+    return size;
+}
+
+std::optional<QRectF> SpinBoxElement::subControlRect([[maybe_unused]] const QStyleOption *option, QStyle::SubControl subControl) const
 {
     switch (subControl) {
     case QStyle::SC_SpinBoxUp:
@@ -118,8 +139,12 @@ std::optional<QRectF> SpinBoxElement::subControlRect(const QStyleOption *option,
         } else {
             return QRectF();
         }
+    case QStyle::SC_SpinBoxFrame:
+        return rect();
+    case QStyle::SC_SpinBoxEditField:
+        return rect();
     default:
-        return style()->QCommonStyle::subControlRect(QStyle::CC_SpinBox, qstyleoption_cast<const QStyleOptionSpinBox *>(option), subControl, widget());
+        return std::nullopt;
     }
 }
 
