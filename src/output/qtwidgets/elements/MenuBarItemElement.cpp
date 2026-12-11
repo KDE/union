@@ -9,6 +9,11 @@
 using namespace Qt::StringLiterals;
 using namespace Union::Widgets;
 
+static TypeMapping::Registration menuBarItemRegistration{[] {
+    TypeMapping::registerFallbackElement<MenuBarItemElement, QStyle::ControlElement, QStyle::CE_MenuBarItem>();
+    TypeMapping::registerFallbackElement<MenuBarItemElement, QStyle::ContentsType, QStyle::CT_MenuBarItem>();
+}};
+
 MenuBarItemElement::MenuBarItemElement(const UnionStyle *style, QWidget *widget)
     : AbstractElement(style, widget)
 {

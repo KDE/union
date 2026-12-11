@@ -15,6 +15,7 @@ static TypeMapping::Registration toolboxRegistration{[] {
     TypeMapping::registerWidgetToElement<ToolBoxTabElement, QToolBox>();
     TypeMapping::
         registerFallbackElement<ToolBoxTabElement, QStyle::ControlElement, QStyle::CE_ToolBoxTabShape, QStyle::CE_ToolBoxTabLabel, QStyle::CE_ToolBoxTab>();
+    TypeMapping::registerFallbackElement<ToolBoxTabElement, QStyle::SubElement, QStyle::SE_ToolBoxTabContents>();
 }};
 
 ToolBoxTabElement::ToolBoxTabElement(const UnionStyle *style, QWidget *widget)

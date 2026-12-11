@@ -15,6 +15,12 @@ using namespace Union::Widgets;
 
 static TypeMapping::Registration toolButtonRegistration{[] {
     TypeMapping::registerWidgetToElement<ToolButtonElement, QToolButton>();
+    TypeMapping::registerFallbackElement<ToolButtonElement, QStyle::ComplexControl, QStyle::CC_ToolButton>();
+    TypeMapping::registerFallbackElement<ToolButtonElement, QStyle::ControlElement, QStyle::CE_ToolButtonLabel>();
+    TypeMapping::registerFallbackElement<ToolButtonElement, QStyle::PrimitiveElement, QStyle::PE_FrameButtonTool, QStyle::PE_PanelButtonTool>();
+    TypeMapping::registerFallbackElement<ToolButtonElement, QStyle::SubControl, QStyle::SC_ToolButton, QStyle::SC_ToolButtonMenu>();
+    TypeMapping::registerFallbackElement<ToolButtonElement, QStyle::ContentsType, QStyle::CT_ToolButton>();
+
 }};
 
 ToolButtonElement::ToolButtonElement(const UnionStyle *style, QWidget *widget)

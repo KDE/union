@@ -15,6 +15,18 @@ using namespace Union::Properties;
 
 static TypeMapping::Registration buttonRegistration{[] {
     TypeMapping::registerWidgetToElement<ButtonElement, QPushButton>();
+    TypeMapping::
+        registerFallbackElement<ButtonElement, QStyle::ControlElement, QStyle::CE_PushButtonBevel, QStyle::CE_PushButtonLabel, QStyle::CE_PushButton>();
+    TypeMapping::registerFallbackElement<ButtonElement,
+                                         QStyle::PrimitiveElement,
+                                         QStyle::PE_FrameButtonBevel,
+                                         QStyle::PE_FrameDefaultButton,
+                                         QStyle::PE_PanelButtonCommand,
+                                         QStyle::PE_PanelButtonBevel>();
+    TypeMapping::registerFallbackElement<ButtonElement, QStyle::SubElement, QStyle::SE_PushButtonBevel, QStyle::SE_PushButtonFocusRect>();
+    TypeMapping::
+        registerFallbackElement<ButtonElement, QStyle::PixelMetric, QStyle::PM_ButtonMargin, QStyle::PM_ButtonDefaultIndicator, QStyle::PM_ButtonIconSize>();
+    TypeMapping::registerFallbackElement<ButtonElement, QStyle::ContentsType, QStyle::CT_PushButton>();
 }};
 
 ButtonElement::ButtonElement(const UnionStyle *style, QWidget *widget)

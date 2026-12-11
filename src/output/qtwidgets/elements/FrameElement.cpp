@@ -19,6 +19,19 @@ using namespace Union::Widgets;
 
 static TypeMapping::Registration frameRegistration{[] {
     TypeMapping::registerWidgetToElement<FrameElement, QFrame>();
+    TypeMapping::registerFallbackElement<FrameElement, QStyle::ControlElement, QStyle::CE_ShapedFrame, QStyle::CE_FocusFrame>();
+    TypeMapping::registerFallbackElement<FrameElement, QStyle::PrimitiveElement, QStyle::PE_Frame, QStyle::PE_FrameWindow, QStyle::PE_FrameDockWidget>();
+    TypeMapping::registerFallbackElement<FrameElement,
+                                         QStyle::PixelMetric,
+                                         QStyle::PM_DefaultFrameWidth,
+                                         QStyle::PM_LayoutLeftMargin,
+                                         QStyle::PM_LayoutRightMargin,
+                                         QStyle::PM_LayoutTopMargin,
+                                         QStyle::PM_LayoutBottomMargin,
+                                         QStyle::PM_LayoutHorizontalSpacing,
+                                         QStyle::PM_LayoutVerticalSpacing,
+                                         QStyle::PM_ListViewIconSize,
+                                         QStyle::PM_SmallIconSize>();
 }};
 
 FrameElement::FrameElement(const UnionStyle *style, QWidget *widget)
@@ -59,33 +72,6 @@ void FrameElement::update(const QStyleOption *option)
                 e->setHint(u"panel-right"_s, false);
             }
         }
-
-        if (w->parentWidget()) {
-            // TODO This should move to DockWidgetElement
-            if (const auto dock = qobject_cast<const QDockWidget *>(w->parentWidget())) {
-                // For some reason the dock->dockLocation segfaults if there are no dockWidgetFeatures set
-                // so check for that.
-                if (!dock->features().testFlag(QDockWidget::NoDockWidgetFeatures)) {
-                    // switch (dock->dockLocation()) {
-                    //     case Qt::LeftDockWidgetArea:
-                    //         e->setHint(u"dock-left"_s, true);
-                    //         break;
-                    //     case Qt::RightDockWidgetArea:
-                    //         hints.append(u"dock-right"_s);
-                    //         break;
-                    //     case Qt::TopDockWidgetArea:
-                    //         hints.append(u"dock-top"_s);
-                    //         break;
-                    //     case Qt::BottomDockWidgetArea:
-                    //         hints.append(u"dock-bottom"_s);
-                    //         break;
-                    //     case Qt::DockWidgetArea_Mask:
-                    //     case Qt::NoDockWidgetArea:
-                    //         break;
-                    // }
-                }
-            }
-        }
     }
 
     e->setAttributes(frameAttributesFor(frameOption, widget()));
@@ -116,8 +102,11 @@ bool FrameElement::draw([[maybe_unused]] const QStyleOption *option, QPainter *p
             handled = true;
 
             switch (m_frameShape) {
-            // Do nothing
             case QFrame::NoFrame:
+                // Only draw background if we have autofillbackground set
+                if (widget() && widget()->autoFillBackground()) {
+                    drawBackground(painter, UnionPainter::Parts::PanelOnly);
+                }
                 break;
             // We always allow HLine/VLine
             case QFrame::HLine:
@@ -150,6 +139,9 @@ bool FrameElement::draw([[maybe_unused]] const QStyleOption *option, QPainter *p
                 drawBackground(painter, UnionPainter::Parts::FrameOnly);
                 // drawShadow();
                 handled = true;
+            case QStyle::PE_PanelLineEdit:
+                drawBackground(painter);
+                handled = true;
                 break;
             default:
                 break;
@@ -164,33 +156,6 @@ bool FrameElement::draw([[maybe_unused]] const QStyleOption *option, QPainter *p
 // {
 //     if (m_shadowRenderer && m_shadowWidget) {
 //         m_shadowRenderer->drawShadow(m_shadowWidget);
-//     }
-// }
-//
-// void FrameElement::drawFrame(QPainter *painter) const
-// {
-//     // Follow the expectations: If frame has panel shape,
-//     // we need to draw the background too. In HLine/VLine cases
-//     // we can just skip it
-//     if (m_frameOption) {
-//         switch (m_frameOption->frameShape) {
-//         case QFrame::NoFrame:
-//             // Only draw panel if we have autoFillBackground set
-//             if (widget() && widget()->autoFillBackground()) {
-//                 drawPanel(painter);
-//             }
-//             return;
-//         case QFrame::Box:
-//         case QFrame::Panel:
-//         case QFrame::WinPanel:
-//         case QFrame::StyledPanel:
-//             drawBackground(painter);
-//             break;
-//         case QFrame::HLine:
-//         case QFrame::VLine:
-//             AbstractElement::drawBackground(painter);
-//             break;
-//         }
 //     }
 // }
 

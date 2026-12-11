@@ -16,6 +16,7 @@ using namespace Union::Widgets;
 static TypeMapping::Registration menuitemRegistration{[] {
     TypeMapping::registerFallbackElement<MenuItemElement, QStyle::ControlElement, QStyle::CE_MenuItem>();
     TypeMapping::registerFallbackElement<MenuItemElement, QStyle::PixelMetric, QStyle::PM_MenuButtonIndicator>();
+    TypeMapping::registerFallbackElement<MenuItemElement, QStyle::ContentsType, QStyle::CT_MenuItem>();
 }};
 
 MenuItemElement::MenuItemElement(const UnionStyle *style, QWidget *widget, bool hasCheckableItems)

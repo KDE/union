@@ -12,6 +12,9 @@ static TypeMapping::Registration scrollbarRegistration{[] {
     TypeMapping::registerWidgetToElement<ScrollBarElement, QScrollBar>();
     TypeMapping::registerFallbackElement<ScrollBarElement, QStyle::ControlElement, QStyle::CE_ScrollBarSlider>();
     TypeMapping::registerFallbackElement<ScrollBarElement, QStyle::ComplexControl, QStyle::CC_ScrollBar>();
+    TypeMapping::registerFallbackElement<ScrollBarElement, QStyle::SubControl, QStyle::SC_ScrollBarSlider>();
+    TypeMapping::registerFallbackElement<ScrollBarElement, QStyle::PixelMetric, QStyle::PM_ScrollBarExtent, QStyle::PM_ScrollBarSliderMin>();
+    TypeMapping::registerFallbackElement<ScrollBarElement, QStyle::ContentsType, QStyle::CT_ScrollBar>();
 }};
 
 ScrollBarElement::ScrollBarElement(const UnionStyle *style, QWidget *widget)

@@ -14,6 +14,15 @@ using namespace Union::Widgets;
 
 static TypeMapping::Registration menuBarRegistration{[] {
     TypeMapping::registerWidgetToElement<MenuBarElement, QMenuBar>();
+    TypeMapping::registerFallbackElement<MenuBarElement, QStyle::ControlElement, QStyle::CE_MenuBarItem, QStyle::CE_MenuBarEmptyArea>();
+    TypeMapping::registerFallbackElement<MenuBarElement, QStyle::PrimitiveElement, QStyle::PE_PanelMenuBar>();
+    TypeMapping::registerFallbackElement<MenuBarElement,
+                                         QStyle::PixelMetric,
+                                         QStyle::PM_MenuBarVMargin,
+                                         QStyle::PM_MenuBarHMargin,
+                                         QStyle::PM_MenuBarPanelWidth,
+                                         QStyle::PM_MenuBarItemSpacing>();
+    TypeMapping::registerFallbackElement<MenuBarElement, QStyle::ContentsType, QStyle::CT_MenuBar>();
 }};
 
 MenuBarElement::MenuBarElement(const UnionStyle *style, QWidget *widget)

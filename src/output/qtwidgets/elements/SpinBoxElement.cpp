@@ -16,6 +16,9 @@ static TypeMapping::Registration spinboxRegistration{[] {
                                          QStyle::PE_IndicatorSpinUp,
                                          QStyle::PE_IndicatorSpinMinus,
                                          QStyle::PE_IndicatorSpinDown>();
+    TypeMapping::registerFallbackElement<SpinBoxElement, QStyle::SubControl, QStyle::SC_SpinBoxUp, QStyle::SC_SpinBoxDown>();
+    TypeMapping::registerFallbackElement<SpinBoxElement, QStyle::PixelMetric, QStyle::PM_SpinBoxFrameWidth>();
+    TypeMapping::registerFallbackElement<SpinBoxElement, QStyle::ContentsType, QStyle::CT_SpinBox>();
 }};
 
 SpinBoxElement::SpinBoxElement(const UnionStyle *style, QWidget *widget)

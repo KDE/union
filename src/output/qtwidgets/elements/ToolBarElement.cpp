@@ -11,6 +11,22 @@ using namespace Union::Widgets;
 
 static TypeMapping::Registration toolBarRegistration{[] {
     TypeMapping::registerWidgetToElement<ToolBarElement, QToolBar>();
+    TypeMapping::registerFallbackElement<ToolBarElement, QStyle::ControlElement, QStyle::CE_ToolBar>();
+    TypeMapping::registerFallbackElement<ToolBarElement,
+                                         QStyle::PrimitiveElement,
+                                         QStyle::PE_PanelToolBar,
+                                         QStyle::PE_IndicatorToolBarHandle,
+                                         QStyle::PE_IndicatorToolBarSeparator>();
+    TypeMapping::registerFallbackElement<ToolBarElement, QStyle::SubElement, QStyle::SE_ToolBarHandle>();
+    TypeMapping::registerFallbackElement<ToolBarElement,
+                                         QStyle::PixelMetric,
+                                         QStyle::PM_ToolBarSeparatorExtent,
+                                         QStyle::PM_ToolBarFrameWidth,
+                                         QStyle::PM_ToolBarHandleExtent,
+                                         QStyle::PM_ToolBarExtensionExtent,
+                                         QStyle::PM_ToolBarItemSpacing,
+                                         QStyle::PM_ToolBarItemMargin,
+                                         QStyle::PM_ToolBarIconSize>();
 }};
 
 ToolBarElement::ToolBarElement(const UnionStyle *style, QWidget *widget)

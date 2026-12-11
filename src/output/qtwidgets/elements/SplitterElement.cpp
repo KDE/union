@@ -10,6 +10,10 @@ using namespace Union::Widgets;
 
 static TypeMapping::Registration splitterRegistration{[] {
     TypeMapping::registerWidgetToElement<SplitterElement, QSplitter>();
+    TypeMapping::registerFallbackElement<SplitterElement, QStyle::ControlElement, QStyle::CE_Splitter>();
+    TypeMapping::registerFallbackElement<SplitterElement, QStyle::PrimitiveElement, QStyle::PE_IndicatorDockWidgetResizeHandle>();
+    TypeMapping::registerFallbackElement<SplitterElement, QStyle::PixelMetric, QStyle::PM_DockWidgetSeparatorExtent>();
+    TypeMapping::registerFallbackElement<SplitterElement, QStyle::ContentsType, QStyle::CT_Splitter>();
 }};
 
 SplitterElement::SplitterElement(const UnionStyle *style, QWidget *widget)

@@ -12,6 +12,14 @@ using namespace Union::Widgets;
 
 static TypeMapping::Registration menuRegistration{[] {
     TypeMapping::registerWidgetToElement<MenuElement, QMenu>();
+    TypeMapping::registerFallbackElement<MenuElement, QStyle::PrimitiveElement, QStyle::PE_PanelMenu, QStyle::PE_FrameMenu>();
+    TypeMapping::registerFallbackElement<MenuElement,
+                                         QStyle::PixelMetric,
+                                         QStyle::PM_MenuVMargin,
+                                         QStyle::PM_MenuHMargin,
+                                         QStyle::PM_MenuPanelWidth,
+                                         QStyle::PM_MenuDesktopFrameWidth>();
+    TypeMapping::registerFallbackElement<MenuElement, QStyle::ContentsType, QStyle::CT_Menu>();
 }};
 
 MenuElement::MenuElement(const UnionStyle *style, QWidget *widget)

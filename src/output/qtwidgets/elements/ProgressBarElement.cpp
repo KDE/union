@@ -13,6 +13,20 @@ using namespace Union::Widgets;
 
 static TypeMapping::Registration progressBarRegistration{[] {
     TypeMapping::registerWidgetToElement<ProgressBarElement, QProgressBar>();
+    TypeMapping::registerFallbackElement<ProgressBarElement,
+                                         QStyle::ControlElement,
+                                         QStyle::CE_ProgressBar,
+                                         QStyle::CE_ProgressBarGroove,
+                                         QStyle::CE_ProgressBarContents,
+                                         QStyle::CE_ProgressBarLabel>();
+    TypeMapping::registerFallbackElement<ProgressBarElement, QStyle::PrimitiveElement, QStyle::PE_IndicatorProgressChunk>();
+    TypeMapping::registerFallbackElement<ProgressBarElement,
+                                         QStyle::SubElement,
+                                         QStyle::SE_ProgressBarLabel,
+                                         QStyle::SE_ProgressBarContents,
+                                         QStyle::SE_ProgressBarGroove>();
+    TypeMapping::registerFallbackElement<ProgressBarElement, QStyle::PixelMetric, QStyle::PM_ProgressBarChunkWidth>();
+    TypeMapping::registerFallbackElement<ProgressBarElement, QStyle::ContentsType, QStyle::CT_ProgressBar>();
 }};
 
 ProgressBarElement::ProgressBarElement(const UnionStyle *style, QWidget *widget)

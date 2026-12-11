@@ -13,6 +13,11 @@ using namespace Union::Widgets;
 
 static TypeMapping::Registration tabRegistration{[] {
     TypeMapping::registerFallbackElement<TabElement, QStyle::PrimitiveElement, QStyle::PE_IndicatorTabClose>();
+    TypeMapping::registerFallbackElement<TabElement, QStyle::ControlElement, QStyle::CE_TabBarTab, QStyle::CE_TabBarTabShape, QStyle::CE_TabBarTabLabel>();
+    TypeMapping::registerFallbackElement<TabElement, QStyle::SubElement, QStyle::SE_TabBarTabText, QStyle::SE_TabBarTabRightButton>();
+    TypeMapping::registerFallbackElement<TabElement, QStyle::PixelMetric, QStyle::PM_TabBarTabHSpace, QStyle::PM_TabBarTabVSpace>();
+    TypeMapping::registerFallbackElement<TabElement, QStyle::ContentsType, QStyle::CT_TabBarTab>();
+
 }};
 
 TabElement::TabElement(const UnionStyle *style, QWidget *widget)

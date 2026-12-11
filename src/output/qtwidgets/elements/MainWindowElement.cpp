@@ -13,6 +13,7 @@ using namespace Union::Widgets;
 
 static TypeMapping::Registration mainWindowRegistration{[] {
     TypeMapping::registerWidgetToElement<MainWindowElement, QMainWindow>();
+    TypeMapping::registerFallbackElement<MainWindowElement, QStyle::StyleHint, QStyle::SH_Widget_ShareActivation>();
 }};
 
 MainWindowElement::MainWindowElement(const UnionStyle *style, QWidget *widget)

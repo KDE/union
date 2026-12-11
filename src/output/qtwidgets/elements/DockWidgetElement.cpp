@@ -13,6 +13,18 @@ using namespace Union::Widgets;
 
 static TypeMapping::Registration dockWidgetRegistration{[] {
     TypeMapping::registerWidgetToElement<DockWidgetElement, QDockWidget>();
+    TypeMapping::registerFallbackElement<DockWidgetElement, QStyle::ControlElement, QStyle::CE_DockWidgetTitle>();
+    TypeMapping::registerFallbackElement<DockWidgetElement,
+                                         QStyle::SubElement,
+                                         QStyle::SE_DockWidgetTitleBarText,
+                                         QStyle::SE_DockWidgetFloatButton,
+                                         QStyle::SE_DockWidgetCloseButton>();
+    TypeMapping::registerFallbackElement<DockWidgetElement, QStyle::PixelMetric, QStyle::PM_DockWidgetFrameWidth>();
+    TypeMapping::registerFallbackElement<DockWidgetElement,
+                                         QStyle::StandardPixmap,
+                                         QStyle::SP_TitleBarNormalButton,
+                                         QStyle::SP_TitleBarCloseButton,
+                                         QStyle::SP_DockWidgetCloseButton>();
 }};
 
 DockWidgetElement::DockWidgetElement(const UnionStyle *style, QWidget *widget)
@@ -52,6 +64,35 @@ void DockWidgetElement::update(const QStyleOption *option)
                 m_floatIndicator = nullptr;
             }
         }
+        if (widget()) {
+            if (const auto dock = qobject_cast<const QDockWidget *>(widget()->parentWidget())) {
+                // For some reason the dock->dockLocation segfaults if there are no dockWidgetFeatures set
+                // so check for that.
+                if (!dock->features().testFlag(QDockWidget::NoDockWidgetFeatures)) {
+                    e->setHint(u"dock-left"_s, false);
+                    e->setHint(u"dock-right"_s, false);
+                    e->setHint(u"dock-top"_s, false);
+                    e->setHint(u"dock-bottom"_s, false);
+                    switch (dock->dockLocation()) {
+                    case Qt::LeftDockWidgetArea:
+                        e->setHint(u"dock-left"_s, true);
+                        break;
+                    case Qt::RightDockWidgetArea:
+                        e->setHint(u"dock-right"_s, true);
+                        break;
+                    case Qt::TopDockWidgetArea:
+                        e->setHint(u"dock-top"_s, true);
+                        break;
+                    case Qt::BottomDockWidgetArea:
+                        e->setHint(u"dock-bottom"_s, true);
+                        break;
+                    case Qt::DockWidgetArea_Mask:
+                    case Qt::NoDockWidgetArea:
+                        break;
+                    }
+                }
+            }
+        }
     }
     AbstractElement::update(option);
 }
@@ -77,11 +118,11 @@ std::optional<QRectF> DockWidgetElement::subElementRect([[maybe_unused]] const Q
         return visualRect(m_floatIndicator);
     } else if (subElement == QStyle::SE_DockWidgetCloseButton) {
         return visualRect(m_closeIndicator);
+    } else if (subElement == QStyle::SE_DockWidgetIcon) {
+        // The styleoption has no icon, yet there is whole thing for an icon? Wtf.
+        // Rely on QCommonStyle fallback for now
+        return std::nullopt;
     }
-    // else if (subElement == QStyle::SE_DockWidgetIcon) {
-    //    // The styleoption has no icon, yet there is whole thing for an icon? Wtf.
-    //    // return visualRect(m_layoutMap[ElementString::Icon].rect);
-    // }
 
     return std::nullopt;
 }

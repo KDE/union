@@ -22,6 +22,25 @@ static TypeMapping::Registration checkBoxRegistration{[] {
                                          QStyle::CE_CheckBoxLabel,
                                          QStyle::CE_RadioButtonLabel>();
     TypeMapping::registerFallbackElement<CheckBoxElement, QStyle::PrimitiveElement, QStyle::PE_IndicatorCheckBox, QStyle::PE_IndicatorRadioButton>();
+    TypeMapping::registerFallbackElement<CheckBoxElement,
+                                         QStyle::SubElement,
+                                         QStyle::SE_CheckBoxClickRect,
+                                         QStyle::SE_CheckBoxFocusRect,
+                                         QStyle::SE_CheckBoxContents,
+                                         QStyle::SE_RadioButtonClickRect,
+                                         QStyle::SE_RadioButtonFocusRect,
+                                         QStyle::SE_RadioButtonContents,
+                                         QStyle::SE_CheckBoxIndicator,
+                                         QStyle::SE_RadioButtonIndicator>();
+    TypeMapping::registerFallbackElement<CheckBoxElement,
+                                         QStyle::PixelMetric,
+                                         QStyle::PM_CheckBoxLabelSpacing,
+                                         QStyle::PM_RadioButtonLabelSpacing,
+                                         QStyle::PM_IndicatorWidth,
+                                         QStyle::PM_ExclusiveIndicatorWidth,
+                                         QStyle::PM_IndicatorHeight,
+                                         QStyle::PM_ExclusiveIndicatorHeight>();
+    TypeMapping::registerFallbackElement<CheckBoxElement, QStyle::ContentsType, QStyle::CT_CheckBox, QStyle::CT_RadioButton>();
 }};
 
 CheckBoxElement::CheckBoxElement(const UnionStyle *style, QWidget *widget)
@@ -34,7 +53,7 @@ void CheckBoxElement::update(const QStyleOption *option)
     auto e = ensureElement();
     if (qobject_cast<QCheckBox *>(widget())) {
         e->setType(ElementString::CheckBox);
-    } else {
+    } else if (qobject_cast<QRadioButton *>(widget())) {
         e->setType(ElementString::RadioButton);
     }
 
@@ -74,13 +93,24 @@ bool CheckBoxElement::draw(const QStyleOption *option, QPainter *painter, DrawVa
         [&](QStyle::ControlElement controlElement) {
             switch (controlElement) {
             case QStyle::CE_CheckBox:
+                element()->setType(ElementString::CheckBox);
+                drawBackground(painter);
+                drawChildren(option, painter, std::nullopt);
+                handled = true;
+                break;
             case QStyle::CE_RadioButton:
+                element()->setType(ElementString::RadioButton);
                 drawBackground(painter);
                 drawChildren(option, painter, std::nullopt);
                 handled = true;
                 break;
             case QStyle::CE_CheckBoxLabel:
+                element()->setType(ElementString::CheckBox);
+                drawChildren<TextSubElement>(option, painter, std::nullopt);
+                handled = true;
+                break;
             case QStyle::CE_RadioButtonLabel:
+                element()->setType(ElementString::RadioButton);
                 drawChildren<TextSubElement>(option, painter, std::nullopt);
                 handled = true;
                 break;
@@ -91,7 +121,12 @@ bool CheckBoxElement::draw(const QStyleOption *option, QPainter *painter, DrawVa
         [&](QStyle::PrimitiveElement primitiveElement) {
             switch (primitiveElement) {
             case QStyle::PE_IndicatorCheckBox:
+                element()->setType(ElementString::CheckBox);
+                drawChildren<IndicatorSubElement>(option, painter, std::nullopt);
+                handled = true;
+                break;
             case QStyle::PE_IndicatorRadioButton:
+                element()->setType(ElementString::RadioButton);
                 drawChildren<IndicatorSubElement>(option, painter, std::nullopt);
                 handled = true;
                 break;

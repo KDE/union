@@ -11,6 +11,37 @@ using namespace Union::Widgets;
 
 static TypeMapping::Registration tabBarRegistration{[] {
     TypeMapping::registerWidgetToElement<TabBarElement, QTabBar>();
+    TypeMapping::registerFallbackElement<TabBarElement,
+                                         QStyle::PrimitiveElement,
+                                         QStyle::PE_FrameTabBarBase,
+                                         QStyle::PE_IndicatorTabTearLeft,
+                                         QStyle::PE_IndicatorTabTearRight>();
+
+    TypeMapping::registerFallbackElement<TabBarElement,
+                                         QStyle::SubElement,
+                                         QStyle::SE_TabBarScrollLeftButton,
+                                         QStyle::SE_TabBarScrollRightButton,
+                                         QStyle::SE_TabBarTearIndicatorLeft,
+                                         QStyle::SE_TabBarTearIndicatorRight>();
+    TypeMapping::registerFallbackElement<TabBarElement,
+                                         QStyle::PixelMetric,
+                                         QStyle::PM_TabBarScrollButtonWidth,
+                                         QStyle::PM_TabBarBaseHeight,
+                                         QStyle::PM_TabBarIconSize,
+                                         QStyle::PM_TabCloseIndicatorWidth,
+                                         QStyle::PM_TabCloseIndicatorHeight,
+                                         QStyle::PM_TabBarTabShiftHorizontal,
+                                         QStyle::PM_TabBarTabShiftVertical,
+                                         QStyle::PM_TabBarTabOverlap,
+                                         QStyle::PM_TabBarBaseOverlap>();
+    TypeMapping::registerFallbackElement<TabBarElement,
+                                         QStyle::StyleHint,
+                                         QStyle::SH_TabBar_CloseButtonPosition,
+                                         QStyle::SH_TabBar_SelectMouseType,
+                                         QStyle::SH_TabBar_AllowWheelScrolling,
+                                         QStyle::SH_TabBar_PreferNoArrows,
+                                         QStyle::SH_TabBar_Alignment,
+                                         QStyle::SH_TabBar_ElideMode>();
 }};
 
 TabBarElement::TabBarElement(const UnionStyle *style, QWidget *widget)

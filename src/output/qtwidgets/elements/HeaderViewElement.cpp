@@ -15,6 +15,17 @@ using namespace Union::Widgets;
 
 static TypeMapping::Registration headerViewRegistration{[] {
     TypeMapping::registerWidgetToElement<HeaderViewElement, QHeaderView>();
+    TypeMapping::registerFallbackElement<HeaderViewElement,
+                                         QStyle::ControlElement,
+                                         QStyle::CE_Header,
+                                         QStyle::CE_HeaderSection,
+                                         QStyle::CE_HeaderLabel,
+                                         QStyle::CE_HeaderEmptyArea>();
+    TypeMapping::registerFallbackElement<HeaderViewElement, QStyle::PrimitiveElement, QStyle::PE_IndicatorHeaderArrow>();
+    TypeMapping::registerFallbackElement<HeaderViewElement, QStyle::SubElement, QStyle::SE_HeaderLabel, QStyle::SE_HeaderArrow>();
+    TypeMapping::
+        registerFallbackElement<HeaderViewElement, QStyle::PixelMetric, QStyle::PM_HeaderMargin, QStyle::PM_HeaderGripMargin, QStyle::PM_HeaderMarkSize>();
+    TypeMapping::registerFallbackElement<HeaderViewElement, QStyle::ContentsType, QStyle::CT_HeaderSection>();
 }};
 
 HeaderViewElement::HeaderViewElement(const UnionStyle *style, QWidget *widget)

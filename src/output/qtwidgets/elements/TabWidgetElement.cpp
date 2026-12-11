@@ -12,6 +12,17 @@ using namespace Union::Widgets;
 
 static TypeMapping::Registration tabWidgetRegistration{[] {
     TypeMapping::registerWidgetToElement<TabWidgetElement, QTabWidget>();
+    TypeMapping::registerFallbackElement<TabWidgetElement, QStyle::PrimitiveElement, QStyle::PE_FrameTabWidget>();
+    TypeMapping::registerFallbackElement<TabWidgetElement,
+                                         QStyle::SubElement,
+                                         QStyle::SE_TabWidgetTabBar,
+                                         QStyle::SE_TabWidgetTabPane,
+                                         QStyle::SE_TabWidgetTabContents,
+                                         QStyle::SE_TabWidgetLayoutItem,
+                                         QStyle::SE_TabWidgetLeftCorner,
+                                         QStyle::SE_TabWidgetRightCorner>();
+    TypeMapping::registerFallbackElement<TabWidgetElement, QStyle::PixelMetric, QStyle::PM_TabBarBaseHeight, QStyle::PM_TabBarBaseOverlap>();
+    TypeMapping::registerFallbackElement<TabWidgetElement, QStyle::ContentsType, QStyle::CT_TabWidget>();
 }};
 
 TabWidgetElement::TabWidgetElement(const UnionStyle *style, QWidget *widget)
