@@ -4,6 +4,7 @@
 #pragma once
 
 #include "AbstractElement.h"
+#include "IndicatorSubElement.h"
 
 namespace Union
 {
@@ -21,6 +22,14 @@ public:
     bool draw(const QStyleOption *option, QPainter *painter, DrawVariant what = std::nullopt) const override;
     std::optional<QRectF> subElementRect(const QStyleOption *option, QStyle::SubElement subElement) const override;
     std::optional<qreal> pixelMetric(const QStyleOption *option, QStyle::PixelMetric pixelMetric) const override;
+
+private:
+    qreal extent(const QStyleOption *option, std::shared_ptr<IndicatorSubElement> subElement) const;
+
+    bool m_movable = false;
+    std::shared_ptr<IndicatorSubElement> m_handle;
+    std::shared_ptr<IndicatorSubElement> m_separator;
+    std::shared_ptr<IndicatorSubElement> m_extension;
 };
 }
 }

@@ -22,6 +22,42 @@ toolbox {
     }
 }
 
+toolbar {
+    & > handle {
+        border: 1px solid var(--window-border-color);
+    }
+    &.header,
+    &.footer {
+        & > handle {
+            border-top: none;
+            border-bottom: none;
+            height: var(--medium-element-size);
+            width: 4px;
+        }
+        & > separator {
+            width: 1px;
+            height: var(--medium-element-size);
+            inset-top: 4px;
+            inset-bottom: 4px;
+        }
+    }
+    &.left,
+    &.right {
+        & > handle {
+            border-left: none;
+            border-right: none;
+            height: var(--small-element-size);
+            width: 4px;
+        }
+        & > separator {
+            height: 1px;
+            width: var(--medium-element-size);
+            inset-left: 4px;
+            inset-right: 4px;
+        }
+    }
+}
+
 /* Primitive Elements */
 
 indicatorarrowup {
