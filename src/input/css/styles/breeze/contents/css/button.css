@@ -53,7 +53,8 @@ toolbutton,
 combobox,
 roundbutton,
 delaybutton,
-toolbutton.raised
+toolbutton.raised,
+toolbar extension
 {
     width: var(--button-default-size);
     height: var(--button-default-size);

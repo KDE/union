@@ -22,6 +22,29 @@ toolbox {
     }
 }
 
+toolbar {
+    &.header,
+    &.footer {
+        & > handle,
+        & > separator {
+            border-top: none;
+            border-bottom: none;
+            height: var(--medium-element-size);
+            width: var(--small-element-size);
+        }
+    }
+    &.left,
+    &.right {
+        & > handle,
+        & > separator {
+            border-left: none;
+            border-right: none;
+            height: var(--small-element-size);
+            width: var(--medium-element-size);
+        }
+    }
+}
+
 /* Primitive Elements */
 
 indicatorarrowup {
