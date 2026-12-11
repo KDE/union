@@ -156,7 +156,9 @@ std::optional<qreal> ProgressBarElement::pixelMetric([[maybe_unused]] const QSty
 {
     switch (pixelMetric) {
     case QStyle::PM_ProgressBarChunkWidth:
-        return m_filledIndicator->propertyWrapper().width();
+        if (m_filledIndicator) {
+            return m_filledIndicator->propertyWrapper().width();
+        }
     default:
         break;
     }

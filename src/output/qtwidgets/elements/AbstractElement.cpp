@@ -134,10 +134,7 @@ void AbstractElement::setRect(const QRectF &newRect)
     }
 
     m_rect = newRect;
-
-    if (!m_flags.testFlag(AbstractElementFlag::SubElement)) {
-        doLayout();
-    }
+    m_changed = true;
 }
 
 Qt::LayoutDirection AbstractElement::direction() const
@@ -364,5 +361,7 @@ void AbstractElement::doLayout()
         return;
     }
 
-    m_layout.update(this);
+    if (m_changed) {
+        m_layout.update(this);
+    }
 }
