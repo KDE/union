@@ -34,15 +34,13 @@ void TextSubElement::update(const QStyleOption *option)
         return AbstractElement::update(option);
     }
 
-    m_color = option->palette.text().color();
+    m_enabled = option->state.testFlag(QStyle::State_Enabled);
+    auto unionColor = safePropertyLookup(properties(), Union::Color{}, &StylePropertyGroup::text, &TextPropertyGroup::color);
+    m_color = unionColor.toQColor();
     if (option->palette.resolveMask() <= 0) {
-        auto unionColor = safePropertyLookup(properties(), Union::Color{}, &StylePropertyGroup::text, &TextPropertyGroup::color);
-        if (unionColor.isValid()) {
-            m_color = unionColor.toQColor();
-        }
+        m_color = option->palette.text().color();
     }
 
-    m_enabled = option->state.testFlag(QStyle::State_Enabled);
     m_direction = option->direction;
 
     AbstractElement::update(option);
