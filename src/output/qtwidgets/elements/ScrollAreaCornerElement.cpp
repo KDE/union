@@ -6,6 +6,10 @@
 using namespace Qt::StringLiterals;
 using namespace Union::Widgets;
 
+static TypeMapping::Registration scrollAreaCornerRegistration{[] {
+    TypeMapping::registerFallbackElement<ScrollAreaCornerElement, QStyle::PrimitiveElement, QStyle::PE_PanelScrollAreaCorner>();
+}};
+
 ScrollAreaCornerElement::ScrollAreaCornerElement(const UnionStyle *style, QWidget *widget)
     : AbstractElement(style, widget)
 {

@@ -14,6 +14,16 @@ using namespace Union::Widgets;
 
 static TypeMapping::Registration comboBoxRegistration{[] {
     TypeMapping::registerWidgetToElement<ComboBoxElement, QComboBox>();
+    TypeMapping::registerFallbackElement<ComboBoxElement, QStyle::ComplexControl, QStyle::CC_ComboBox>();
+    TypeMapping::registerFallbackElement<ComboBoxElement, QStyle::ControlElement, QStyle::CE_ComboBoxLabel>();
+    TypeMapping::registerFallbackElement<ComboBoxElement, QStyle::PixelMetric, QStyle::PM_ComboBoxFrameWidth>();
+    TypeMapping::registerFallbackElement<ComboBoxElement,
+                                         QStyle::SubControl,
+                                         QStyle::SC_ComboBoxFrame,
+                                         QStyle::SC_ComboBoxListBoxPopup,
+                                         QStyle::SC_ComboBoxArrow,
+                                         QStyle::SC_ComboBoxEditField>();
+    TypeMapping::registerFallbackElement<ComboBoxElement, QStyle::ContentsType, QStyle::CT_ComboBox>();
 }};
 
 ComboBoxElement::ComboBoxElement(const UnionStyle *style, QWidget *widget)
@@ -36,13 +46,15 @@ void ComboBoxElement::update(const QStyleOption *option)
         m_hasFrame = comboOption->frame;
         e->setHint(u"flat"_s, !m_hasFrame);
 
-        withFirstChild<TextSubElement>(!comboOption->currentText.isEmpty() && !m_editable, [&](auto element) {
+        withFirstChild<TextSubElement>(!comboOption->currentText.isEmpty(), [&](auto element) {
             element->setText(comboOption->currentText);
         });
 
         withFirstChild<IconSubElement>(!comboOption->currentIcon.isNull(), [&](auto element) {
             element->setIcon(comboOption->currentIcon);
-            element->setSize(comboOption->iconSize);
+            if (!comboOption->iconSize.isNull()) {
+                element->setSize(comboOption->iconSize);
+            }
         });
     }
 
@@ -71,7 +83,9 @@ bool ComboBoxElement::draw(const QStyleOption *option, QPainter *painter, DrawVa
             switch (controlElement) {
             case QStyle::CE_ComboBoxLabel:
                 drawChildren<IconSubElement>(option, painter);
-                drawChildren<TextSubElement>(option, painter);
+                if (!m_editable){
+                    drawChildren<TextSubElement>(option, painter);
+                }
                 handled = true;
                 break;
             default:
@@ -126,9 +140,14 @@ std::optional<QRectF> ComboBoxElement::subControlRect([[maybe_unused]] const QSt
         return UnionStyle::visualRect(direction(), rect(), r);
     }
     case QStyle::SC_ComboBoxEditField: {
-        QRectF r = rect().marginsRemoved(propertyWrapper().borderSize());
-        r.setWidth(r.width() - subControlRect(option, QStyle::SC_ComboBoxArrow).value_or(QRectF{}).width());
-        return UnionStyle::visualRect(direction(), rect(), r);
+        QRectF textRect = rect();
+        if (auto text = firstChildOfType<TextSubElement>()) {
+            textRect = text->rect();
+        }
+        // Ensure we use same height as baserect
+        textRect.setTop(rect().top());
+        textRect.setBottom(rect().bottom());
+        return UnionStyle::visualRect(direction(), rect(), textRect);
     }
     default:
         break;

@@ -14,6 +14,10 @@ using namespace Union::Widgets;
 static TypeMapping::Registration lineEditRegistration{[] {
     TypeMapping::registerWidgetToElement<LineEditElement, QLineEdit>();
     TypeMapping::registerFallbackElement<LineEditElement, QStyle::PrimitiveElement, QStyle::PE_PanelLineEdit, QStyle::PE_FrameLineEdit>();
+    TypeMapping::registerFallbackElement<LineEditElement, QStyle::SubElement, QStyle::SE_LineEditContents>();
+    TypeMapping::
+        registerFallbackElement<LineEditElement, QStyle::PixelMetric, QStyle::PM_LineEditIconMargin, QStyle::PM_LineEditIconSize, QStyle::PM_TextCursorWidth>();
+    TypeMapping::registerFallbackElement<LineEditElement, QStyle::ContentsType, QStyle::CT_LineEdit>();
 }};
 
 LineEditElement::LineEditElement(const UnionStyle *style, QWidget *widget)

@@ -10,6 +10,10 @@ using namespace Union::Widgets;
 static TypeMapping::Registration sliderRegistration{[] {
     TypeMapping::registerWidgetToElement<SliderElement, QAbstractSlider>();
     TypeMapping::registerFallbackElement<SliderElement, QStyle::ComplexControl, QStyle::CC_Slider>();
+    TypeMapping::registerFallbackElement<SliderElement, QStyle::SubControl, QStyle::SC_SliderTickmarks, QStyle::SC_SliderGroove, QStyle::SC_SliderHandle>();
+    TypeMapping::
+        registerFallbackElement<SliderElement, QStyle::PixelMetric, QStyle::PM_SliderLength, QStyle::PM_SliderThickness, QStyle::PM_SliderControlThickness>();
+    TypeMapping::registerFallbackElement<SliderElement, QStyle::ContentsType, QStyle::CT_Slider>();
 }};
 
 SliderElement::SliderElement(const UnionStyle *style, QWidget *widget)

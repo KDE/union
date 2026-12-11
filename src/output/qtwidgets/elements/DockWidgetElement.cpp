@@ -13,6 +13,18 @@ using namespace Union::Widgets;
 
 static TypeMapping::Registration dockWidgetRegistration{[] {
     TypeMapping::registerWidgetToElement<DockWidgetElement, QDockWidget>();
+    TypeMapping::registerFallbackElement<DockWidgetElement, QStyle::ControlElement, QStyle::CE_DockWidgetTitle>();
+    TypeMapping::registerFallbackElement<DockWidgetElement,
+                                         QStyle::SubElement,
+                                         QStyle::SE_DockWidgetTitleBarText,
+                                         QStyle::SE_DockWidgetFloatButton,
+                                         QStyle::SE_DockWidgetCloseButton>();
+    TypeMapping::registerFallbackElement<DockWidgetElement, QStyle::PixelMetric, QStyle::PM_DockWidgetFrameWidth>();
+    TypeMapping::registerFallbackElement<DockWidgetElement,
+                                         QStyle::StandardPixmap,
+                                         QStyle::SP_TitleBarNormalButton,
+                                         QStyle::SP_TitleBarCloseButton,
+                                         QStyle::SP_DockWidgetCloseButton>();
 }};
 
 DockWidgetElement::DockWidgetElement(const UnionStyle *style, QWidget *widget)
@@ -77,11 +89,11 @@ std::optional<QRectF> DockWidgetElement::subElementRect([[maybe_unused]] const Q
         return visualRect(m_floatIndicator);
     } else if (subElement == QStyle::SE_DockWidgetCloseButton) {
         return visualRect(m_closeIndicator);
+    } else if (subElement == QStyle::SE_DockWidgetIcon) {
+        // The styleoption has no icon, yet there is whole thing for an icon? Wtf.
+        // Rely on QCommonStyle fallback for now
+        return std::nullopt;
     }
-    // else if (subElement == QStyle::SE_DockWidgetIcon) {
-    //    // The styleoption has no icon, yet there is whole thing for an icon? Wtf.
-    //    // return visualRect(m_layoutMap[ElementString::Icon].rect);
-    // }
 
     return std::nullopt;
 }

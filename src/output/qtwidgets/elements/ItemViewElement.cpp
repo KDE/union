@@ -20,6 +20,13 @@ using namespace Union::Widgets;
 static TypeMapping::Registration itemviewRegistration{[] {
     TypeMapping::registerFallbackElement<ItemViewElement, QStyle::ControlElement, QStyle::CE_ItemViewItem>();
     TypeMapping::registerFallbackElement<ItemViewElement, QStyle::PrimitiveElement, QStyle::PE_PanelItemViewItem, QStyle::PE_IndicatorBranch>();
+    TypeMapping::registerFallbackElement<ItemViewElement,
+                                         QStyle::SubElement,
+                                         QStyle::SE_ItemViewItemText,
+                                         QStyle::SE_ItemViewItemDecoration,
+                                         QStyle::SE_ItemViewItemCheckIndicator,
+                                         QStyle::SE_TreeViewDisclosureItem>();
+    TypeMapping::registerFallbackElement<ItemViewElement, QStyle::ContentsType, QStyle::CT_ItemViewItem>();
 }};
 
 // ItemViewElements are often used in many weird ways within applications, so we need to ensure they're

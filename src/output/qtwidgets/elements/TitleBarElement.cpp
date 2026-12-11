@@ -8,6 +8,22 @@ using namespace Union::Widgets;
 
 static TypeMapping::Registration titlebarRegistration{[] {
     TypeMapping::registerFallbackElement<TitleBarElement, QStyle::ComplexControl, QStyle::CC_TitleBar>();
+    TypeMapping::registerFallbackElement<TitleBarElement,
+                                         QStyle::SubControl,
+                                         QStyle::SC_TitleBarSysMenu,
+                                         QStyle::SC_TitleBarMinButton,
+                                         QStyle::SC_TitleBarMaxButton,
+                                         QStyle::SC_TitleBarCloseButton,
+                                         QStyle::SC_TitleBarNormalButton,
+                                         QStyle::SC_TitleBarShadeButton,
+                                         QStyle::SC_TitleBarUnshadeButton,
+                                         QStyle::SC_TitleBarContextHelpButton,
+                                         QStyle::SC_TitleBarLabel>();
+    TypeMapping::registerFallbackElement<TitleBarElement,
+                                         QStyle::PixelMetric,
+                                         QStyle::PM_TitleBarHeight,
+                                         QStyle::PM_TitleBarButtonSize,
+                                         QStyle::PM_TitleBarButtonIconSize>();
 }};
 
 TitleBarElement::TitleBarElement(const UnionStyle *style, QWidget *widget)

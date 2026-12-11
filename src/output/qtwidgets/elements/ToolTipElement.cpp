@@ -12,12 +12,17 @@ using namespace Union::Widgets;
 
 static TypeMapping::Registration toolTipRegistration{[] {
     TypeMapping::registerNameToElement<ToolTipElement>("QTipLabel");
+    TypeMapping::registerFallbackElement<ToolTipElement, QStyle::PrimitiveElement, QStyle::PE_PanelTipLabel>();
+    TypeMapping::registerFallbackElement<ToolTipElement, QStyle::SubElement, QStyle::SE_ShapedFrameContents, QStyle::SE_FrameLayoutItem>();
+    TypeMapping::registerFallbackElement<ToolTipElement, QStyle::PixelMetric, QStyle::PM_ToolTipLabelFrameWidth>();
 }};
 
 ToolTipElement::ToolTipElement(const UnionStyle *style, QWidget *widget)
     : AbstractElement(style, widget)
 {
-    widget->setAttribute(Qt::WA_TranslucentBackground);
+    if (widget) {
+        widget->setAttribute(Qt::WA_TranslucentBackground);
+    }
 }
 
 void ToolTipElement::update(const QStyleOption *option)

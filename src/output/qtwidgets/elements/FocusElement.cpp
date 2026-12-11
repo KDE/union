@@ -10,6 +10,8 @@ using namespace Union::Widgets;
 
 static TypeMapping::Registration focusRegistration{[] {
     TypeMapping::registerWidgetToElement<FocusElement, QFocusFrame>();
+    TypeMapping::registerFallbackElement<FocusElement, QStyle::PrimitiveElement, QStyle::PE_FrameFocusRect>();
+    TypeMapping::registerFallbackElement<FocusElement, QStyle::PixelMetric, QStyle::PM_FocusFrameVMargin, QStyle::PM_FocusFrameHMargin>();
 }};
 
 FocusElement::FocusElement(const UnionStyle *style, QWidget *widget)

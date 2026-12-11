@@ -14,6 +14,15 @@ using namespace Union::Widgets;
 
 static TypeMapping::Registration groupBoxRegistration{[] {
     TypeMapping::registerWidgetToElement<GroupBoxElement, QGroupBox>();
+    TypeMapping::registerFallbackElement<GroupBoxElement, QStyle::ComplexControl, QStyle::CC_GroupBox>();
+    TypeMapping::registerFallbackElement<GroupBoxElement, QStyle::PrimitiveElement, QStyle::PE_FrameGroupBox>();
+    TypeMapping::registerFallbackElement<GroupBoxElement,
+                                         QStyle::SubControl,
+                                         QStyle::SC_GroupBoxLabel,
+                                         QStyle::SC_GroupBoxContents,
+                                         QStyle::SC_GroupBoxCheckBox,
+                                         QStyle::SC_GroupBoxFrame>();
+    TypeMapping::registerFallbackElement<GroupBoxElement, QStyle::ContentsType, QStyle::CT_GroupBox>();
 }};
 
 GroupBoxElement::GroupBoxElement(const UnionStyle *style, QWidget *widget)
@@ -53,10 +62,16 @@ bool GroupBoxElement::draw(const QStyleOption *option, QPainter *painter, DrawVa
     std::visit(overloaded{//
         [](std::nullopt_t) { },
         [](QStyle::ControlElement) { },
-        [&](QStyle::ComplexControl) {
-            drawBackground(painter);
-            drawChildren(option, painter);
-            handled = true;
+        [&](QStyle::ComplexControl cc) {
+            switch (cc){
+            case QStyle::CC_GroupBox:
+                drawBackground(painter);
+                drawChildren(option, painter);
+                handled = true;
+                break;
+            default:
+                break;
+            }
         },
         [&](QStyle::PrimitiveElement primitive) {
             switch (primitive) {

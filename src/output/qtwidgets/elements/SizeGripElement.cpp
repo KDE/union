@@ -10,6 +10,8 @@ using namespace Union::Widgets;
 
 static TypeMapping::Registration sizegripRegistration{[] {
     TypeMapping::registerFallbackElement<SizeGripElement, QStyle::ControlElement, QStyle::CE_SizeGrip>();
+    TypeMapping::registerFallbackElement<SizeGripElement, QStyle::PixelMetric, QStyle::PM_SizeGripSize>();
+    TypeMapping::registerFallbackElement<SizeGripElement, QStyle::ContentsType, QStyle::CT_SizeGrip>();
 }};
 
 SizeGripElement::SizeGripElement(const UnionStyle *style, QWidget *widget)
