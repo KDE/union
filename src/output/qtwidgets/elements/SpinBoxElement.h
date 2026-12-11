@@ -21,7 +21,7 @@ public:
     void update(const QStyleOption *option) override;
     bool draw(const QStyleOption *option, QPainter *painter, DrawVariant what = std::nullopt) const override;
     std::optional<qreal> pixelMetric(const QStyleOption *option, QStyle::PixelMetric pixelMetric) const override;
-
+    std::optional<QSizeF> contentsSize(const QStyleOption *option, QSizeF contentsSizeFromStyle, QStyle::ContentsType contentsType) const override;
     std::optional<QRectF> subControlRect(const QStyleOption *option, QStyle::SubControl subControl) const override;
 
 private:
