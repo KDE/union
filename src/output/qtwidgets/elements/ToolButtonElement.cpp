@@ -20,7 +20,6 @@ static TypeMapping::Registration toolButtonRegistration{[] {
     TypeMapping::registerFallbackElement<ToolButtonElement, QStyle::PrimitiveElement, QStyle::PE_FrameButtonTool, QStyle::PE_PanelButtonTool>();
     TypeMapping::registerFallbackElement<ToolButtonElement, QStyle::SubControl, QStyle::SC_ToolButton, QStyle::SC_ToolButtonMenu>();
     TypeMapping::registerFallbackElement<ToolButtonElement, QStyle::ContentsType, QStyle::CT_ToolButton>();
-
 }};
 
 ToolButtonElement::ToolButtonElement(const UnionStyle *style, QWidget *widget)
@@ -117,24 +116,6 @@ void ToolButtonElement::update(const QStyleOption *option)
     });
 
     AbstractElement::update(option);
-
-    if (auto indicator = firstChildOfType<IndicatorSubElement>(); indicator) {
-        switch (m_arrowStyle) {
-        case ArrowStyle::None:
-        case ArrowStyle::Menu:
-            break;
-        case ArrowStyle::InlineArrow:
-            // TODO InlineArrow
-            break;
-        case ArrowStyle::MenuButton:
-            // TODO This should just use the item container instead of the content
-            // container but that needs a shared layout implementation.
-            auto padding = propertyWrapper().padding();
-            padding.setLeft(0.0);
-            indicator->setRect(indicator->rect().marginsAdded(padding));
-            break;
-        }
-    }
 }
 
 bool ToolButtonElement::draw([[maybe_unused]] const QStyleOption *option, QPainter *painter, DrawVariant what) const
@@ -185,19 +166,12 @@ ToolButtonElement::contentsSize([[maybe_unused]] const QStyleOption *option, QSi
     auto size = propertyWrapper().adjustSize(contentsSizeFromStyle, false);
 
     auto indicator = firstChildOfType<IndicatorSubElement>();
+    auto iconSubElement = firstChildOfType<IconSubElement>();
     if (indicator && m_arrowStyle == ArrowStyle::Menu) {
-        // TODO
-        // auto diff = m_mainButtonRect.size() - size;
-        // size = (m_mainButtonRect | m_menuButtonRect).size() - diff;
+        // Ensure we have enough room for indicator so it wont be drawn over text
+        size.rwidth() += indicator->rect().width();
     }
-    if (m_arrowStyle == ArrowStyle::MenuButton) {
-        if (firstChildOfType<TextSubElement>()) {
-            size.rwidth() += propertyWrapper().averageHPadding();
-        }
-        if (auto iconSubElement = firstChildOfType<IconSubElement>()) {
-            size.rwidth() += iconSubElement->size().width() / 2.0;
-        }
-    }
+
     return size;
 }
 
@@ -226,6 +200,13 @@ std::optional<QRectF> ToolButtonElement::subControlRect([[maybe_unused]] const Q
 std::optional<qreal> ToolButtonElement::pixelMetric([[maybe_unused]] const QStyleOption *option, QStyle::PixelMetric pixelMetric) const
 {
     switch (pixelMetric) {
+    case QStyle::PM_MenuButtonIndicator: {
+        auto indicator = firstChildOfType<IndicatorSubElement>();
+        if (indicator) {
+            return std::max(indicator->propertyWrapper().iconSize().width(), indicator->propertyWrapper().iconSize().height());
+        }
+    } // Fallback to iconsize
+    case QStyle::PM_SmallIconSize:
     case QStyle::PM_ButtonIconSize:
         return std::max(propertyWrapper().iconSize().width(), propertyWrapper().iconSize().height());
     default:

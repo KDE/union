@@ -113,7 +113,7 @@ toolbar extension
 
     &.with-inline-arrow > indicator {
         visibility: visible;
-        layout-alignment: content end end 0;
+        layout-alignment: background end end 0;
         width: 8px;
         height: 8px;
         padding: 1px;
@@ -128,7 +128,7 @@ toolbar extension
         /* half of small-spacing */
         padding-left: var(--toolbutton-menu-padding);
         padding-right: var(--toolbutton-menu-padding);
-        layout-alignment: content end fill 0;
+        layout-alignment: item end fill 0;
         icon-name: "arrow-down";
         icon-color: var(--button-active-text-color);
         border-left: var(--button-border);
