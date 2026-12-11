@@ -185,19 +185,16 @@ ToolButtonElement::contentsSize([[maybe_unused]] const QStyleOption *option, QSi
     auto size = propertyWrapper().adjustSize(contentsSizeFromStyle, false);
 
     auto indicator = firstChildOfType<IndicatorSubElement>();
+    auto iconSubElement = firstChildOfType<IconSubElement>();
     if (indicator && m_arrowStyle == ArrowStyle::Menu) {
-        // TODO
-        // auto diff = m_mainButtonRect.size() - size;
-        // size = (m_mainButtonRect | m_menuButtonRect).size() - diff;
+        // Ensure we have enough room for indicator so it wont be drawn over text
+        size = size.expandedTo(indicator->rect().size());
     }
-    if (m_arrowStyle == ArrowStyle::MenuButton) {
-        if (firstChildOfType<TextSubElement>()) {
-            size.rwidth() += propertyWrapper().averageHPadding();
-        }
-        if (auto iconSubElement = firstChildOfType<IconSubElement>()) {
-            size.rwidth() += iconSubElement->size().width() / 2.0;
-        }
+    if (iconSubElement && m_arrowStyle != ArrowStyle::None) {
+        // Ensure the icon has enough room to be drawn in proper size
+        size.rwidth() += iconSubElement->propertyWrapper().iconSize().width() / 2.0;
     }
+
     return size;
 }
 
