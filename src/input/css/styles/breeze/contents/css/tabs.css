@@ -291,7 +291,7 @@ tabbar {
 }
 
 tabwidget {
-    padding: var(--large-spacing);
+    padding: 1px;
     border: 1px solid var(--window-border-color);
     border-radius: var(--corner-radius);
     background-color: var(--window-background-color);
