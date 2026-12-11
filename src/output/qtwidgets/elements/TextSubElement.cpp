@@ -34,21 +34,19 @@ void TextSubElement::update(const QStyleOption *option)
         return AbstractElement::update(option);
     }
 
-    m_color = option->palette.text().color();
+    m_enabled = option->state.testFlag(QStyle::State_Enabled);
+    auto unionColor = safePropertyLookup(properties(), Union::Color{}, &StylePropertyGroup::text, &TextPropertyGroup::color);
+    m_color = unionColor.toQColor();
     if (option->palette.resolveMask() <= 0) {
-        auto unionColor = safePropertyLookup(properties(), Union::Color{}, &StylePropertyGroup::text, &TextPropertyGroup::color);
-        if (unionColor.isValid()) {
-            m_color = unionColor.toQColor();
-        }
+        m_color = option->palette.text().color();
     }
 
-    m_enabled = option->state.testFlag(QStyle::State_Enabled);
     m_direction = option->direction;
 
     AbstractElement::update(option);
 }
 
-bool TextSubElement::draw([[maybe_unused]] const QStyleOption *option, QPainter *painter, [[maybe_unused]] DrawVariant what) const
+bool TextSubElement::draw(const QStyleOption *option, QPainter *painter, [[maybe_unused]] DrawVariant what) const
 {
     if (m_text.isEmpty()) {
         return true;
@@ -61,10 +59,19 @@ bool TextSubElement::draw([[maybe_unused]] const QStyleOption *option, QPainter 
         textFlags |= Qt::TextHideMnemonic;
     }
 
+    // Ensure we always make room to draw the text
+    auto r = rect();
+    if (option) {
+        auto textSize = option->fontMetrics.size(textFlags, m_text);
+        if (textSize.height() > rect().height()) {
+            r = centerRect(rect(), rect().width(), textSize.height());
+        }
+    }
+
     painter->save();
     painter->setPen(m_color);
     painter->setFont(font);
-    style()->drawItemText(painter, rect().toRect(), textFlags, QPalette{}, m_enabled, m_text);
+    style()->drawItemText(painter, r.toRect(), textFlags, QPalette{}, m_enabled, m_text);
     painter->restore();
 
     return true;
