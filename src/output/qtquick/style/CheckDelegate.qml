@@ -32,6 +32,7 @@ T.CheckDelegate {
         Union.ElementHint { name: "alternating-colors"; when: control.__alternatingColors },
         Union.ElementHint { name: "changed"; when: false },
         Union.ElementHint { name: "last-in-list"; when: typeof index !== "undefined" && control.ListView.view && index == control.ListView.view.count - 1 },
+        Union.ElementHint { name: "indeterminate"; when: control.checkState === Qt.PartiallyChecked },
     ]
     Union.Element.attributes: P.DisplayAttribute { control: control }
 
