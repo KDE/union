@@ -134,19 +134,21 @@ std::optional<QRectF> ComboBoxElement::subControlRect([[maybe_unused]] const QSt
     case QStyle::SC_ComboBoxListBoxPopup:
         return rect();
     case QStyle::SC_ComboBoxArrow: {
-        auto r = m_indicatorElement->rect();
-        const auto spacing = propertyWrapper().spacing();
-        r.adjust(-spacing, 0, spacing, 0);
-        return UnionStyle::visualRect(direction(), rect(), r);
+        if (m_indicatorElement) {
+            auto r = m_indicatorElement->rect();
+            return UnionStyle::visualRect(direction(), rect(), r);
+        }
     }
     case QStyle::SC_ComboBoxEditField: {
         QRectF textRect = rect();
-        if (auto text = firstChildOfType<TextSubElement>()) {
-            textRect = text->rect();
-        }
         // Ensure we use same height as baserect
         textRect.setTop(rect().top());
         textRect.setBottom(rect().bottom());
+        if (m_indicatorElement) {
+            if (m_indicatorElement->rect().intersects(textRect)) {
+                textRect.setWidth(textRect.width() - m_indicatorElement->rect().width() - propertyWrapper().spacing());
+            }
+        }
         return UnionStyle::visualRect(direction(), rect(), textRect);
     }
     default:
@@ -162,7 +164,7 @@ std::optional<qreal> ComboBoxElement::pixelMetric([[maybe_unused]] const QStyleO
     case QStyle::PM_ComboBoxFrameWidth:
         return propertyWrapper().averageBorderSize();
     case QStyle::PM_SmallIconSize:
-        return 0;
+        return propertyWrapper().iconSize().width();
     default:
         break;
     }
