@@ -128,18 +128,24 @@ void Element::setHints(const IdentifierList &newHints)
 
 void Element::setHint(const Identifier &name, bool present)
 {
+    bool changed = false;
     if (present) {
         if (!d->hints.contains(name)) {
             d->hints.append(name);
+            changed = true;
         }
     } else {
-        d->hints.removeAll(name);
+        if (d->hints.contains(name)) {
+            d->hints.removeAll(name);
+            changed = true;
+        }
     }
 
-    sendChangeEvent(Change::Hints);
-
-    Q_EMIT hintsChanged();
-    Q_EMIT updated();
+    if (changed) {
+        sendChangeEvent(Change::Hints);
+        Q_EMIT hintsChanged();
+        Q_EMIT updated();
+    }
 }
 
 bool Union::Element::hasHint(const Identifier &name)
