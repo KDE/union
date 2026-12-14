@@ -63,10 +63,7 @@ AbstractElement::Ptr UnionStyle::element(const QWidget *widget, const QStyleOpti
 {
     // Always use the widget if we have it.
     if (widget) {
-        auto val = widget->property(UnionElementProperty).value<AbstractElement::Ptr>();
-        if (val) {
-            return val;
-        }
+        return m_elements.value(widget, nullptr);
     }
 
     // If we have neither widget nor option, we can't do anything useful here.
@@ -76,10 +73,7 @@ AbstractElement::Ptr UnionStyle::element(const QWidget *widget, const QStyleOpti
 
     // We might be able to get the widget from the option instead, if so, use that.
     if (auto w = qobject_cast<QWidget *>(option->styleObject)) {
-        auto val = w->property(UnionElementProperty).value<AbstractElement::Ptr>();
-        if (val) {
-            return val;
-        }
+        return m_elements.value(w, nullptr);
     }
 
     return nullptr;
@@ -463,7 +457,10 @@ void UnionStyle::polish(QWidget *widget)
 
         auto createAndSetElement = [this](QWidget *widget) {
             auto element = TypeMapping::createElementForWidget(this, widget);
-            widget->setProperty(UnionElementProperty, QVariant::fromValue(element));
+            m_elements.insert(widget, element);
+            connect(widget, &QWidget::destroyed, this, [this, widget]() {
+                m_elements.remove(widget);
+            });
             return element;
         };
 
@@ -473,7 +470,7 @@ void UnionStyle::polish(QWidget *widget)
             if (!e) {
                 e = createAndSetElement(widget->parentWidget());
             }
-            widget->setProperty(UnionElementProperty, QVariant::fromValue(e));
+            m_elements.insert(widget, e);
         }
 
         auto e = element(widget, nullptr);
@@ -519,6 +516,7 @@ void UnionStyle::polish(QWidget *widget)
 void UnionStyle::unpolish(QWidget *widget)
 {
     m_dragFilter->uninstallWidget(widget);
+    m_elements.remove(widget);
     QCommonStyle::unpolish(widget);
 }
 

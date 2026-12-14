@@ -140,6 +140,8 @@ private:
 
     bool m_showMnemonics = false;
     std::unique_ptr<DragEventFilter> m_dragFilter;
+
+    QHash<const QWidget *, std::shared_ptr<AbstractElement>> m_elements;
 };
 }
 }

@@ -23,7 +23,6 @@ namespace Union
 namespace Widgets
 {
 
-static constexpr char UnionElementProperty[] = "Union::Element";
 
 class AbstractElement : public QObject, public std::enable_shared_from_this<AbstractElement>
 {

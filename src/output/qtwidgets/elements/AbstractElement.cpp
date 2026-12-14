@@ -71,7 +71,7 @@ AbstractElement::Ptr Union::Widgets::AbstractElement::parentElement() const
     if (m_parentElement) {
         return m_parentElement;
     } else if (widget() && widget()->parentWidget()) {
-        return widget()->parentWidget()->property(UnionElementProperty).value<AbstractElement::Ptr>();
+        return style()->element(widget()->parentWidget(), nullptr);
     } else {
         return nullptr;
     }
