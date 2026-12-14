@@ -187,6 +187,10 @@ QVariant Element::attribute(const Identifier &name) const
 
 void Element::setAttribute(const Identifier &name, const QVariant &value)
 {
+    if (d->attributes.contains(name) && d->attributes.value(name) == value) {
+        return;
+    }
+
     d->attributes[name] = value;
 
     sendChangeEvent(Change::Attributes);
