@@ -63,14 +63,34 @@ bool ItemViewContainer::draw(const QStyleOption *option, QPainter *painter, Draw
     return FrameElement::draw(option, painter, what);
 }
 
-std::optional<QSizeF> ItemViewContainer::contentsSize(const QStyleOption *option, QSizeF contentsSizeFromStyle, QStyle::ContentsType contentsType) const
+std::optional<qreal> ItemViewContainer::pixelMetric(const QStyleOption *option, QStyle::PixelMetric pixelMetric) const
 {
+    std::optional<qreal> result;
     if (auto viewItemOption = qstyleoption_cast<const QStyleOptionViewItem *>(option)) {
         auto subElement = m_items.value(viewItemOption->index);
         if (subElement) {
-            return subElement->contentsSize(option, contentsSizeFromStyle, contentsType);
+            result = subElement->pixelMetric(option, pixelMetric);
         }
     }
 
+    if (result.has_value()) {
+        return result;
+    }
+    return FrameElement::pixelMetric(option, pixelMetric);
+}
+
+std::optional<QSizeF> ItemViewContainer::contentsSize(const QStyleOption *option, QSizeF contentsSizeFromStyle, QStyle::ContentsType contentsType) const
+{
+    std::optional<QSizeF> result;
+    if (auto viewItemOption = qstyleoption_cast<const QStyleOptionViewItem *>(option)) {
+        auto subElement = m_items.value(viewItemOption->index);
+        if (subElement) {
+            result = subElement->contentsSize(option, contentsSizeFromStyle, contentsType);
+        }
+    }
+
+    if (result.has_value()) {
+        return result;
+    }
     return FrameElement::contentsSize(option, contentsSizeFromStyle, contentsType);
 }
