@@ -134,6 +134,7 @@ std::optional<qreal> LineEditElement::pixelMetric([[maybe_unused]] const QStyleO
         return propertyWrapper().averageBorderSize();
     case QStyle::PM_LineEditIconMargin:
         return propertyWrapper().averagePadding();
+    case QStyle::PM_SmallIconSize:
     case QStyle::PM_LineEditIconSize:
         return propertyWrapper().iconSize().width();
     case QStyle::PM_TextCursorWidth:
