@@ -165,7 +165,7 @@ itemviewitem {
     icon-size: var(--small-element-size);
     text-wrap-mode: no-wrap;
     text-elide: right;
-    padding: var(--small-spacing);
+    padding: var(--medium-spacing);
     height: 36px; /* 32px + inset(2px + 2px) */
 
     & > checkbox {
@@ -245,7 +245,7 @@ itemviewitem {
 }
 
 /* Dolphin fileitem */
-graphicsview itemviewitem {
+itemviewitem.graphicsitem {
     &:highlighted {
         background-color: modify-color(var(--highlight-color) set-alpha 0.75);
         border: none;
@@ -253,7 +253,7 @@ graphicsview itemviewitem {
 }
 
 /* Dolphin file highlights */
-graphicsview focusframe {
+focusframe.graphicsitem {
     background-color: transparent;
     border: 1.25px solid var(--highlight-color);
     border-radius: var(--corner-radius);

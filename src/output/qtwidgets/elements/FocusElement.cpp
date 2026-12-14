@@ -32,6 +32,7 @@ void FocusElement::update(const QStyleOption *option)
 
         // updateGraphicsEffect(focusOption->rect);
     }
+    e->setHint(u"graphicsItem"_s, (option && option->styleObject && option->styleObject->inherits("QGraphicsItem")));
 
     AbstractElement::update(option);
 }

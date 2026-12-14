@@ -33,6 +33,7 @@ private:
     bool m_hasIcon = false;
     bool m_hasText = false;
     bool m_hasChildren = false;
+    QStyleOptionViewItem::Position m_position;
     Union::IdentifierVariantHash elementAttributes(const QStyleOption *option) const;
     Union::IdentifierList elementHints(const QStyleOption *option) const;
     Union::Element::States states(const QStyleOption *option) const override;

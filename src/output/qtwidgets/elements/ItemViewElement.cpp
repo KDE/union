@@ -46,10 +46,11 @@ void ItemViewElement::update(const QStyleOption *option)
     m_hasIcon = viewItemOption ? !viewItemOption->icon.isNull() : false;
     m_hasText = viewItemOption ? !viewItemOption->text.isEmpty() : false;
     m_hasChildren = viewItemOption ? viewItemOption->state.testFlag(QStyle::State_Children) : false;
+    m_position = viewItemOption ? viewItemOption->decorationPosition : QStyleOptionViewItem::Left;
 
     auto e = ensureElement();
     e->setType(ElementString::ItemViewItem);
-
+    e->setHint(u"graphicsItem"_s, (option && option->styleObject && option->styleObject->inherits("QGraphicsItem")));
     withFirstChild<IconSubElement>(m_hasIcon, [&](auto element) {
         element->setIcon(viewItemOption->icon);
         if (viewItemOption->decorationSize.isValid()) {
@@ -71,21 +72,29 @@ void ItemViewElement::update(const QStyleOption *option)
     AbstractElement::update(option);
 }
 
-std::optional<QRectF> ItemViewElement::subElementRect([[maybe_unused]] const QStyleOption *option, QStyle::SubElement element) const
+std::optional<QRectF> ItemViewElement::subElementRect(const QStyleOption *option, QStyle::SubElement element) const
 {
-    if (element == QStyle::SE_ItemViewItemText) {
-        return visualRect(firstChildOfType<TextSubElement>());
+    // Due to the way these elements are abused, we get the best backwards compatibility
+    // by just following what QCommonStyle does here
+    auto r = style()->QCommonStyle::subElementRect(element, option, widget());
+    // Ensure we have correct paddings
+    auto paddings = propertyWrapper().padding().toMargins();
+    r = r.adjusted(paddings.left(), 0, -paddings.right(), 0);
+
+    // However for check indicators and icons we want to keep the correct size
+    if (element == QStyle::SE_ItemViewItemCheckIndicator) {
+        if (auto indicator = firstChildOfType<IndicatorSubElement>()) {
+            r.setX(r.x() + propertyWrapper().spacing());
+            return centerRect(r, indicator->rect().width(), indicator->rect().height()).toRect();
+        }
     }
     if (element == QStyle::SE_ItemViewItemDecoration) {
-        return visualRect(firstChildOfType<IconSubElement>());
+        if (auto icon = firstChildOfType<IconSubElement>()) {
+            r.setX(r.x() + propertyWrapper().spacing());
+            return centerRect(r, icon->propertyWrapper().iconSize().width(), icon->propertyWrapper().iconSize().height()).toRect();
+        }
     }
-    if (element == QStyle::SE_ItemViewItemCheckIndicator) {
-        return visualRect(firstChildOfType<IndicatorSubElement>());
-    }
-    if (element == QStyle::SE_TreeViewDisclosureItem) {
-        return visualRect(firstChildOfType<BranchElement>());
-    }
-    return QRectF();
+    return r;
 }
 
 bool ItemViewElement::draw(const QStyleOption *option, QPainter *painter, DrawVariant what) const
@@ -98,14 +107,20 @@ bool ItemViewElement::draw(const QStyleOption *option, QPainter *painter, DrawVa
                               switch (controlElement) {
                               case QStyle::CE_ItemViewItem:
                                   drawBackground(painter);
-                                  if (m_hasCheckBox) {
-                                      firstChildOfType<IndicatorSubElement>()->draw(option, painter);
+                                  if (m_hasCheckBox && option) {
+                                      auto indicator = firstChildOfType<IndicatorSubElement>();
+                                      indicator->setRect(subElementRect(option, QStyle::SE_ItemViewItemCheckIndicator).value_or(QRectF()));
+                                      indicator->draw(option, painter);
                                   }
-                                  if (m_hasIcon) {
-                                      firstChildOfType<IconSubElement>()->draw(option, painter);
+                                  if (m_hasIcon && option) {
+                                      auto icon = firstChildOfType<IconSubElement>();
+                                      icon->setRect(subElementRect(option, QStyle::SE_ItemViewItemDecoration).value_or(QRectF()));
+                                      icon->draw(option, painter);
                                   }
-                                  if (m_hasText) {
-                                      firstChildOfType<TextSubElement>()->draw(option, painter, what);
+                                  if (m_hasText && option) {
+                                      auto text = firstChildOfType<TextSubElement>();
+                                      text->setRect(subElementRect(option, QStyle::SE_ItemViewItemText).value_or(QRectF()));
+                                      text->draw(option, painter, std::nullopt);
                                   }
                                   handled = true;
                                   break;
@@ -120,8 +135,10 @@ bool ItemViewElement::draw(const QStyleOption *option, QPainter *painter, DrawVa
                                   handled = true;
                                   break;
                               case QStyle::PE_IndicatorBranch:
-                                  if (m_hasChildren) {
-                                      firstChildOfType<BranchElement>()->draw(option, painter, what);
+                                  if (m_hasChildren && option) {
+                                      auto branch = firstChildOfType<BranchElement>();
+                                      branch->setRect(subElementRect(option, QStyle::SE_TreeViewDisclosureItem).value_or(QRectF()));
+                                      branch->draw(option, painter, what);
                                       handled = true;
                                   }
                                   break;
