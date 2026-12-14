@@ -161,6 +161,7 @@ std::optional<QRectF> ComboBoxElement::subControlRect([[maybe_unused]] const QSt
 std::optional<qreal> ComboBoxElement::pixelMetric([[maybe_unused]] const QStyleOption *option, QStyle::PixelMetric pixelMetric) const
 {
     switch (pixelMetric) {
+    case QStyle::PM_DefaultFrameWidth:
     case QStyle::PM_ComboBoxFrameWidth:
         return propertyWrapper().averageBorderSize();
     case QStyle::PM_SmallIconSize:
