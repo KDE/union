@@ -84,6 +84,7 @@ bool ButtonElement::draw(const QStyleOption *option, QPainter *painter, DrawVari
                 handled = true;
                 break;
             case QStyle::CE_PushButtonLabel:
+                drawChildren<IconSubElement>(option, painter, std::nullopt);
                 drawChildren<TextSubElement>(option, painter, std::nullopt);
                 handled = true;
                 break;
@@ -106,6 +107,7 @@ bool ButtonElement::draw(const QStyleOption *option, QPainter *painter, DrawVari
                 break;
             case QStyle::PE_PanelButtonCommand:
             case QStyle::PE_PanelButtonBevel:
+            case QStyle::PE_PanelButtonTool:
                 drawBackground(painter);
                 handled = true;
                 break;
@@ -149,8 +151,10 @@ std::optional<qreal> ButtonElement::pixelMetric([[maybe_unused]] const QStyleOpt
     switch (pixelMetric) {
     case QStyle::PM_ButtonMargin:
         return propertyWrapper().averagePadding();
+    case QStyle::PM_MenuButtonIndicator:
     case QStyle::PM_ButtonDefaultIndicator:
         return propertyWrapper().averageBorderSize();
+    case QStyle::PM_SmallIconSize:
     case QStyle::PM_ButtonIconSize:
         return propertyWrapper().iconSize().width();
     default:
