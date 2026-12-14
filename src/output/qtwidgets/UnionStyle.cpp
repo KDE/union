@@ -262,7 +262,9 @@ int UnionStyle::pixelMetric(PixelMetric metric, const QStyleOption *option, cons
 {
     auto e = element(widget, option);
     if (e) {
-        e->update(option);
+        if (!e->element()) {
+            e->update(option);
+        }
         if (auto value = e->pixelMetric(option, metric); value) {
             return *value;
         } else {
@@ -357,7 +359,9 @@ int UnionStyle::styleHint(StyleHint hint, const QStyleOption *option, const QWid
 
     auto e = element(widget, option);
     if (e) {
-        e->update(option);
+        if (!e->element()) {
+            e->update(option);
+        }
         if (auto h = e->styleHint(option, hint); h) {
             return h.value();
         } else {
