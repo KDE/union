@@ -131,6 +131,16 @@ bool FrameElement::draw([[maybe_unused]] const QStyleOption *option, QPainter *p
         [&](QStyle::PrimitiveElement primitive) {
             switch (primitive) {
             case QStyle::PE_Frame:
+            case QStyle::PE_FrameStatusBarItem:
+            case QStyle::PE_FrameDefaultButton:
+            case QStyle::PE_FrameFocusRect:
+            case QStyle::PE_FrameGroupBox:
+            case QStyle::PE_FrameLineEdit:
+            case QStyle::PE_FrameMenu:
+            case QStyle::PE_FrameTabWidget:
+            case QStyle::PE_FrameButtonBevel:
+            case QStyle::PE_FrameButtonTool:
+            case QStyle::PE_FrameTabBarBase:
                 drawBackground(painter, UnionPainter::Parts::FrameOnly);
                 handled = true;
                 break;
@@ -212,6 +222,10 @@ std::optional<qreal> FrameElement::pixelMetric([[maybe_unused]] const QStyleOpti
     case QStyle::PM_ListViewIconSize:
     case QStyle::PM_SmallIconSize:
         return propertyWrapper().iconSize().width();
+    case QStyle::PM_FocusFrameVMargin:
+        return propertyWrapper().averageVPadding();
+    case QStyle::PM_FocusFrameHMargin:
+        return propertyWrapper().averageHPadding();
     default:
         break;
     }
