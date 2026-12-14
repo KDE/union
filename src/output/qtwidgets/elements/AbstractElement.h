@@ -191,6 +191,7 @@ private:
     QRectF m_rect;
     Qt::LayoutDirection m_direction = Qt::LayoutDirectionAuto;
     bool m_changed = false;
+    bool m_layoutDirty = true;
 };
 
 // Helper type for std::visit()

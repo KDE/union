@@ -91,6 +91,7 @@ void AbstractElement::addChildElement(const AbstractElement::Ptr &element)
     m_childElements.append(element);
     element->setParentElement(shared_from_this());
     m_changed = true;
+    m_layoutDirty = true;
 }
 
 void AbstractElement::removeChildElement(const AbstractElement::Ptr &element)
@@ -102,6 +103,7 @@ void AbstractElement::removeChildElement(const AbstractElement::Ptr &element)
     m_childElements.removeAll(element);
     element->setParentElement(nullptr);
     m_changed = true;
+    m_layoutDirty = true;
 }
 
 StyleGroupWrapper AbstractElement::propertyWrapper() const
@@ -136,7 +138,8 @@ void AbstractElement::setRect(const QRectF &newRect)
     m_rect = newRect;
 
     if (!m_flags.testFlag(AbstractElementFlag::SubElement)) {
-        doLayout();
+        m_layoutDirty = true;
+        m_changed = true;
     }
 }
 
@@ -294,6 +297,7 @@ void AbstractElement::setElement(const Union::Element::Ptr &element)
     }
 
     m_changed = true;
+    m_layoutDirty = true;
 }
 
 void AbstractElement::setParentElement(const AbstractElement::Ptr &newParentElement)
@@ -364,7 +368,12 @@ void AbstractElement::doLayout()
         return;
     }
 
+    if (!m_layoutDirty) {
+        return;
+    }
+
     m_layout.layout(this);
+    m_layoutDirty = false;
 
     for (const auto &child : std::as_const(m_childElements)) {
         child->setRect(UnionStyle::visualRect(m_direction, m_rect, m_layout.m_layoutMap.value(child).rect));
