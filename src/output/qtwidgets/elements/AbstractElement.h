@@ -146,7 +146,7 @@ protected:
 
     Union::Element::Ptr ensureElement();
 
-    virtual void queryProperties();
+    bool queryProperties();
 
     void setElement(const Union::Element::Ptr &element);
 
@@ -190,7 +190,7 @@ private:
 
     QRectF m_rect;
     Qt::LayoutDirection m_direction = Qt::LayoutDirectionAuto;
-    bool m_changed = false;
+    bool m_changed = true;
     bool m_layoutDirty = true;
 };
 

@@ -170,15 +170,25 @@ void AbstractElement::update(const QStyleOption *option)
     }
 
     if (m_changed) {
-        queryProperties();
+        auto propertiesChanged = queryProperties();
 
         // Since the changes to this element may cause the style rules that apply
         // to a child element to change, we need to force all child elements and
         // child widgets with an element to be updated, regardless of if they
         // have any changes themselves.
         for (const auto &child : std::as_const(m_childElements)) {
-            child->markDirty();
+            if (propertiesChanged) {
+                child->markDirty();
+            }
             child->update(option);
+        }
+
+        if (!propertiesChanged) {
+            if (m_layoutDirty) {
+                doLayout();
+            }
+            m_changed = false;
+            return;
         }
 
         if (m_widget) {
@@ -250,10 +260,10 @@ bool AbstractElement::eventFilter(QObject *target, QEvent *event)
     return QObject::eventFilter(target, event);
 }
 
-void AbstractElement::queryProperties()
+bool AbstractElement::queryProperties()
 {
     if (!m_changed) {
-        return;
+        return false;
     }
 
     ElementQuery query(StyleRegistry::instance()->defaultStyle());
@@ -272,13 +282,18 @@ void AbstractElement::queryProperties()
     }
 
     if (elements.isEmpty()) {
-        return;
+        return false;
     }
 
     query.setElements(elements);
     query.execute();
 
-    m_elementProperties = query.properties();
+    if (query.properties() != m_elementProperties.properties()) {
+        m_elementProperties = query.properties();
+        return true;
+    } else {
+        return false;
+    }
 }
 
 void AbstractElement::setElement(const Union::Element::Ptr &element)
