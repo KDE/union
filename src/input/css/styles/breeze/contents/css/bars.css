@@ -76,6 +76,7 @@ progressbar
 
 
     & > filled {
+        layout-alignment-container: background;
         width: 50px;
         background-color: var(--bar-filled-active-background-color);
         border: 1px solid var(--bar-filled-active-border-color);
