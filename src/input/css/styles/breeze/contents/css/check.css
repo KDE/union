@@ -56,7 +56,8 @@ checkdelegate,
 menuitem,
 radiobutton,
 radiodelegate,
-itemviewitem
+itemviewitem,
+groupbox
 {
     width: var(--medium-element-size);
     height: var(--medium-element-size);
@@ -114,7 +115,8 @@ itemviewitem
 checkbox,
 checkdelegate,
 menuitem,
-itemviewitem
+itemviewitem,
+groupbox
 {
     &:checked > indicator
     {

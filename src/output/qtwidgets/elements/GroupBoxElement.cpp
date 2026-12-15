@@ -119,15 +119,6 @@ std::optional<QRectF> GroupBoxElement::subControlRect([[maybe_unused]] const QSt
         } else {
             return QRectF{};
         }
-        // TODO: Fix checkable indicators
-        // const auto checkItem = m_layoutMap[ElementString::Icon];
-        // const auto textItem = m_layoutMap[ElementString::Text];
-        // finalRect = checkItem.rect;
-        // // Ensure we align on the same level as text
-        // if (checkItem.verticalAlignment == textItem.verticalAlignment) {
-        //     finalRect.moveCenter(QPointF(finalRect.center().x(), textItem.rect.center().y()));
-        // }
-        // break;
     }
     case QStyle::SC_GroupBoxFrame: {
         return rect();
