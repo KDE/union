@@ -26,6 +26,8 @@ public:
     bool draw(const QStyleOption *option, QPainter *painter, DrawVariant what = std::nullopt) const override;
 
 private:
+    QSize iconSizeForSize(QSizeF size) const;
+
     QIcon m_icon;
     QSize m_size;
     bool m_enabled = true;

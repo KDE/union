@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Arjen Hiemstra <ahiemstra@heimr.nl>
 
 #include "IconSubElement.h"
+#include "StyleUtils.h"
 
 #include <QApplication>
 
@@ -36,11 +37,13 @@ QSize IconSubElement::size() const
 
 void IconSubElement::setSize(QSize size)
 {
-    if (size == m_size) {
+    auto scaledSize = iconSizeForSize(size);
+    if (scaledSize == m_size) {
         return;
     }
 
-    m_size = size;
+    m_size = scaledSize;
+
     markDirty();
 }
 
@@ -71,11 +74,45 @@ bool IconSubElement::draw([[maybe_unused]] const QStyleOption *option, QPainter 
     }
 
     const qreal dpr = painter->device() ? painter->device()->devicePixelRatioF() : qApp->devicePixelRatio();
-    auto iconSize = rect().size();
+    auto iconSize = m_size.isEmpty() ? rect().size() : m_size;
     const QPixmap pixmap = unionIcon.pixmap(iconSize.toSize(), dpr, m_enabled ? QIcon::Normal : QIcon::Disabled);
     painter->save();
-    style()->drawItemPixmap(painter, rect(), Qt::AlignCenter, pixmap);
+    const auto paintRect = centerRect(rect(), iconSize.width(), iconSize.height());
+    style()->drawItemPixmap(painter, paintRect, Qt::AlignCenter, pixmap);
     painter->restore();
 
     return true;
+}
+
+// Find a matching icon size for the given size
+QSize IconSubElement::iconSizeForSize(QSizeF size) const
+{
+    if (m_icon.isNull()) {
+        return size.toSize();
+    }
+
+    auto availableSizes = m_icon.availableSizes();
+    if (availableSizes.isEmpty()) {
+        return m_icon.actualSize(size.toSize());
+    }
+
+    std::ranges::sort(availableSizes, [](QSize first, QSize second) {
+        return first.width() < second.width();
+    });
+
+    auto smallest = availableSizes.end();
+    for (auto itr = availableSizes.begin(); itr != availableSizes.end(); ++itr) {
+        if (itr->width() > size.width() || itr->height() > size.height()) {
+            if (itr != availableSizes.begin()) {
+                smallest = itr - 1;
+            }
+            break;
+        }
+    }
+
+    if (smallest == availableSizes.end()) {
+        return m_icon.actualSize(size.toSize());
+    } else {
+        return *smallest;
+    }
 }
