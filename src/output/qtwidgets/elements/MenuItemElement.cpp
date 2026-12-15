@@ -18,8 +18,9 @@ static TypeMapping::Registration menuitemRegistration{[] {
     TypeMapping::registerFallbackElement<MenuItemElement, QStyle::PixelMetric, QStyle::PM_MenuButtonIndicator>();
 }};
 
-MenuItemElement::MenuItemElement(const UnionStyle *style, QWidget *widget)
+MenuItemElement::MenuItemElement(const UnionStyle *style, QWidget *widget, bool hasCheckableItems)
     : AbstractElement(style, widget)
+    , m_hasCheckableItems(hasCheckableItems)
 {
     setFlag(AbstractElementFlag::DrawMnemonics);
 }
@@ -33,7 +34,8 @@ void MenuItemElement::update(const QStyleOption *option)
     m_hasCheckBox = menuItemOption ? (menuItemOption->checkType == QStyleOptionMenuItem::NonExclusive) : false;
     m_hasRadioButton = menuItemOption ? (menuItemOption->checkType == QStyleOptionMenuItem::Exclusive) : false;
     m_hasText = menuItemOption ? !menuItemOption->text.isEmpty() : false;
-    m_hasIcon = menuItemOption ? !menuItemOption->icon.isNull() : false;
+    m_hasIcon = (menuItemOption ? menuItemOption->maxIconWidth > 0 : false) && !QApplication::testAttribute(Qt::AA_DontShowIconsInMenus);
+    m_hasCheckableItems = menuItemOption ? menuItemOption->menuHasCheckableItems : false;
 
     // Setup type
     auto e = ensureElement();
@@ -57,27 +59,28 @@ void MenuItemElement::update(const QStyleOption *option)
     e->setHints(hints);
 
     // Add icon
-    withFirstChild<IconSubElement>(m_hasIcon && !QApplication::testAttribute(Qt::AA_DontShowIconsInMenus), [&](auto element) {
+    withFirstChild<IconSubElement>(m_hasIcon, [&](auto element) {
         element->setIcon(menuItemOption->icon);
-        if (element->propertyWrapper().width() > menuItemOption->maxIconWidth) {
+        if (element->propertyWrapper().iconSize().width() > menuItemOption->maxIconWidth) {
             element->setSize(QSize(menuItemOption->maxIconWidth, menuItemOption->maxIconWidth));
         }
     });
 
     // Add checkbox
-    if (m_hasCheckBox || m_hasRadioButton) {
+    if (m_hasCheckableItems) {
         if (!m_indicatorElement) {
             m_indicatorElement = emplaceChildElement<IndicatorSubElement>(style(), widget());
         }
+    } else {
+        removeChildElement(m_indicatorElement);
+        m_indicatorElement = nullptr;
     }
 
     // Add submenu arrow
-    if (m_hasSubMenu) {
-        if (!m_arrowElement) {
-            m_arrowElement = emplaceChildElement<IndicatorSubElement>(style(), widget(), ElementString::Arrow);
-        }
-        m_arrowElement->setIcon(style()->unionIcon(properties(), u"arrow-right-symbolic"_s));
+    if (!m_arrowElement) {
+        m_arrowElement = emplaceChildElement<IndicatorSubElement>(style(), widget(), ElementString::Arrow);
     }
+    m_arrowElement->setIcon(style()->unionIcon(properties(), u"arrow-right-symbolic"_s));
 
     // Add text
     withFirstChild<TextSubElement>(m_hasText, [&](auto element) {
@@ -135,27 +138,26 @@ std::optional<QSizeF> MenuItemElement::contentsSize(const QStyleOption *option, 
             QSizeF separatorSize(width, height);
             preferredSize = AbstractElement::contentsSize(option, separatorSize, contentsType).value_or(preferredSize);
         } else {
-            QSizeF itemSize(contentsSizeFromStyle);
+            QSizeF itemSize;
             const qreal spacing = propertyWrapper().spacing();
-            if (!menuItemOption->text.isEmpty()) {
-                itemSize.rwidth() += spacing;
+            if (auto text = firstChildOfType<TextSubElement>()) {
+                itemSize.rwidth() += text->rect().width() + spacing;
             }
-            if (!menuItemOption->icon.isNull()) {
-                itemSize.rwidth() += spacing;
+            if (auto icon = firstChildOfType<IconSubElement>()) {
+                itemSize.rwidth() += icon->rect().width() + spacing;
             }
-            if (m_hasSubMenu) {
-                itemSize.rwidth() += spacing;
+            if (m_arrowElement) {
+                itemSize.rwidth() += m_arrowElement->rect().width() + spacing;
             }
-            if (menuItemOption->menuHasCheckableItems) {
-                const bool exclusive = (menuItemOption->checkType == QStyleOptionMenuItem::Exclusive);
-                const qreal labelSpacing =
-                    style()->pixelMetric(exclusive ? QStyle::PM_RadioButtonLabelSpacing : QStyle::PM_CheckBoxLabelSpacing, menuItemOption, widget()) + spacing;
-                itemSize.rwidth() += style()->pixelMetric(exclusive ? QStyle::PM_ExclusiveIndicatorWidth : QStyle::PM_IndicatorWidth, menuItemOption, widget())
-                    + spacing + labelSpacing;
+            if (m_indicatorElement && m_hasCheckableItems) {
+                itemSize.rwidth() += m_indicatorElement->rect().width() + spacing;
             }
             if (!m_shortcutText.isEmpty()) {
                 itemSize.rwidth() += spacing;
             }
+            // Ensure we are at least the size of contentsSizeFromStyle
+            itemSize = itemSize.expandedTo(contentsSizeFromStyle);
+
             preferredSize = AbstractElement::contentsSize(option, itemSize, contentsType).value_or(preferredSize);
         }
     }
@@ -166,6 +168,8 @@ std::optional<QSizeF> MenuItemElement::contentsSize(const QStyleOption *option, 
 std::optional<qreal> MenuItemElement::pixelMetric([[maybe_unused]] const QStyleOption *option, QStyle::PixelMetric pixelMetric) const
 {
     switch (pixelMetric) {
+    case QStyle::PM_SmallIconSize:
+        return propertyWrapper().iconSize().width();
     case QStyle::PM_MenuButtonIndicator:
         if (m_hasSubMenu) {
             return m_arrowElement->propertyWrapper().width();

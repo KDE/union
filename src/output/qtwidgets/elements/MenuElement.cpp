@@ -27,7 +27,7 @@ void MenuElement::update(const QStyleOption *option)
     if (auto menuOption = qstyleoption_cast<const QStyleOptionMenuItem *>(option)) {
         auto subElement = m_items.value(menuOption->text, nullptr);
         if (!subElement) {
-            subElement = emplaceChildElement<MenuItemElement>(style(), widget());
+            subElement = emplaceChildElement<MenuItemElement>(style(), widget(), menuOption->menuHasCheckableItems);
             m_items.insert(menuOption->text, subElement);
         }
         subElement->update(option);
@@ -89,7 +89,7 @@ std::optional<QSizeF> MenuElement::contentsSize(const QStyleOption *option, QSiz
 
 std::optional<qreal> MenuElement::pixelMetric(const QStyleOption *option, QStyle::PixelMetric pixelMetric) const
 {
-    if (pixelMetric == QStyle::PM_MenuButtonIndicator) {
+    if (pixelMetric == QStyle::PM_MenuButtonIndicator || pixelMetric == QStyle::PM_SmallIconSize) {
         auto menuOption = qstyleoption_cast<const QStyleOptionMenuItem *>(option);
         auto subElement = menuOption ? m_items.value(menuOption->text, nullptr) : nullptr;
         if (subElement) {
