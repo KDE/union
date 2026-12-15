@@ -36,6 +36,7 @@ static const QString MenuBarItem = u"MenuBarItem"_s;
 static const QString MenuItem = u"MenuItem"_s;
 static const QString MenuSeparator = u"MenuSeparator"_s;
 static const QString ProgressBar = u"ProgressBar"_s;
+static const QString Popup = u"Popup"_s;
 static const QString RadioButton = u"RadioButton"_s;
 static const QString RubberBand = u"RubberBand"_s;
 static const QString ScrollAreaCorner = u"ScrollAreaCorner"_s;

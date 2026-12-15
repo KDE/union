@@ -12,6 +12,7 @@
 #include <QTextBrowser>
 
 #include "ShadowRenderer.h"
+#include "SharedNames.h"
 
 using namespace Qt::StringLiterals;
 using namespace Union::Properties;
@@ -37,19 +38,16 @@ static TypeMapping::Registration frameRegistration{[] {
 FrameElement::FrameElement(const UnionStyle *style, QWidget *widget)
     : AbstractElement(style, widget)
 {
-    // TODO Shadows for popups
-    // if (m_elementProperties && m_frameOption) {
-    //     m_shadowWidget = qobject_cast<QWidget *>(m_frameOption->styleObject);
-    //     if (m_shadowWidget) {
-    //         m_shadowRenderer = std::make_unique<ShadowRenderer>(m_elementProperties);
-    //     }
-    // }
 }
 
 void FrameElement::update(const QStyleOption *option)
 {
     auto e = ensureElement();
-    e->setType({ElementNames::Frame});
+    if (widget() && widget()->inherits("QComboBoxPrivateContainer")) {
+        e->setType(ElementNames::Popup);
+    } else {
+        e->setType(ElementNames::Frame);
+    }
 
     auto frameOption = qstyleoption_cast<const QStyleOptionFrame *>(option);
     if (!frameOption) {
@@ -77,6 +75,10 @@ void FrameElement::update(const QStyleOption *option)
     e->setAttributes(frameAttributesFor(frameOption, widget()));
 
     AbstractElement::update(option);
+
+    if (properties() && widget() && !m_shadowRenderer) {
+        m_shadowRenderer = std::make_unique<ShadowRenderer>(properties());
+    }
 }
 
 bool FrameElement::draw([[maybe_unused]] const QStyleOption *option, QPainter *painter, DrawVariant what) const
@@ -117,14 +119,14 @@ bool FrameElement::draw([[maybe_unused]] const QStyleOption *option, QPainter *p
             case QFrame::Panel:
             case QFrame::WinPanel:
                 drawBackground(painter);
-                // drawShadow();
+                drawShadow();
                 break;
             // Skip drawing frames for items that have framewidth of 0
             case QFrame::StyledPanel:
                 if (!qFuzzyIsNull(frameWidth())) {
                     drawBackground(painter);
                 }
-                // drawShadow();
+                drawShadow();
                 break;
             }
         },
@@ -147,7 +149,7 @@ bool FrameElement::draw([[maybe_unused]] const QStyleOption *option, QPainter *p
             case QStyle::PE_FrameWindow:
             case QStyle::PE_FrameDockWidget:
                 drawBackground(painter, UnionPainter::Parts::FrameOnly);
-                // drawShadow();
+                drawShadow();
                 handled = true;
                 break;
             case QStyle::PE_PanelLineEdit:
@@ -163,12 +165,12 @@ bool FrameElement::draw([[maybe_unused]] const QStyleOption *option, QPainter *p
     /* clang-format on */
 }
 
-// void FrameElement::drawShadow() const
-// {
-//     if (m_shadowRenderer && m_shadowWidget) {
-//         m_shadowRenderer->drawShadow(m_shadowWidget);
-//     }
-// }
+void FrameElement::drawShadow() const
+{
+    if (m_shadowRenderer) {
+        m_shadowRenderer->drawShadow(widget());
+    }
+}
 
 QLayout *findParentLayout(const QWidget *widget)
 {
