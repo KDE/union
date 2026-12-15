@@ -291,7 +291,7 @@ tabbar {
 }
 
 tabwidget {
-    padding: 1px;
+    padding: var(--large-spacing);
     border: 1px solid var(--window-border-color);
     border-radius: var(--corner-radius);
     background-color: var(--window-background-color);
@@ -320,5 +320,8 @@ tabwidget {
     &.without-tabbar {
         inset: 0px;
         border-radius: var(--corner-radius);
+    }
+    &.frameless {
+        padding: 0px;
     }
 }

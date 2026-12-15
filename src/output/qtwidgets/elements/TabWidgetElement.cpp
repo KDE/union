@@ -53,6 +53,8 @@ void TabWidgetElement::update(const QStyleOption *option)
         }
     }
 
+    e->setHint(u"frameless"_s, tabWidgetOption->lineWidth == 0);
+
     m_tabBarSize = tabWidgetOption->tabBarSize;
     m_leftCornerSize = tabWidgetOption->leftCornerWidgetSize;
     m_rightCornerSize = tabWidgetOption->rightCornerWidgetSize;
