@@ -64,6 +64,18 @@ void DockWidgetElement::update(const QStyleOption *option)
                 m_floatIndicator = nullptr;
             }
         }
+        if (widget()) {
+            if (const auto dock = qobject_cast<const QDockWidget *>(widget()->parentWidget())) {
+                // For some reason the dock->dockLocation segfaults if there are no dockWidgetFeatures set
+                // so check for that.
+                if (!dock->features().testFlag(QDockWidget::NoDockWidgetFeatures)) {
+                    e->setHint(u"dock-left"_s, dock->dockLocation() == Qt::LeftDockWidgetArea);
+                    e->setHint(u"dock-right"_s, dock->dockLocation() == Qt::RightDockWidgetArea);
+                    e->setHint(u"dock-top"_s, dock->dockLocation() == Qt::TopDockWidgetArea);
+                    e->setHint(u"dock-bottom"_s, dock->dockLocation() == Qt::BottomDockWidgetArea);
+                }
+            }
+        }
     }
     AbstractElement::update(option);
 }
