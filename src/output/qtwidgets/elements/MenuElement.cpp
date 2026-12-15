@@ -41,6 +41,9 @@ void MenuElement::update(const QStyleOption *option)
         subElement->update(option);
         return;
     }
+    if (properties() && widget() && !m_shadowRenderer) {
+        m_shadowRenderer = std::make_unique<ShadowRenderer>(properties());
+    }
 }
 
 bool MenuElement::draw(const QStyleOption *option, QPainter *painter, DrawVariant what) const
@@ -72,6 +75,9 @@ bool MenuElement::draw(const QStyleOption *option, QPainter *painter, DrawVarian
         [&](QStyle::PrimitiveElement primitive) {
             switch (primitive) {
             case QStyle::PE_PanelMenu:
+                if (m_shadowRenderer) {
+                    m_shadowRenderer->drawShadow(widget());
+                }
                 drawBackground(painter);
                 handled = true;
                 break;
