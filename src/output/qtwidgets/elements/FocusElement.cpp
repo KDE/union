@@ -17,6 +17,10 @@ static TypeMapping::Registration focusRegistration{[] {
 FocusElement::FocusElement(const UnionStyle *style, QWidget *widget)
     : AbstractElement(style, widget)
 {
+    if (widget) {
+        auto effect = new UnionGraphicsEffect(widget);
+        widget->setGraphicsEffect(effect);
+    }
 }
 
 void FocusElement::update(const QStyleOption *option)
@@ -29,8 +33,6 @@ void FocusElement::update(const QStyleOption *option)
         m_backgroundColor = focusOption->backgroundColor;
 
         e->setHint(u"focus-at-border"_s, focusOption->state.testFlag(QStyle::State_FocusAtBorder));
-
-        // updateGraphicsEffect(focusOption->rect);
     }
     e->setHint(u"graphicsItem"_s, (option && option->styleObject && option->styleObject->inherits("QGraphicsItem")));
 
