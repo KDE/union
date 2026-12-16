@@ -142,6 +142,8 @@ private:
     std::unique_ptr<DragEventFilter> m_dragFilter;
 
     QHash<const QWidget *, std::shared_ptr<AbstractElement>> m_elements;
+
+    static QString standardPixmapToIconName(QStyle::StandardPixmap pixmap, Qt::LayoutDirection direction);
 };
 }
 }

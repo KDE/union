@@ -332,6 +332,14 @@ QIcon UnionStyle::standardIcon(QStyle::StandardPixmap pixmap, const QStyleOption
         }
     }
 
+    Qt::LayoutDirection direction = qApp->layoutDirection();
+    if (option) {
+        direction = option->direction;
+    }
+    auto name = standardPixmapToIconName(pixmap, direction);
+    if (!name.isEmpty()) {
+        return QIcon::fromTheme(name);
+    }
     return QCommonStyle::standardIcon(pixmap, option, widget);
 }
 
@@ -615,4 +623,76 @@ QIcon UnionStyle::unionIcon(const Union::StylePropertyGroupPtr &properties, cons
         return Union::StyleRegistry::instance()->platform()->platformIcon(name, color);
     }
     return QIcon::fromTheme(defaultName);
+}
+
+QString UnionStyle::standardPixmapToIconName(QStyle::StandardPixmap pixmap, Qt::LayoutDirection direction)
+{
+    static const QHash<QStyle::StandardPixmap, QString> hashMap{
+        {QStyle::SP_MessageBoxInformation, u"dialog-information"_s},
+        {QStyle::SP_MessageBoxWarning, u"dialog-warning"_s},
+        {QStyle::SP_MessageBoxCritical, u"dialog-error"_s},
+        {QStyle::SP_MessageBoxQuestion, u"dialog-question"_s},
+        {QStyle::SP_DesktopIcon, u"desktop"_s},
+        {QStyle::SP_TrashIcon, u"user-trash"_s},
+        {QStyle::SP_ComputerIcon, u"computer"_s},
+        {QStyle::SP_DriveFDIcon, u"media-floppy"_s},
+        {QStyle::SP_DriveHDIcon, u"drive-harddisk"_s},
+        {QStyle::SP_DriveCDIcon, u"drive-optical"_s},
+        {QStyle::SP_DriveDVDIcon, u"drive-optical"_s},
+        {QStyle::SP_DriveNetIcon, u"folder-network"_s},
+        {QStyle::SP_DirOpenIcon, u"folder-open"_s},
+        {QStyle::SP_DirLinkOpenIcon, u"folder-open"_s},
+        {QStyle::SP_DirIcon, u"folder"_s},
+        {QStyle::SP_DirLinkIcon, u"folder"_s},
+        {QStyle::SP_DirClosedIcon, u"folder"_s},
+        {QStyle::SP_FileIcon, u"text-plain"_s},
+        {QStyle::SP_FileLinkIcon, u"text-plain"_s},
+        {QStyle::SP_FileDialogToParent, u"go-parent-folder"_s},
+        {QStyle::SP_FileDialogNewFolder, u"folder-add"_s},
+        {QStyle::SP_FileDialogDetailedView, u"view-list-details"_s},
+        {QStyle::SP_FileDialogInfoView, u"info"_s},
+        {QStyle::SP_FileDialogContentsView, u"contents"_s},
+        {QStyle::SP_FileDialogListView, u"view-list-details"_s},
+        {QStyle::SP_DialogYesToAllButton, u"dialog-ok"_s},
+        {QStyle::SP_DialogOkButton, u"dialog-ok"_s},
+        {QStyle::SP_DialogNoToAllButton, u"dialog-cancel"_s},
+        {QStyle::SP_DialogNoButton, u"dialog-cancel"_s},
+        {QStyle::SP_DialogCancelButton, u"dialog-cancel"_s},
+        {QStyle::SP_DialogDiscardButton, u"dialog-cancel"_s},
+        {QStyle::SP_DialogIgnoreButton, u"dialog-cancel"_s},
+        {QStyle::SP_DialogHelpButton, u"help-contextual"_s},
+        {QStyle::SP_DialogOpenButton, u"document-open"_s},
+        {QStyle::SP_DialogSaveButton, u"document-save"_s},
+        {QStyle::SP_DialogCloseButton, u"dialog-close"_s},
+        {QStyle::SP_DialogYesButton, u"dialog-ok-apply"_s},
+        {QStyle::SP_DialogApplyButton, u"dialog-ok-apply"_s},
+        {QStyle::SP_DialogRetryButton, u"chronometer-reset"_s},
+        {QStyle::SP_BrowserReload, u"chronometer-reset"_s},
+        {QStyle::SP_DialogResetButton, u"chronometer-reset"_s},
+        {QStyle::SP_RestoreDefaultsButton, u"chronometer-reset"_s},
+        {QStyle::SP_ArrowUp, u"arrow-up-symbolic"_s},
+        {QStyle::SP_ArrowDown, u"arrow-down-symbolic"_s},
+        {QStyle::SP_ArrowLeft, u"arrow-left-symbolic"_s},
+        {QStyle::SP_ArrowRight, u"arrow-right-symbolic"_s},
+        {QStyle::SP_DirHomeIcon, u"home"_s},
+        {QStyle::SP_MediaPlay, u"media-playback-start"_s},
+        {QStyle::SP_DialogAbortButton, u"process-stop"_s},
+        {QStyle::SP_BrowserStop, u"process-stop"_s},
+        {QStyle::SP_MediaStop, u"media-playback-stop"_s},
+        {QStyle::SP_MediaPause, u"media-playback-pause"_s},
+        {QStyle::SP_MediaSkipForward, u"media-skip-forward"_s},
+        {QStyle::SP_MediaSkipBackward, u"media-skip-backward"_s},
+        {QStyle::SP_MediaSeekForward, u"media-seek-forward"_s},
+        {QStyle::SP_MediaSeekBackward, u"media-seek-backward"_s},
+        {QStyle::SP_MediaVolume, u"player-volume"_s},
+        {QStyle::SP_MediaVolumeMuted, u"player-volume-muted"_s},
+        {QStyle::SP_LineEditClearButton, u"edit-clear"_s},
+        {QStyle::SP_DialogSaveAllButton, u"document-save-all"_s},
+        {QStyle::SP_FileDialogStart, direction == Qt::LayoutDirection::RightToLeft ? u"arrow-left-symbolic"_s : u"arrow-right-symbolic"_s},
+        {QStyle::SP_ArrowBack, direction == Qt::LayoutDirection::RightToLeft ? u"arrow-left-symbolic"_s : u"arrow-right-symbolic"_s},
+        {QStyle::SP_FileDialogBack, direction == Qt::LayoutDirection::RightToLeft ? u"arrow-right-symbolic"_s : u"arrow-left-symbolic"_s},
+        {QStyle::SP_FileDialogEnd, direction == Qt::LayoutDirection::RightToLeft ? u"arrow-right-symbolic"_s : u"arrow-left-symbolic"_s},
+        {QStyle::SP_ArrowForward, direction == Qt::LayoutDirection::RightToLeft ? u"arrow-right-symbolic"_s : u"arrow-left-symbolic"_s},
+    };
+    return hashMap.value(pixmap, QString{});
 }
