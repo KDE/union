@@ -49,7 +49,7 @@ void ItemViewElement::update(const QStyleOption *option)
     m_position = viewItemOption ? viewItemOption->decorationPosition : QStyleOptionViewItem::Left;
 
     auto e = ensureElement();
-    e->setType(ElementString::ItemViewItem);
+    e->setType(ElementNames::ItemViewItem);
     e->setHint(u"graphicsItem"_s, (option && option->styleObject && option->styleObject->inherits("QGraphicsItem")));
     withFirstChild<IconSubElement>(m_hasIcon, [&](auto element) {
         element->setIcon(viewItemOption->icon);

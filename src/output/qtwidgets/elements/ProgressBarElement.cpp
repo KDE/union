@@ -37,10 +37,10 @@ ProgressBarElement::ProgressBarElement(const UnionStyle *style, QWidget *widget)
 void ProgressBarElement::update(const QStyleOption *option)
 {
     auto e = ensureElement();
-    e->setType(ElementString::ProgressBar);
+    e->setType(ElementNames::ProgressBar);
 
     if (!m_filledIndicator) {
-        m_filledIndicator = emplaceChildElement<IndicatorSubElement>(style(), widget(), ElementString::Filled);
+        m_filledIndicator = emplaceChildElement<IndicatorSubElement>(style(), widget(), SubElementNames::Filled);
     }
 
     const auto progressOption = qstyleoption_cast<const QStyleOptionProgressBar *>(option);

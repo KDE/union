@@ -38,7 +38,7 @@ SpinBoxElement::SpinBoxElement(const UnionStyle *style, QWidget *widget)
 void SpinBoxElement::update(const QStyleOption *option)
 {
     auto e = ensureElement();
-    e->setType(ElementString::SpinBox);
+    e->setType(ElementNames::SpinBox);
     if (const auto spinboxOpt = qstyleoption_cast<const QStyleOptionSpinBox *>(option)) {
         m_hasFrame = spinboxOpt->frame;
         m_hasButtons = (spinboxOpt->buttonSymbols != QAbstractSpinBox::NoButtons);
@@ -49,22 +49,15 @@ void SpinBoxElement::update(const QStyleOption *option)
         e->setHints(hints);
 
         if (!m_increaseIcon) {
-            m_increaseIcon = emplaceChildElement<IndicatorSubElement>(style(), widget());
+            m_increaseIcon = emplaceChildElement<IndicatorSubElement>(style(), widget(), SubElementNames::Increase);
             m_increaseIcon->setIcon(style()->unionIcon(properties(), m_usesArrows ? u"arrow-up-symbolic"_s : u"spinbox-increase"_s));
         }
         if (!m_decreaseIcon) {
-            m_decreaseIcon = emplaceChildElement<IndicatorSubElement>(style(), widget());
+            m_decreaseIcon = emplaceChildElement<IndicatorSubElement>(style(), widget(), SubElementNames::Decrease);
             m_decreaseIcon->setIcon(style()->unionIcon(properties(), m_usesArrows ? u"arrow-down-symbolic"_s : u"spinbox-decrease"_s));
         }
     }
     AbstractElement::update(option);
-
-    if (m_increaseIcon) {
-        m_increaseIcon->element()->setHint(u"increase"_s);
-    }
-    if (m_decreaseIcon) {
-        m_decreaseIcon->element()->setHint(u"decrease"_s);
-    }
 }
 
 bool SpinBoxElement::draw(const QStyleOption *option, QPainter *painter, DrawVariant what) const

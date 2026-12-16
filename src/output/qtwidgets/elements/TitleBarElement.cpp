@@ -35,7 +35,7 @@ TitleBarElement::TitleBarElement(const UnionStyle *style, QWidget *widget)
 void TitleBarElement::update(const QStyleOption *option)
 {
     auto e = ensureElement();
-    e->setType(ElementString::TitleBar);
+    e->setType(ElementNames::TitleBar);
 
     if (const auto titleBarOption = qstyleoption_cast<const QStyleOptionTitleBar *>(option)) {
         Union::IdentifierList hints;
@@ -56,37 +56,37 @@ void TitleBarElement::update(const QStyleOption *option)
         }
         m_text->setText(titleBarOption->text);
         if (!m_normalButton) {
-            m_normalButton = emplaceChildElement<IndicatorSubElement>(style(), widget(), ElementString::NormalButton);
+            m_normalButton = emplaceChildElement<IndicatorSubElement>(style(), widget(), SubElementNames::RestoreButton);
             const auto icon = style()->unionIcon(m_normalButton->properties(), u"window-restore-symbolic"_s);
             m_normalButton->setIcon(icon);
         }
         if (!m_helpButton) {
-            m_helpButton = emplaceChildElement<IndicatorSubElement>(style(), widget(), ElementString::HelpButton);
+            m_helpButton = emplaceChildElement<IndicatorSubElement>(style(), widget(), SubElementNames::HelpButton);
             const auto icon = style()->unionIcon(m_helpButton->properties(), u"help-contextual-symbolic"_s);
             m_helpButton->setIcon(icon);
         }
         if (!m_minimizeButton) {
-            m_minimizeButton = emplaceChildElement<IndicatorSubElement>(style(), widget(), ElementString::MinimizeButton);
+            m_minimizeButton = emplaceChildElement<IndicatorSubElement>(style(), widget(), SubElementNames::MinimizeButton);
             const auto icon = style()->unionIcon(m_minimizeButton->properties(), u"window-minimize-symbolic"_s);
             m_minimizeButton->setIcon(icon);
         }
         if (!m_maximizeButton) {
-            m_maximizeButton = emplaceChildElement<IndicatorSubElement>(style(), widget(), ElementString::MaximizeButton);
+            m_maximizeButton = emplaceChildElement<IndicatorSubElement>(style(), widget(), SubElementNames::MaximizeButton);
             const auto icon = style()->unionIcon(m_maximizeButton->properties(), u"window-maximize-symbolic"_s);
             m_maximizeButton->setIcon(icon);
         }
         if (!m_closeButton) {
-            m_closeButton = emplaceChildElement<IndicatorSubElement>(style(), widget(), ElementString::CloseButton);
+            m_closeButton = emplaceChildElement<IndicatorSubElement>(style(), widget(), SubElementNames::CloseButton);
             const auto icon = style()->unionIcon(m_closeButton->properties(), u"window-close-symbolic"_s);
             m_closeButton->setIcon(icon);
         }
         if (!m_menuButton) {
-            m_menuButton = emplaceChildElement<IndicatorSubElement>(style(), widget(), ElementString::SystemMenu);
+            m_menuButton = emplaceChildElement<IndicatorSubElement>(style(), widget(), SubElementNames::SystemMenuButton);
             const auto icon = style()->unionIcon(m_menuButton->properties(), u"application-menu-symbolic"_s);
             m_menuButton->setIcon(icon);
         }
         if (!m_shadeButton) {
-            m_shadeButton = emplaceChildElement<IndicatorSubElement>(style(), widget(), ElementString::ShadeButton);
+            m_shadeButton = emplaceChildElement<IndicatorSubElement>(style(), widget(), SubElementNames::ShadeButton);
             const auto icon = style()->unionIcon(m_shadeButton->properties(), u"window-shade-symbolic"_s);
             m_shadeButton->setIcon(icon);
         }

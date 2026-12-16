@@ -23,7 +23,7 @@ BranchElement::BranchElement(const UnionStyle *style, QWidget *widget)
 void BranchElement::update(const QStyleOption *option)
 {
     auto e = ensureElement();
-    e->setType(ElementString::Branch);
+    e->setSubElement(SubElementNames::Branch);
 
     if (option) {
         m_hasChildren = option->state.testFlag(QStyle::State_Children);

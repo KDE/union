@@ -49,7 +49,7 @@ FrameElement::FrameElement(const UnionStyle *style, QWidget *widget)
 void FrameElement::update(const QStyleOption *option)
 {
     auto e = ensureElement();
-    e->setType({ElementString::Frame});
+    e->setType({ElementNames::Frame});
 
     auto frameOption = qstyleoption_cast<const QStyleOptionFrame *>(option);
     if (!frameOption) {

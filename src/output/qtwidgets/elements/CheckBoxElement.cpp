@@ -36,7 +36,7 @@ CheckBoxElement::CheckBoxElement(const UnionStyle *style, QWidget *widget)
 void CheckBoxElement::update(const QStyleOption *option)
 {
     auto e = ensureElement();
-    e->setType(ElementString::CheckBox);
+    e->setType(ElementNames::CheckBox);
 
     if (!m_indicatorElement) {
         m_indicatorElement = emplaceChildElement<IndicatorSubElement>(style(), widget());
@@ -63,4 +63,3 @@ void CheckBoxElement::update(const QStyleOption *option)
 
     AbstractElement::update(option);
 }
-

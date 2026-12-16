@@ -13,7 +13,7 @@ class IndicatorSubElement : public AbstractElement
 {
     Q_OBJECT
 public:
-    IndicatorSubElement(const UnionStyle *style, QWidget *widget, const QString &type = ElementString::Indicator);
+    IndicatorSubElement(const UnionStyle *style, QWidget *widget, const QString &type = SubElementNames::Indicator);
 
     QIcon icon() const;
     void setIcon(const QIcon &icon);

@@ -33,7 +33,7 @@ GroupBoxElement::GroupBoxElement(const UnionStyle *style, QWidget *widget)
 void GroupBoxElement::update(const QStyleOption *option)
 {
     auto e = ensureElement();
-    e->setType({ElementString::GroupBox});
+    e->setType({ElementNames::GroupBox});
 
     const auto groupOption = qstyleoption_cast<const QStyleOptionGroupBox *>(option);
     if (!groupOption) {

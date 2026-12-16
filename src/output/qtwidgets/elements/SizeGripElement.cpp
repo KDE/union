@@ -22,7 +22,7 @@ SizeGripElement::SizeGripElement(const UnionStyle *style, QWidget *widget)
 void SizeGripElement::update(const QStyleOption *option)
 {
     auto e = ensureElement();
-    e->setType(ElementString::SizeGrip);
+    e->setType(ElementNames::SizeGrip);
     AbstractElement::update(option);
 }
 

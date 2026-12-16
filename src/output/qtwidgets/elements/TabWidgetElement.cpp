@@ -33,7 +33,7 @@ TabWidgetElement::TabWidgetElement(const UnionStyle *style, QWidget *widget)
 void TabWidgetElement::update(const QStyleOption *option)
 {
     auto e = ensureElement();
-    e->setType(ElementString::TabWidget);
+    e->setType(ElementNames::TabWidget);
 
     const auto tabWidgetOption = qstyleoption_cast<const QStyleOptionTabWidgetFrame *>(option);
     if (!tabWidgetOption) {

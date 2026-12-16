@@ -34,7 +34,7 @@ ComboBoxElement::ComboBoxElement(const UnionStyle *style, QWidget *widget)
 void ComboBoxElement::update(const QStyleOption *option)
 {
     auto e = ensureElement();
-    e->setType(ElementString::ComboBox);
+    e->setType(ElementNames::ComboBox);
 
     if (!m_indicatorElement) {
         m_indicatorElement = emplaceChildElement<IndicatorSubElement>(style(), widget());

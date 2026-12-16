@@ -41,9 +41,9 @@ void MenuItemElement::update(const QStyleOption *option)
     // Setup type
     auto e = ensureElement();
     if (m_isSeparator) {
-        e->setType(ElementString::MenuSeparator);
+        e->setType(ElementNames::MenuSeparator);
     } else {
-        e->setType(ElementString::MenuItem);
+        e->setType(ElementNames::MenuItem);
     }
 
     // Setup hints
@@ -79,7 +79,7 @@ void MenuItemElement::update(const QStyleOption *option)
 
     // Add submenu arrow
     if (!m_arrowElement) {
-        m_arrowElement = emplaceChildElement<IndicatorSubElement>(style(), widget(), ElementString::Arrow);
+        m_arrowElement = emplaceChildElement<IndicatorSubElement>(style(), widget(), SubElementNames::Arrow);
     }
     m_arrowElement->setIcon(style()->unionIcon(properties(), u"arrow-right-symbolic"_s));
 

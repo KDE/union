@@ -43,7 +43,7 @@ RadioButtonElement::RadioButtonElement(const UnionStyle *style, QWidget *widget)
 void RadioButtonElement::update(const QStyleOption *option)
 {
     auto e = ensureElement();
-    e->setType(ElementString::RadioButton);
+    e->setType(ElementNames::RadioButton);
 
     if (!m_indicatorElement) {
         m_indicatorElement = emplaceChildElement<IndicatorSubElement>(style(), widget());

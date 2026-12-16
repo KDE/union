@@ -13,7 +13,7 @@ class IconSubElement : public AbstractElement
 {
     Q_OBJECT
 public:
-    IconSubElement(const UnionStyle *style, QWidget *widget);
+    IconSubElement(const UnionStyle *style, QWidget *widget, const QString &subElement = SubElementNames::Icon);
 
     QIcon icon() const;
     void setIcon(const QIcon &icon);
@@ -28,6 +28,7 @@ public:
 private:
     QSize iconSizeForSize(QSizeF size) const;
 
+    const QString m_subElement;
     QIcon m_icon;
     QSize m_size;
     bool m_enabled = true;

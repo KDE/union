@@ -35,7 +35,7 @@ DockWidgetElement::DockWidgetElement(const UnionStyle *style, QWidget *widget)
 void DockWidgetElement::update(const QStyleOption *option)
 {
     auto e = ensureElement();
-    e->setType(ElementString::DockWidget);
+    e->setType(ElementNames::DockWidget);
 
     const auto dockOption = qstyleoption_cast<const QStyleOptionDockWidget *>(option);
     if (dockOption) {
@@ -45,7 +45,7 @@ void DockWidgetElement::update(const QStyleOption *option)
 
         if (dockOption->closable) {
             if (!m_closeIndicator) {
-                m_closeIndicator = emplaceChildElement<IndicatorSubElement>(style(), widget(), ElementString::CloseButton);
+                m_closeIndicator = emplaceChildElement<IndicatorSubElement>(style(), widget(), SubElementNames::CloseButton);
             }
         } else {
             if (m_closeIndicator) {
@@ -56,7 +56,7 @@ void DockWidgetElement::update(const QStyleOption *option)
 
         if (dockOption->floatable) {
             if (!m_floatIndicator) {
-                m_floatIndicator = emplaceChildElement<IndicatorSubElement>(style(), widget(), ElementString::FloatButton);
+                m_floatIndicator = emplaceChildElement<IndicatorSubElement>(style(), widget(), SubElementNames::FloatButton);
             }
         } else {
             if (m_floatIndicator) {

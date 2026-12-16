@@ -20,10 +20,10 @@ StatusBarElement::StatusBarElement(const UnionStyle *style, QWidget *widget)
 void StatusBarElement::update(const QStyleOption *option)
 {
     auto e = ensureElement();
-    e->setType(ElementString::StatusBar);
+    e->setType(ElementNames::StatusBar);
 
     if (!m_item) {
-        m_item = emplaceChildElement<IndicatorSubElement>(style(), widget(), ElementString::Item);
+        m_item = emplaceChildElement<IndicatorSubElement>(style(), widget(), SubElementNames::Item);
     }
 
     AbstractElement::update(option);

@@ -28,7 +28,7 @@ LineEditElement::LineEditElement(const UnionStyle *style, QWidget *widget)
 void LineEditElement::update(const QStyleOption *option)
 {
     auto e = ensureElement();
-    e->setType(ElementString::TextField);
+    e->setType(ElementNames::TextField);
 
     m_backgroundBrush = std::nullopt;
     if (option) {

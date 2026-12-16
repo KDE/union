@@ -37,7 +37,7 @@ ToolBarElement::ToolBarElement(const UnionStyle *style, QWidget *widget)
 void ToolBarElement::update(const QStyleOption *option)
 {
     auto e = ensureElement();
-    e->setType(ElementString::ToolBar);
+    e->setType(ElementNames::ToolBar);
 
     auto toolBarOption = qstyleoption_cast<const QStyleOptionToolBar *>(option);
     if (!toolBarOption) {
@@ -51,13 +51,13 @@ void ToolBarElement::update(const QStyleOption *option)
     e->setHint(u"movable"_s, m_movable);
 
     if (!m_handle) {
-        m_handle = emplaceChildElement<IndicatorSubElement>(style(), widget(), ElementString::Handle);
+        m_handle = emplaceChildElement<IndicatorSubElement>(style(), widget(), SubElementNames::Handle);
     }
     if (!m_separator) {
-        m_separator = emplaceChildElement<IndicatorSubElement>(style(), widget(), ElementString::Separator);
+        m_separator = emplaceChildElement<IndicatorSubElement>(style(), widget(), SubElementNames::Separator);
     }
     if (!m_extension) {
-        m_extension = emplaceChildElement<IndicatorSubElement>(style(), widget(), ElementString::Extension);
+        m_extension = emplaceChildElement<IndicatorSubElement>(style(), widget(), SubElementNames::Extension);
     }
 
     AbstractElement::update(option);

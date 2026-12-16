@@ -40,7 +40,7 @@ ButtonElement::ButtonElement(const UnionStyle *style, QWidget *widget)
 void ButtonElement::update(const QStyleOption *option)
 {
     auto e = ensureElement();
-    e->setType(ElementString::Button);
+    e->setType(ElementNames::Button);
 
     auto buttonOption = qstyleoption_cast<const QStyleOptionButton *>(option);
     if (!buttonOption) {

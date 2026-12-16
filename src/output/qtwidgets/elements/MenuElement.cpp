@@ -30,7 +30,7 @@ MenuElement::MenuElement(const UnionStyle *style, QWidget *widget)
 void MenuElement::update(const QStyleOption *option)
 {
     auto e = ensureElement();
-    e->setType(ElementString::Menu);
+    e->setType(ElementNames::Menu);
     AbstractElement::update(option);
     if (auto menuOption = qstyleoption_cast<const QStyleOptionMenuItem *>(option)) {
         auto subElement = m_items.value(menuOption->text, nullptr);

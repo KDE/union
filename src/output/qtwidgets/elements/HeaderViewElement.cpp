@@ -39,7 +39,7 @@ void HeaderViewElement::update(const QStyleOption *option)
     auto e = element();
     if (!e) {
         e = Union::Element::create();
-        e->setType(ElementString::HeaderViewDelegate);
+        e->setType(ElementNames::HeaderViewDelegate);
         setElement(e);
     }
 

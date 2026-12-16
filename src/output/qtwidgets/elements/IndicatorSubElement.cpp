@@ -33,7 +33,7 @@ void IndicatorSubElement::setIcon(const QIcon &icon)
 void IndicatorSubElement::update(const QStyleOption *option)
 {
     auto e = ensureElement();
-    e->setType(m_type);
+    e->setSubElement(m_type);
 
     AbstractElement::update(option);
 }

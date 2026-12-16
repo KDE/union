@@ -18,7 +18,7 @@ ScrollAreaCornerElement::ScrollAreaCornerElement(const UnionStyle *style, QWidge
 void ScrollAreaCornerElement::update(const QStyleOption *option)
 {
     auto e = ensureElement();
-    e->setType(ElementString::ScrollAreaCorner);
+    e->setType(ElementNames::ScrollAreaCorner);
     AbstractElement::update(option);
 }
 

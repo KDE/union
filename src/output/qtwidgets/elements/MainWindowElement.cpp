@@ -27,7 +27,7 @@ MainWindowElement::MainWindowElement(const UnionStyle *style, QWidget *widget)
 void MainWindowElement::update(const QStyleOption *option)
 {
     auto e = ensureElement();
-    e->setType(ElementString::ApplicationWindow);
+    e->setType(ElementNames::ApplicationWindow);
 
     if (auto mw = qobject_cast<QMainWindow *>(widget())) {
         e->setHint(u"inactive"_s, !mw->isActiveWindow());

@@ -20,7 +20,7 @@ LabelElement::LabelElement(const UnionStyle *style, QWidget *widget)
 void LabelElement::update(const QStyleOption *option)
 {
     auto e = ensureElement();
-    e->setType(ElementString::Label);
+    e->setType(ElementNames::Label);
 
     AbstractElement::update(option);
 }

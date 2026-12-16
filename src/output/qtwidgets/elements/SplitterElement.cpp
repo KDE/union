@@ -24,7 +24,7 @@ SplitterElement::SplitterElement(const UnionStyle *style, QWidget *widget)
 void SplitterElement::update(const QStyleOption *option)
 {
     auto e = ensureElement();
-    e->setType(ElementString::Splitter);
+    e->setType(ElementNames::Splitter);
 
     AbstractElement::update(option);
 }

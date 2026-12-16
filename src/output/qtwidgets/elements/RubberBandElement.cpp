@@ -22,7 +22,7 @@ RubberBandElement::RubberBandElement(const UnionStyle *style, QWidget *widget)
 void RubberBandElement::update(const QStyleOption *option)
 {
     auto e = ensureElement();
-    e->setType(ElementString::RubberBand);
+    e->setType(ElementNames::RubberBand);
     AbstractElement::update(option);
 }
 

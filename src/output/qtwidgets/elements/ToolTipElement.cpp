@@ -28,7 +28,7 @@ ToolTipElement::ToolTipElement(const UnionStyle *style, QWidget *widget)
 void ToolTipElement::update(const QStyleOption *option)
 {
     auto e = ensureElement();
-    e->setType(ElementString::ToolTip);
+    e->setType(ElementNames::ToolTip);
 
     if (auto frameOption = qstyleoption_cast<const QStyleOptionFrame *>(option)) {
         e->setHints(FrameElement::frameHintsFor(frameOption));

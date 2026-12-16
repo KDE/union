@@ -27,7 +27,7 @@ ToolBoxTabElement::ToolBoxTabElement(const UnionStyle *style, QWidget *widget)
 void ToolBoxTabElement::update(const QStyleOption *option)
 {
     auto e = ensureElement();
-    e->setType(ElementString::Tab);
+    e->setType(ElementNames::Tab);
     if (const auto toolboxOption = qstyleoption_cast<const QStyleOptionToolBox *>(option)) {
         withFirstChild<IconSubElement>(!toolboxOption->icon.isNull(), [&](auto element) {
             element->setIcon(toolboxOption->icon);

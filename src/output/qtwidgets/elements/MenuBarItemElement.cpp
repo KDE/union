@@ -22,7 +22,7 @@ MenuBarItemElement::MenuBarItemElement(const UnionStyle *style, QWidget *widget)
 void MenuBarItemElement::update(const QStyleOption *option)
 {
     auto e = ensureElement();
-    e->setType(ElementString::MenuBarItem);
+    e->setType(ElementNames::MenuBarItem);
 
     auto menuItemOption = qstyleoption_cast<const QStyleOptionMenuItem *>(option);
     if (menuItemOption) {

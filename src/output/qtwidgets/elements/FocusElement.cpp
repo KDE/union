@@ -22,7 +22,7 @@ FocusElement::FocusElement(const UnionStyle *style, QWidget *widget)
 void FocusElement::update(const QStyleOption *option)
 {
     auto e = ensureElement();
-    e->setType({ElementString::FocusFrame});
+    e->setType({ElementNames::FocusFrame});
 
     const auto focusOption = qstyleoption_cast<const QStyleOptionFocusRect *>(option);
     if (focusOption) {

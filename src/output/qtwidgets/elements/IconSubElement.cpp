@@ -9,8 +9,9 @@
 using namespace Union::Widgets;
 using namespace Union::Properties;
 
-IconSubElement::IconSubElement(const UnionStyle *style, QWidget *widget)
+IconSubElement::IconSubElement(const UnionStyle *style, QWidget *widget, const QString &subElement)
     : AbstractElement(style, widget)
+    , m_subElement(subElement)
 {
     setFlag(AbstractElementFlag::SubElement);
 }
@@ -49,6 +50,9 @@ void IconSubElement::setSize(QSize size)
 
 void IconSubElement::update(const QStyleOption *option)
 {
+    auto e = ensureElement();
+    e->setSubElement(m_subElement);
+
     auto unionColor = safePropertyLookup(properties(), Union::Color{}, &StylePropertyGroup::display, &DisplayPropertyGroup::color);
     m_color = unionColor.toQColor();
     if (option) {

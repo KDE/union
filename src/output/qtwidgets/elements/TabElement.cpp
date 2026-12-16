@@ -38,7 +38,7 @@ void Union::Widgets::TabElement::setDirection(Direction direction)
 void TabElement::update(const QStyleOption *option)
 {
     auto e = ensureElement();
-    e->setType(ElementString::Tab);
+    e->setType(ElementNames::Tab);
 
     e->setHint(u"immutable"_s, m_isImmutable);
 
@@ -71,7 +71,7 @@ void TabElement::update(const QStyleOption *option)
             if (tabBar->tabsClosable()) {
                 auto indicator = firstChildOfType<IndicatorSubElement>();
                 if (!indicator) {
-                    emplaceChildElement<IndicatorSubElement>(style(), widget(), ElementString::CloseButton);
+                    emplaceChildElement<IndicatorSubElement>(style(), widget(), SubElementNames::CloseButton);
                 }
             } else {
                 removeChildElement(firstChildOfType<IndicatorSubElement>());

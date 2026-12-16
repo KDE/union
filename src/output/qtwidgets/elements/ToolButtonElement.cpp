@@ -33,7 +33,7 @@ ToolButtonElement::ToolButtonElement(const UnionStyle *style, QWidget *widget)
 void ToolButtonElement::update(const QStyleOption *option)
 {
     auto e = ensureElement();
-    e->setType({ElementString::ToolButton});
+    e->setType({ElementNames::ToolButton});
 
     const auto toolOption = qstyleoption_cast<const QStyleOptionToolButton *>(option);
     if (!toolOption) {

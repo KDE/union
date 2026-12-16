@@ -6,8 +6,9 @@
 using namespace Union::Widgets;
 using namespace Union::Properties;
 
-TextSubElement::TextSubElement(const UnionStyle *style, QWidget *widget)
+TextSubElement::TextSubElement(const UnionStyle *style, QWidget *widget, const QString &subElement)
     : AbstractElement(style, widget)
+    , m_subElement(subElement)
 {
     setFlag(AbstractElementFlag::SubElement);
     setFlag(AbstractElementFlag::DrawMnemonics);
@@ -30,6 +31,9 @@ void TextSubElement::setText(const QString &text)
 
 void TextSubElement::update(const QStyleOption *option)
 {
+    auto e = ensureElement();
+    e->setSubElement(m_subElement);
+
     if (!option) {
         return AbstractElement::update(option);
     }
@@ -59,6 +63,7 @@ bool TextSubElement::draw(const QStyleOption *option, QPainter *painter, [[maybe
     auto verticalAlign =
         safePropertyLookup(properties(), Union::Properties::VerticalTextAlignment::Middle, &StylePropertyGroup::text, &TextPropertyGroup::verticalAlignment);
     textFlags |= int(verticalAlign);
+
     auto font = safePropertyLookup(properties(), painter->font(), &StylePropertyGroup::text, &TextPropertyGroup::font, &FontPropertyGroup::toQFont);
     textFlags = propertyWrapper().textFlags(m_direction);
     if (isFlagSet(AbstractElementFlag::DrawMnemonics)) {

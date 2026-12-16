@@ -57,7 +57,7 @@ void TabBarElement::setTabDirection(TabElement::Direction direction)
 void TabBarElement::update(const QStyleOption *option)
 {
     auto e = ensureElement();
-    e->setType(ElementString::TabBar);
+    e->setType(ElementNames::TabBar);
 
     if (auto tabbar = qobject_cast<QTabBar *>(widget())) {
         m_immutable = tabbar->documentMode() && !tabbar->tabsClosable() && !tabbar->isMovable() && tabbar->expanding();

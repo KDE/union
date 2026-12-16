@@ -26,9 +26,9 @@ ScrollBarElement::ScrollBarElement(const UnionStyle *style, QWidget *widget)
 void ScrollBarElement::update(const QStyleOption *option)
 {
     auto el = ensureElement();
-    el->setType(ElementString::ScrollBar);
+    el->setType(ElementNames::ScrollBar);
     if (!m_handle) {
-        m_handle = emplaceChildElement<IndicatorSubElement>(style(), widget(), ElementString::Handle);
+        m_handle = emplaceChildElement<IndicatorSubElement>(style(), widget(), SubElementNames::Handle);
     }
 
     if (const auto scrollBarOption = qstyleoption_cast<const QStyleOptionSlider *>(option)) {

@@ -27,7 +27,7 @@ SliderElement::SliderElement(const UnionStyle *style, QWidget *widget)
 void SliderElement::update(const QStyleOption *option)
 {
     auto el = ensureElement();
-    el->setType(ElementString::Slider);
+    el->setType(ElementNames::Slider);
     const auto sliderOption = qstyleoption_cast<const QStyleOptionSlider *>(option);
     if (sliderOption) {
         m_isHorizontal = sliderOption->state.testFlag(QStyle::State_Horizontal);
@@ -46,19 +46,19 @@ void SliderElement::update(const QStyleOption *option)
         }
 
         if (!m_handle) {
-            m_handle = emplaceChildElement<IndicatorSubElement>(style(), widget(), ElementString::Handle);
+            m_handle = emplaceChildElement<IndicatorSubElement>(style(), widget(), SubElementNames::Handle);
         }
 
         if (!m_tickmark) {
-            m_tickmark = emplaceChildElement<IndicatorSubElement>(style(), widget(), ElementString::TickMark);
+            m_tickmark = emplaceChildElement<IndicatorSubElement>(style(), widget(), SubElementNames::TickMark);
         }
 
         if (!m_highlightedTickmark) {
-            m_highlightedTickmark = emplaceChildElement<IndicatorSubElement>(style(), widget(), ElementString::TickMark);
+            m_highlightedTickmark = emplaceChildElement<IndicatorSubElement>(style(), widget(), SubElementNames::TickMark);
         }
 
         if (!m_fill) {
-            m_fill = emplaceChildElement<IndicatorSubElement>(style(), widget(), ElementString::Filled);
+            m_fill = emplaceChildElement<IndicatorSubElement>(style(), widget(), SubElementNames::Filled);
         }
     };
     AbstractElement::update(option);
