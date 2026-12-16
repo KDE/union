@@ -17,7 +17,7 @@ static TypeMapping::Registration tabRegistration{[] {
     TypeMapping::registerFallbackElement<TabElement, QStyle::SubElement, QStyle::SE_TabBarTabText, QStyle::SE_TabBarTabRightButton>();
     TypeMapping::registerFallbackElement<TabElement, QStyle::PixelMetric, QStyle::PM_TabBarTabHSpace, QStyle::PM_TabBarTabVSpace>();
     TypeMapping::registerFallbackElement<TabElement, QStyle::ContentsType, QStyle::CT_TabBarTab>();
-
+    TypeMapping::registerFallbackElement<TabElement, QStyle::StandardPixmap, QStyle::SP_TabCloseButton>();
 }};
 
 TabElement::TabElement(const UnionStyle *style, QWidget *widget)
@@ -203,7 +203,8 @@ bool TabElement::draw(const QStyleOption *option, QPainter *painter, DrawVariant
     return handled;
 }
 
-std::optional<QSizeF> TabElement::contentsSize([[maybe_unused]] const QStyleOption *option, QSizeF contentsSizeFromStyle, QStyle::ContentsType contentsType) const
+std::optional<QSizeF>
+TabElement::contentsSize([[maybe_unused]] const QStyleOption *option, QSizeF contentsSizeFromStyle, QStyle::ContentsType contentsType) const
 {
     if (contentsType != QStyle::CT_TabBarTab) {
         return std::nullopt;
@@ -310,6 +311,16 @@ std::optional<qreal> TabElement::pixelMetric([[maybe_unused]] const QStyleOption
         break;
     default:
         break;
+    }
+    return std::nullopt;
+}
+
+std::optional<QIcon> TabElement::standardPixmap([[maybe_unused]] const QStyleOption *option, QStyle::StandardPixmap pixmap) const
+{
+    if (pixmap == QStyle::SP_TabCloseButton) {
+        if (auto indicator = firstChildOfType<IndicatorSubElement>()) {
+            return style()->unionIcon(indicator->properties(), u"dialog-close"_s);
+        }
     }
     return std::nullopt;
 }

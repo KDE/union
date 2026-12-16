@@ -38,6 +38,7 @@ public:
     std::optional<QRectF> subElementRect(const QStyleOption *option, QStyle::SubElement element) const override;
     std::optional<QSizeF> contentsSize(const QStyleOption *option, QSizeF contentsSizeFromStyle, QStyle::ContentsType contentsType) const override;
     std::optional<qreal> pixelMetric(const QStyleOption *option, QStyle::PixelMetric pixelMetric) const override;
+    std::optional<QIcon> standardPixmap(const QStyleOption *option, QStyle::StandardPixmap pixmap) const override;
 
     static inline Direction shapeToDirection(QTabBar::Shape shape)
     {
