@@ -237,6 +237,9 @@ void UnionStyle::drawPrimitive(QStyle::PrimitiveElement primitive, const QStyleO
 QSize UnionStyle::sizeFromContents(QStyle::ContentsType contentsType, const QStyleOption *option, const QSize &contentsSize, const QWidget *widget) const
 {
     auto e = element(widget, option);
+    if (!e) {
+        e = fallbackElement<QStyle::ContentsType>(this, contentsType);
+    }
     if (e) {
         e->update(option);
         if (auto size = e->contentsSize(option, contentsSize, contentsType); size) {
