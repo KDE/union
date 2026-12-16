@@ -41,7 +41,7 @@ tabbutton {
         text-wrap-mode: no-wrap;
     }
 
-    [direction="top"] > & {
+    &[direction="top"] {
         border-bottom: var(--button-border);
 
         &.first {
@@ -53,7 +53,7 @@ tabbutton {
         }
     }
 
-    [direction="bottom"] > & {
+    &[direction="bottom"] {
         border-top: var(--button-border);
 
         &.first {
@@ -65,7 +65,7 @@ tabbutton {
         }
     }
 
-    [direction="left"] > & {
+    &[direction="left"] {
         width: var(--tab-default-height);
         height: var(--tab-default-width);
         border-left: var(--button-border);
@@ -79,7 +79,7 @@ tabbutton {
         }
     }
 
-    [direction="right"] > & {
+    &[direction="right"] {
         width: var(--tab-default-height);
         height: var(--tab-default-width);
         border-right: var(--button-border);
@@ -97,15 +97,15 @@ tabbutton {
         layout-alignment: content center center 0;
     }
 
-    [direction="top"] > &,
-    [direction="bottom"] > & {
+    &[direction="top"],
+    &[direction="bottom"] {
         &[display="icon-only"] {
             width: var(--icon-size-small);
         }
     }
 
-    [direction="left"] > &,
-    [direction="right"] > & {
+    &[direction="left"],
+    &[direction="right"] {
         &[display="icon-only"] {
             height: var(--icon-size-small);
         }
@@ -143,7 +143,7 @@ tabbutton {
             color: var(--tab-open-text-color);
         }
 
-        [direction="top"] > & {
+        &[direction="top"] {
             border-top-width: var(--tab-highlight-size);
             border-top-color: var(--highlight-color);
             border-bottom-color: var(--tab-open-background-color);
@@ -151,7 +151,7 @@ tabbutton {
             border-top-right-radius: var(--corner-radius);
         }
 
-        [direction="bottom"] > & {
+        &[direction="bottom"] {
             border-bottom-width: var(--tab-highlight-size);
             border-bottom-color: var(--highlight-color);
             border-top-color: var(--tab-open-background-color);
@@ -159,7 +159,7 @@ tabbutton {
             border-bottom-right-radius: var(--corner-radius);
         }
 
-        [direction="left"] > & {
+        &[direction="left"] {
             border-left-width: var(--tab-highlight-size);
             border-left-color: var(--highlight-color);
             border-right-color: var(--tab-open-background-color);
@@ -167,7 +167,7 @@ tabbutton {
             border-bottom-left-radius: var(--corner-radius);
         }
 
-        [direction="right"] > & {
+        &[direction="right"] {
             border-right-width: var(--tab-highlight-size);
             border-right-color: var(--highlight-color);
             border-left-color: var(--tab-open-background-color);
@@ -186,18 +186,11 @@ tabbutton {
         &:pressed {
             background-color: var(--negative-text);
             border-radius: var(--icon-size-small);
-
-            &::part(icon),
-            &::part(text) {
-                color: var(--highlight-text-color);
-            }
+            color: var(--highlight-text-color);
         }
 
         &:disabled {
-            &::part(icon),
-            &::part(text) {
-                color: var(--button-disabled-text-color);
-            }
+            color: var(--button-disabled-text-color);
         }
     }
 }
@@ -233,7 +226,7 @@ tabbutton.immutable
         }
     }
 
-    [direction="top"] > &
+    &[direction="top"]
     {
         border-bottom: var(--button-border);
 
@@ -243,7 +236,7 @@ tabbutton.immutable
         }
     }
 
-    [direction="bottom"] > &
+    &[direction="bottom"]
     {
         border-top: var(--button-border);
 
@@ -253,7 +246,7 @@ tabbutton.immutable
         }
     }
 
-    [direction="left"] > &
+    &[direction="left"]
     {
         border-right: var(--button-border);
 
@@ -263,7 +256,7 @@ tabbutton.immutable
         }
     }
 
-    [direction="right"] > &
+    &[direction="right"]
     {
         border-left: var(--button-border);
 
@@ -315,7 +308,7 @@ tabwidget {
     padding: var(--large-spacing);
     border: 1px solid var(--window-border-color);
     border-radius: var(--corner-radius);
-    background-color: var(--view-background-color);
+    background-color: var(--window-background-color);
 
     & > tabbar[direction] {
         border: none;

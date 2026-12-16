@@ -42,6 +42,9 @@ void TabElement::update(const QStyleOption *option)
 
     e->setHint(u"immutable"_s, m_isImmutable);
 
+    auto directionEnum = QMetaEnum::fromType<Direction>();
+    e->setAttribute(u"direction"_s, QString::fromLocal8Bit(directionEnum.valueToKey(quint64(m_direction))));
+
     if (!option) {
         return AbstractElement::update(option);
     }
