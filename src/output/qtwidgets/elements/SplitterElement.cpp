@@ -17,7 +17,7 @@ static TypeMapping::Registration splitterRegistration{[] {
 }};
 
 SplitterElement::SplitterElement(const UnionStyle *style, QWidget *widget)
-    : AbstractElement(style, widget)
+    : FrameElement(style, widget)
 {
 }
 
@@ -29,7 +29,7 @@ void SplitterElement::update(const QStyleOption *option)
     AbstractElement::update(option);
 }
 
-bool SplitterElement::draw([[maybe_unused]] const QStyleOption *option, QPainter *painter, DrawVariant what) const
+bool SplitterElement::draw(const QStyleOption *option, QPainter *painter, DrawVariant what) const
 {
     /* clang-format off */
     bool handled = false;
@@ -49,11 +49,14 @@ bool SplitterElement::draw([[maybe_unused]] const QStyleOption *option, QPainter
             }
         }
     }, what);
-    return handled;
     /* clang-format on */
+    if (handled) {
+        return true;
+    }
+    return FrameElement::draw(option, painter, what);
 }
 
-std::optional<qreal> SplitterElement::pixelMetric([[maybe_unused]] const QStyleOption *option, QStyle::PixelMetric pixelMetric) const
+std::optional<qreal> SplitterElement::pixelMetric(const QStyleOption *option, QStyle::PixelMetric pixelMetric) const
 {
     switch (pixelMetric) {
     case QStyle::PM_SplitterWidth:
@@ -62,5 +65,5 @@ std::optional<qreal> SplitterElement::pixelMetric([[maybe_unused]] const QStyleO
     default:
         break;
     }
-    return std::nullopt;
+    return FrameElement::pixelMetric(option, pixelMetric);
 }
