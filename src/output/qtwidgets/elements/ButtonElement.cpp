@@ -8,6 +8,7 @@
 #include "IconSubElement.h"
 #include "IndicatorSubElement.h"
 #include "TextSubElement.h"
+#include "elements/AbstractElement.h"
 
 using namespace Qt::StringLiterals;
 using namespace Union::Widgets;
@@ -113,6 +114,10 @@ bool ButtonElement::draw(const QStyleOption *option, QPainter *painter, DrawVari
             case QStyle::PE_PanelButtonBevel:
             case QStyle::PE_PanelButtonTool:
                 drawBackground(painter);
+                handled = true;
+                break;
+            case QStyle::PE_IndicatorButtonDropDown:
+                drawChildren<IndicatorSubElement>(option, painter);
                 handled = true;
                 break;
             default:
