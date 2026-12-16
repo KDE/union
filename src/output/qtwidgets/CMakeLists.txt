@@ -26,7 +26,9 @@ target_sources(UnionWidgetsStyle PRIVATE
 
         elements/AbstractElement.cpp
         elements/ButtonElement.cpp
+        elements/CheckableElement.cpp
         elements/CheckBoxElement.cpp
+        elements/RadioButtonElement.cpp
         elements/ComboBoxElement.cpp
         elements/DockWidgetElement.cpp
         elements/MenuElement.cpp
@@ -84,7 +86,9 @@ target_sources(UnionWidgetsStyle PUBLIC
 
         elements/AbstractElement.h
         elements/ButtonElement.h
+        elements/CheckableElement.h
         elements/CheckBoxElement.h
+        elements/RadioButtonElement.h
         elements/ComboBoxElement.h
         elements/DockWidgetElement.h
         elements/MenuElement.h
