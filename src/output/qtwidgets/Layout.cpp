@@ -123,59 +123,43 @@ QList<Union::Layouter::LayoutItem> WidgetsLayouter::createItems(AbstractElement 
         }
 
         const auto propertyWrapper = subElement->propertyWrapper();
-        Union::Properties::Alignment horizontalAlignment;
-        Union::Properties::Alignment verticalAlignment;
-        Union::Properties::AlignmentContainer container;
-        int order = 0;
+        const auto horizontalAlignment = properties->safePropertyLookup(Alignment::Unspecified,
+                                                                        &StylePropertyGroup::layout,
+                                                                        &LayoutPropertyGroup::alignment,
+                                                                        &AlignmentPropertyGroup::horizontal);
+        const auto verticalAlignment = properties->safePropertyLookup(Alignment::Unspecified,
+                                                                      &StylePropertyGroup::layout,
+                                                                      &LayoutPropertyGroup::alignment,
+                                                                      &AlignmentPropertyGroup::vertical);
+        const auto container = properties->safePropertyLookup(AlignmentContainer::Item,
+                                                              &StylePropertyGroup::layout,
+                                                              &LayoutPropertyGroup::alignment,
+                                                              &AlignmentPropertyGroup::container);
+        const int order = properties->safePropertyLookup(0, &StylePropertyGroup::layout, &LayoutPropertyGroup::alignment, &AlignmentPropertyGroup::order);
+
         QRectF elementRect = rect;
-        // NOTE: For now icon and text are their own things, so check them separately.
-        // in future this should be unnecessary.
         if (auto iconElement = qobject_pointer_cast<IconSubElement>(subElement)) {
             // Some styleoptions provide us an icon size, use it if its not null
             auto iconSize = iconElement->size();
             if (!iconSize.isValid()) {
-                elementRect.setWidth(properties->safePropertyLookup(0.0, &StylePropertyGroup::icon, &IconPropertyGroup::width));
-                elementRect.setHeight(properties->safePropertyLookup(0.0, &StylePropertyGroup::icon, &IconPropertyGroup::height));
+                elementRect.setWidth(propertyWrapper.width());
+                elementRect.setHeight(propertyWrapper.height());
             } else {
-                elementRect.setWidth(iconSize.width());
-                elementRect.setHeight(iconSize.height());
+                elementRect.setSize(iconSize);
             }
-            horizontalAlignment = properties->safePropertyLookup(Union::Properties::Alignment::Unspecified,
-                                                                 &StylePropertyGroup::icon,
-                                                                 &IconPropertyGroup::alignment,
-                                                                 &AlignmentPropertyGroup::horizontal);
-            verticalAlignment = properties->safePropertyLookup(Union::Properties::Alignment::Unspecified,
-                                                               &StylePropertyGroup::icon,
-                                                               &IconPropertyGroup::alignment,
-                                                               &AlignmentPropertyGroup::vertical);
-            order = properties->safePropertyLookup(0, &StylePropertyGroup::icon, &IconPropertyGroup::alignment, &AlignmentPropertyGroup::order);
-            container = properties->safePropertyLookup(Union::Properties::AlignmentContainer::Content,
-                                                       &StylePropertyGroup::icon,
-                                                       &IconPropertyGroup::alignment,
-                                                       &AlignmentPropertyGroup::container);
-        } else if (auto textElement = qobject_pointer_cast<TextSubElement>(subElement) /*|| subElement == ElementString::ShortcutText */) {
-            horizontalAlignment = safePropertyLookup(properties,
-                                                     Alignment::Unspecified,
-                                                     &StylePropertyGroup::text,
-                                                     &TextPropertyGroup::alignment,
-                                                     &AlignmentPropertyGroup::horizontal);
-            verticalAlignment = safePropertyLookup(properties,
-                                                   Alignment::Unspecified,
-                                                   &StylePropertyGroup::text,
-                                                   &TextPropertyGroup::alignment,
-                                                   &AlignmentPropertyGroup::vertical);
+        } else if (auto textElement = qobject_pointer_cast<TextSubElement>(subElement)) {
             auto optionText = textElement->text();
-            // if we are a menuitem and have a shortcut, we need to split the text with /t and place them according their alignments
-            const int tabPosition(optionText.indexOf(QLatin1Char('\t')));
-            if (tabPosition >= 0) {
-                QString accelerator(optionText.mid(tabPosition + 1));
-                // TODO Menu shortcut text needs a proper subelement
-                // if (subElement == ElementString::ShortcutText) {
-                //     optionText = optionText.mid(tabPosition + 1);
-                // } else {
-                optionText = optionText.left(tabPosition);
-                // }
-            }
+            //     // if we are a menuitem and have a shortcut, we need to split the text with /t and place them according their alignments
+            // const int tabPosition(optionText.indexOf(QLatin1Char('\t')));
+            //     if (tabPosition >= 0) {
+            //         QString accelerator(optionText.mid(tabPosition + 1));
+            //         // TODO Menu shortcut text needs a proper subelement
+            //         // if (subElement == ElementString::ShortcutText) {
+            //         //     optionText = optionText.mid(tabPosition + 1);
+            //         // } else {
+            //         optionText = optionText.left(tabPosition);
+            //         // }
+            //     }
             // When layouting, ensure we take mnemonics into account
             auto textFlags = propertyWrapper.textFlags(subElement->direction());
             textFlags |= Qt::TextShowMnemonic;
@@ -188,27 +172,9 @@ QList<Union::Layouter::LayoutItem> WidgetsLayouter::createItems(AbstractElement 
                 fontMetrics = QFontMetrics(properties->text()->font()->toQFont());
             }
             elementRect = fontMetrics.boundingRect(rect.toRect(), textFlags, optionText);
-            order = properties->safePropertyLookup(0, &StylePropertyGroup::text, &TextPropertyGroup::alignment, &AlignmentPropertyGroup::order);
-            container = properties->safePropertyLookup(Union::Properties::AlignmentContainer::Content,
-                                                       &StylePropertyGroup::text,
-                                                       &TextPropertyGroup::alignment,
-                                                       &AlignmentPropertyGroup::container);
         } else {
             elementRect.setWidth(properties->safePropertyLookup(0.0, &StylePropertyGroup::layout, &LayoutPropertyGroup::width));
             elementRect.setHeight(properties->safePropertyLookup(0.0, &StylePropertyGroup::layout, &LayoutPropertyGroup::height));
-            horizontalAlignment = properties->safePropertyLookup(Union::Properties::Alignment::Unspecified,
-                                                                 &StylePropertyGroup::layout,
-                                                                 &LayoutPropertyGroup::alignment,
-                                                                 &AlignmentPropertyGroup::horizontal);
-            verticalAlignment = properties->safePropertyLookup(Union::Properties::Alignment::Unspecified,
-                                                               &StylePropertyGroup::layout,
-                                                               &LayoutPropertyGroup::alignment,
-                                                               &AlignmentPropertyGroup::vertical);
-            order = properties->safePropertyLookup(0, &StylePropertyGroup::layout, &LayoutPropertyGroup::alignment, &AlignmentPropertyGroup::order);
-            container = properties->safePropertyLookup(Union::Properties::AlignmentContainer::Content,
-                                                       &StylePropertyGroup::layout,
-                                                       &LayoutPropertyGroup::alignment,
-                                                       &AlignmentPropertyGroup::container);
         }
         Layouter::LayoutItem item = Layouter::LayoutItem();
         item.object = qobject_cast<QObject *>(subElement.get());
@@ -217,6 +183,7 @@ QList<Union::Layouter::LayoutItem> WidgetsLayouter::createItems(AbstractElement 
         item.order = order;
         item.implicitSize = elementRect.size();
         item.container = container;
+        item.margins = properties->safePropertyLookup(QMarginsF{}, &StylePropertyGroup::layout, &LayoutPropertyGroup::margins, &SizePropertyGroup::toMargins);
         items.append(item);
     }
     return items;
