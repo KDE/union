@@ -9,6 +9,7 @@ namespace Union
 {
 namespace Widgets
 {
+class IconSubElement;
 
 enum class ArrowStyle {
     None,
@@ -32,7 +33,7 @@ public:
     std::optional<qreal> pixelMetric(const QStyleOption *option, QStyle::PixelMetric pixelMetric) const override;
 
 private:
-    ArrowStyle arrowStyle() const;
+    std::shared_ptr<IconSubElement> m_iconElement;
     ArrowStyle m_arrowStyle = ArrowStyle::None;
     Qt::ToolButtonStyle m_toolButtonStyle = Qt::ToolButtonFollowStyle;
 };

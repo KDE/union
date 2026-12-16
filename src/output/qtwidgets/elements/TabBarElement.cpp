@@ -182,6 +182,18 @@ std::optional<QRectF> Union::Widgets::TabBarElement::subElementRect(const QStyle
 
 std::optional<qreal> TabBarElement::pixelMetric(const QStyleOption *option, QStyle::PixelMetric pixelMetric) const
 {
+    std::optional<qreal> result;
+    if (auto tabElement = findTabElement(option)) {
+        result = tabElement->pixelMetric(option, pixelMetric);
+    } else if (!m_tabElements.isEmpty()) {
+        auto tabElement = *m_tabElements.begin();
+        result = tabElement->pixelMetric(option, pixelMetric);
+    }
+
+    if (result) {
+        return result;
+    }
+
     switch (pixelMetric) {
     case QStyle::PM_TabBarScrollButtonWidth:
         if (m_direction == TabElement::Direction::Top || m_direction == TabElement::Direction::Bottom) {
@@ -191,12 +203,6 @@ std::optional<qreal> TabBarElement::pixelMetric(const QStyleOption *option, QSty
         }
     case QStyle::PM_TabBarBaseHeight:
         return propertyWrapper().height();
-    case QStyle::PM_TabBarIconSize:
-    // TODO: Find a better way to get the sizes of close buttons. Will require
-    // custom querying for close button elements.
-    case QStyle::PM_TabCloseIndicatorWidth:
-    case QStyle::PM_TabCloseIndicatorHeight:
-        return propertyWrapper().iconSize().width();
     case QStyle::PM_TabBarTabShiftHorizontal:
     case QStyle::PM_TabBarTabShiftVertical:
     case QStyle::PM_TabBarTabOverlap:
@@ -205,10 +211,6 @@ std::optional<qreal> TabBarElement::pixelMetric(const QStyleOption *option, QSty
         return 0;
     default:
         break;
-    }
-
-    if (auto tab = findTabElement(option)) {
-        return tab->pixelMetric(option, pixelMetric);
     }
 
     return std::nullopt;

@@ -9,7 +9,7 @@ namespace Union
 {
 namespace Widgets
 {
-
+class IconSubElement;
 class IndicatorSubElement;
 
 class CheckableElement : public AbstractElement
@@ -30,6 +30,7 @@ public:
     }
 
 protected:
+    std::shared_ptr<IconSubElement> m_iconElement = nullptr;
     std::shared_ptr<IndicatorSubElement> m_indicatorElement = nullptr;
 };
 

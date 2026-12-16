@@ -36,7 +36,7 @@ static TypeMapping::Registration itemviewRegistration{[] {
 ItemViewElement::ItemViewElement(const UnionStyle *style, QWidget *widget)
     : AbstractElement(style, widget)
 {
-    setFlag(AbstractElement::AbstractElementFlag::ContentsSizeIncludesAveragePadding, true);
+    setFlag(AbstractElementFlag::ContentsSizeIncludesAveragePadding);
 }
 
 void ItemViewElement::update(const QStyleOption *option)
@@ -51,14 +51,22 @@ void ItemViewElement::update(const QStyleOption *option)
     auto e = ensureElement();
     e->setType(ElementNames::ItemViewItem);
     e->setHint(u"graphicsItem"_s, (option && option->styleObject && option->styleObject->inherits("QGraphicsItem")));
-    withFirstChild<IconSubElement>(m_hasIcon, [&](auto element) {
-        element->setIcon(viewItemOption->icon);
-        if (viewItemOption->decorationSize.isValid()) {
-            element->setSize(viewItemOption->decorationSize);
-        }
-    });
 
-    withFirstChild<IndicatorSubElement>(m_hasCheckBox, [](auto) { });
+    if (!m_iconElement) {
+        m_iconElement = emplaceChildElement<IconSubElement>(style(), widget());
+    }
+    if (m_hasIcon) {
+        m_iconElement->setIcon(viewItemOption->icon);
+        if (viewItemOption->decorationSize.isValid()) {
+            m_iconElement->setSize(viewItemOption->decorationSize);
+        }
+    }
+    m_iconElement->setVisible(m_hasIcon);
+
+    if (!m_indicatorElement) {
+        m_indicatorElement = emplaceChildElement<IndicatorSubElement>(style(), widget());
+    }
+    m_indicatorElement->setVisible(m_hasCheckBox);
 
     withFirstChild<TextSubElement>(m_hasText, [&](auto element) {
         element->setText(viewItemOption->text);
@@ -91,7 +99,7 @@ std::optional<QRectF> ItemViewElement::subElementRect(const QStyleOption *option
     if (element == QStyle::SE_ItemViewItemDecoration) {
         if (auto icon = firstChildOfType<IconSubElement>()) {
             r.setX(r.x() + propertyWrapper().spacing());
-            return centerRect(r, icon->propertyWrapper().iconSize().width(), icon->propertyWrapper().iconSize().height()).toRect();
+            return centerRect(r, icon->propertyWrapper().width(), icon->propertyWrapper().height()).toRect();
         }
     }
     return r;
@@ -99,55 +107,57 @@ std::optional<QRectF> ItemViewElement::subElementRect(const QStyleOption *option
 
 bool ItemViewElement::draw(const QStyleOption *option, QPainter *painter, DrawVariant what) const
 {
+    /* clang-format off */
     bool handled = false;
-    std::visit(overloaded{//
-                          [](std::nullopt_t) { },
-                          [](QStyle::ComplexControl) { },
-                          [&](QStyle::ControlElement controlElement) {
-                              switch (controlElement) {
-                              case QStyle::CE_ItemViewItem:
-                                  drawBackground(painter);
-                                  if (m_hasCheckBox && option) {
-                                      auto indicator = firstChildOfType<IndicatorSubElement>();
-                                      indicator->setRect(subElementRect(option, QStyle::SE_ItemViewItemCheckIndicator).value_or(QRectF()));
-                                      indicator->draw(option, painter);
-                                  }
-                                  if (m_hasIcon && option) {
-                                      auto icon = firstChildOfType<IconSubElement>();
-                                      icon->setRect(subElementRect(option, QStyle::SE_ItemViewItemDecoration).value_or(QRectF()));
-                                      icon->draw(option, painter);
-                                  }
-                                  if (m_hasText && option) {
-                                      auto text = firstChildOfType<TextSubElement>();
-                                      text->setRect(subElementRect(option, QStyle::SE_ItemViewItemText).value_or(QRectF()));
-                                      text->draw(option, painter, std::nullopt);
-                                  }
-                                  handled = true;
-                                  break;
-                              default:
-                                  break;
-                              }
-                          },
-                          [&](QStyle::PrimitiveElement pe) {
-                              switch (pe) {
-                              case QStyle::PE_PanelItemViewItem:
-                                  drawBackground(painter);
-                                  handled = true;
-                                  break;
-                              case QStyle::PE_IndicatorBranch:
-                                  if (m_hasChildren && option) {
-                                      auto branch = firstChildOfType<BranchElement>();
-                                      branch->setRect(subElementRect(option, QStyle::SE_TreeViewDisclosureItem).value_or(QRectF()));
-                                      branch->draw(option, painter, what);
-                                      handled = true;
-                                  }
-                                  break;
-                              default:
-                                  break;
-                              }
-                          }},
-               what);
+    std::visit(overloaded {
+        [](std::nullopt_t) { },
+        [](QStyle::ComplexControl) { },
+        [&](QStyle::ControlElement controlElement) {
+            switch (controlElement) {
+            case QStyle::CE_ItemViewItem:
+                drawBackground(painter);
+                if (m_hasCheckBox && option) {
+                    auto indicator = firstChildOfType<IndicatorSubElement>();
+                    indicator->setRect(subElementRect(option, QStyle::SE_ItemViewItemCheckIndicator).value_or(QRectF()));
+                    indicator->draw(option, painter);
+                }
+                if (m_hasIcon && option) {
+                    auto icon = firstChildOfType<IconSubElement>();
+                    icon->setRect(subElementRect(option, QStyle::SE_ItemViewItemDecoration).value_or(QRectF()));
+                    icon->draw(option, painter);
+                }
+                if (m_hasText && option) {
+                    auto text = firstChildOfType<TextSubElement>();
+                    text->setRect(subElementRect(option, QStyle::SE_ItemViewItemText).value_or(QRectF()));
+                    text->draw(option, painter, std::nullopt);
+                }
+                handled = true;
+                break;
+            default:
+                break;
+            }
+        },
+        [&](QStyle::PrimitiveElement pe) {
+            switch (pe) {
+            case QStyle::PE_PanelItemViewItem:
+                drawBackground(painter);
+                handled = true;
+                break;
+            case QStyle::PE_IndicatorBranch:
+                if (m_hasChildren && option) {
+                    auto branch = firstChildOfType<BranchElement>();
+                    branch->setRect(subElementRect(option, QStyle::SE_TreeViewDisclosureItem).value_or(QRectF()));
+                    branch->draw(option, painter, what);
+                    handled = true;
+                }
+                break;
+            default:
+                break;
+            }
+        }
+    }, what);
     return handled;
+    /* clang-format on */
 }
 
 std::optional<QSizeF> ItemViewElement::contentsSize(const QStyleOption *option, QSizeF contentsSizeFromStyle, QStyle::ContentsType contentsType) const
@@ -162,6 +172,32 @@ std::optional<QSizeF> ItemViewElement::contentsSize(const QStyleOption *option, 
         commonSize = commonSize.expandedTo(checkBox->propertyWrapper().size());
     }
     return commonSize.grownBy(propertyWrapper().padding());
+}
+
+std::optional<qreal> Union::Widgets::ItemViewElement::pixelMetric([[maybe_unused]] const QStyleOption *option, QStyle::PixelMetric pixelMetric) const
+{
+    switch (pixelMetric) {
+    case QStyle::PM_ListViewIconSize:
+    case QStyle::PM_SmallIconSize:
+        if (m_iconElement) {
+            return m_iconElement->propertyWrapper().maximumDimension();
+        }
+        break;
+    case QStyle::PM_IndicatorWidth:
+        if (m_indicatorElement) {
+            return m_indicatorElement->propertyWrapper().width();
+        }
+        break;
+    case QStyle::PM_IndicatorHeight:
+        if (m_indicatorElement) {
+            return m_indicatorElement->propertyWrapper().height();
+        }
+        break;
+    default:
+        break;
+    }
+
+    return std::nullopt;
 }
 
 Union::IdentifierVariantHash ItemViewElement::elementAttributes(const QStyleOption *option) const

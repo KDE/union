@@ -62,7 +62,7 @@ void MenuItemElement::update(const QStyleOption *option)
     // Add icon
     withFirstChild<IconSubElement>(m_hasIcon, [&](auto element) {
         element->setIcon(menuItemOption->icon);
-        if (element->propertyWrapper().iconSize().width() > menuItemOption->maxIconWidth) {
+        if (element->propertyWrapper().width() > menuItemOption->maxIconWidth) {
             element->setSize(QSize(menuItemOption->maxIconWidth, menuItemOption->maxIconWidth));
         }
     });
@@ -170,11 +170,15 @@ std::optional<qreal> MenuItemElement::pixelMetric([[maybe_unused]] const QStyleO
 {
     switch (pixelMetric) {
     case QStyle::PM_SmallIconSize:
-        return propertyWrapper().iconSize().width();
+        if (auto icon = firstChildOfType<IconSubElement>()) {
+            return icon->propertyWrapper().maximumDimension();
+        }
+        break;
     case QStyle::PM_MenuButtonIndicator:
         if (m_hasSubMenu) {
             return m_arrowElement->propertyWrapper().width();
         }
+        break;
     default:
         break;
     }

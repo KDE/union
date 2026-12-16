@@ -85,35 +85,36 @@ void ToolButtonElement::update(const QStyleOption *option)
 
     withFirstChild<IndicatorSubElement>(m_arrowStyle != ArrowStyle::None, [](auto) { });
 
-    const bool showText = !toolOption->text.isEmpty() && m_toolButtonStyle != Qt::ToolButtonIconOnly;
-    withFirstChild<TextSubElement>(showText, [&](auto element) {
-        element->setText(toolOption->text);
-    });
+    auto text = firstChildOfType<TextSubElement>();
+    if (!text) {
+        text = emplaceChildElement<TextSubElement>(style(), widget());
+    }
+    text->setText(toolOption->text);
 
-    const bool showIcon = hasIcon && m_toolButtonStyle != Qt::ToolButtonTextOnly;
-    withFirstChild<IconSubElement>(showIcon, [&](auto element) {
-        if (toolOption->features.testFlag(QStyleOptionToolButton::Arrow)) {
-            switch (toolOption->arrowType) {
-            case Qt::LeftArrow:
-                element->setIcon(QIcon::fromTheme(u"arrow-left"_s));
-                break;
-            case Qt::RightArrow:
-                element->setIcon(QIcon::fromTheme(u"arrow-right"_s));
-                break;
-            case Qt::UpArrow:
-                element->setIcon(QIcon::fromTheme(u"arrow-up"_s));
-                break;
-            case Qt::DownArrow:
-                element->setIcon(QIcon::fromTheme(u"arrow-down"_s));
-                break;
-            case Qt::NoArrow:
-                break;
-            }
-        } else {
-            element->setIcon(toolOption->icon);
+    if (!m_iconElement) {
+        m_iconElement = emplaceChildElement<IconSubElement>(style(), widget());
+    }
+    if (toolOption->features.testFlag(QStyleOptionToolButton::Arrow)) {
+        switch (toolOption->arrowType) {
+        case Qt::LeftArrow:
+            m_iconElement->setIcon(QIcon::fromTheme(u"arrow-left"_s));
+            break;
+        case Qt::RightArrow:
+            m_iconElement->setIcon(QIcon::fromTheme(u"arrow-right"_s));
+            break;
+        case Qt::UpArrow:
+            m_iconElement->setIcon(QIcon::fromTheme(u"arrow-up"_s));
+            break;
+        case Qt::DownArrow:
+            m_iconElement->setIcon(QIcon::fromTheme(u"arrow-down"_s));
+            break;
+        case Qt::NoArrow:
+            break;
         }
-        element->setSize(toolOption->iconSize);
-    });
+    } else {
+        m_iconElement->setIcon(toolOption->icon);
+    }
+    m_iconElement->setSize(toolOption->iconSize);
 
     AbstractElement::update(option);
 }
@@ -166,8 +167,7 @@ ToolButtonElement::contentsSize([[maybe_unused]] const QStyleOption *option, QSi
     auto size = propertyWrapper().adjustSize(contentsSizeFromStyle, false);
 
     auto indicator = firstChildOfType<IndicatorSubElement>();
-    auto iconSubElement = firstChildOfType<IconSubElement>();
-    if (indicator && m_arrowStyle == ArrowStyle::Menu) {
+    if (indicator && indicator->isVisible() && m_arrowStyle == ArrowStyle::Menu) {
         // Ensure we have enough room for indicator so it wont be drawn over text
         size.rwidth() += indicator->rect().width();
     }
@@ -181,7 +181,9 @@ std::optional<QRectF> ToolButtonElement::subControlRect([[maybe_unused]] const Q
         if (m_arrowStyle == ArrowStyle::MenuButton) {
             auto indicator = firstChildOfType<IndicatorSubElement>();
             auto r = rect();
-            r.setWidth(r.width() - indicator->rect().width() - propertyWrapper().spacing());
+            if (indicator->isVisible()) {
+                r.setWidth(r.width() - indicator->rect().width() - propertyWrapper().spacing());
+            }
             return r;
         } else {
             return rect();
@@ -189,8 +191,10 @@ std::optional<QRectF> ToolButtonElement::subControlRect([[maybe_unused]] const Q
     }
     if (subControl == QStyle::SC_ToolButtonMenu) {
         auto indicator = firstChildOfType<IndicatorSubElement>();
-        if (indicator) {
+        if (indicator && indicator->isVisible()) {
             return indicator->rect();
+        } else {
+            return QRectF{};
         }
     }
 
@@ -203,12 +207,17 @@ std::optional<qreal> ToolButtonElement::pixelMetric([[maybe_unused]] const QStyl
     case QStyle::PM_MenuButtonIndicator: {
         auto indicator = firstChildOfType<IndicatorSubElement>();
         if (indicator) {
-            return std::max(indicator->propertyWrapper().iconSize().width(), indicator->propertyWrapper().iconSize().height());
+            return indicator->propertyWrapper().maximumDimension();
         }
-    } // Fallback to iconsize
+        // Fallback to iconsize if indicator size could not be found.
+        [[fallthrough]];
+    }
     case QStyle::PM_SmallIconSize:
     case QStyle::PM_ButtonIconSize:
-        return std::max(propertyWrapper().iconSize().width(), propertyWrapper().iconSize().height());
+        if (m_iconElement) {
+            return m_iconElement->propertyWrapper().maximumDimension();
+        }
+        break;
     default:
         break;
     }

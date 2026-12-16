@@ -10,6 +10,7 @@ namespace Union
 {
 namespace Widgets
 {
+class IconSubElement;
 
 class ButtonElement : public AbstractElement
 {
@@ -25,6 +26,9 @@ public:
     std::optional<QRectF> subElementRect(const QStyleOption *option, QStyle::SubElement element) const override;
     std::optional<QSizeF> contentsSize(const QStyleOption *option, QSizeF contentsSizeFromStyle, QStyle::ContentsType contentsType) const override;
     std::optional<qreal> pixelMetric(const QStyleOption *option, QStyle::PixelMetric pixelMetric) const override;
+
+private:
+    std::shared_ptr<IconSubElement> m_iconElement;
 };
 
 }

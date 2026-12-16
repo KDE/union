@@ -6,6 +6,7 @@
 #include <QLineEdit>
 
 #include "FrameElement.h"
+#include "IconSubElement.h"
 
 using namespace Qt::StringLiterals;
 using namespace Union::Properties;
@@ -58,6 +59,11 @@ void LineEditElement::update(const QStyleOption *option)
                 e->setHint(u"inside-table"_s, true);
             }
         }
+    }
+
+    if (!m_iconElement) {
+        // This is used for querying icon sizes.
+        m_iconElement = emplaceChildElement<IconSubElement>(style(), widget());
     }
 
     AbstractElement::update(option);
@@ -136,7 +142,10 @@ std::optional<qreal> LineEditElement::pixelMetric([[maybe_unused]] const QStyleO
         return propertyWrapper().averagePadding();
     case QStyle::PM_SmallIconSize:
     case QStyle::PM_LineEditIconSize:
-        return propertyWrapper().iconSize().width();
+        if (m_iconElement) {
+            return m_iconElement->propertyWrapper().maximumDimension();
+        }
+        break;
     case QStyle::PM_TextCursorWidth:
         return style()->QCommonStyle::pixelMetric(pixelMetric, nullptr, widget());
     default:

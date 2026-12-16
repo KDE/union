@@ -71,11 +71,14 @@ std::optional<qreal> ItemViewContainer::pixelMetric(const QStyleOption *option, 
         if (subElement) {
             result = subElement->pixelMetric(option, pixelMetric);
         }
+    } else if (auto item = firstChildOfType<ItemViewElement>()) {
+        result = item->pixelMetric(option, pixelMetric);
     }
 
     if (result.has_value()) {
         return result;
     }
+
     return FrameElement::pixelMetric(option, pixelMetric);
 }
 
@@ -93,4 +96,33 @@ std::optional<QSizeF> ItemViewContainer::contentsSize(const QStyleOption *option
         return result;
     }
     return FrameElement::contentsSize(option, contentsSizeFromStyle, contentsType);
+}
+
+std::optional<int> ItemViewContainer::styleHint(const QStyleOption *option, QStyle::StyleHint styleHint) const
+{
+    std::optional<int> result;
+    if (auto viewItemOption = qstyleoption_cast<const QStyleOptionViewItem *>(option)) {
+        auto subElement = m_items.value(viewItemOption->index);
+        if (subElement) {
+            result = subElement->styleHint(option, styleHint);
+        }
+    } else if (auto child = firstChildOfType<ItemViewElement>()) {
+        result = child->styleHint(option, styleHint);
+    }
+
+    if (result.has_value()) {
+        return result;
+    }
+
+    switch (styleHint) {
+    case QStyle::SH_ItemView_ChangeHighlightOnFocus:
+    case QStyle::SH_ItemView_ShowDecorationSelected:
+        return false;
+    case QStyle::SH_ItemView_ActivateItemOnSingleClick:
+        return true;
+    default:
+        break;
+    }
+
+    return FrameElement::styleHint(option, styleHint);
 }

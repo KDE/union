@@ -57,14 +57,18 @@ void ButtonElement::update(const QStyleOption *option)
     e->setHint(u"with-menu"_s, buttonOption->features.testFlag(QStyleOptionButton::HasMenu));
     e->setHint(u"command-link-button"_s, buttonOption->features.testFlag(QStyleOptionButton::CommandLinkButton));
 
-    withFirstChild<TextSubElement>(!buttonOption->text.isEmpty(), [&](auto element) {
-        element->setText(buttonOption->text);
-    });
+    auto text = firstChildOfType<TextSubElement>();
+    if (!text) {
+        text = emplaceChildElement<TextSubElement>(style(), widget());
+    }
+    text->setText(buttonOption->text);
 
-    withFirstChild<IconSubElement>(!buttonOption->icon.isNull(), [&](auto element) {
-        element->setIcon(buttonOption->icon);
-        element->setSize(buttonOption->iconSize);
-    });
+    if (!m_iconElement) {
+        m_iconElement = emplaceChildElement<IconSubElement>(style(), widget());
+    }
+    m_iconElement->setIcon(buttonOption->icon);
+    m_iconElement->setSize(buttonOption->iconSize);
+    m_iconElement->setVisible(!buttonOption->icon.isNull());
 
     withFirstChild<IndicatorSubElement>(buttonOption->features.testFlag(QStyleOptionButton::HasMenu), [](auto) { });
 
@@ -156,7 +160,10 @@ std::optional<qreal> ButtonElement::pixelMetric([[maybe_unused]] const QStyleOpt
         return propertyWrapper().averageBorderSize();
     case QStyle::PM_SmallIconSize:
     case QStyle::PM_ButtonIconSize:
-        return propertyWrapper().iconSize().width();
+        if (m_iconElement) {
+            return m_iconElement->propertyWrapper().maximumDimension();
+        }
+        break;
     default:
         break;
     }

@@ -149,6 +149,7 @@ bool FrameElement::draw([[maybe_unused]] const QStyleOption *option, QPainter *p
                 drawBackground(painter, UnionPainter::Parts::FrameOnly);
                 // drawShadow();
                 handled = true;
+                break;
             case QStyle::PE_PanelLineEdit:
                 drawBackground(painter);
                 handled = true;
@@ -221,7 +222,8 @@ std::optional<qreal> FrameElement::pixelMetric([[maybe_unused]] const QStyleOpti
         return propertyWrapper().spacing();
     case QStyle::PM_ListViewIconSize:
     case QStyle::PM_SmallIconSize:
-        return propertyWrapper().iconSize().width();
+        // TODO: Investigate if this needs an actual icon size
+        return 0;
     case QStyle::PM_FocusFrameVMargin:
         return propertyWrapper().averageVPadding();
     case QStyle::PM_FocusFrameHMargin:

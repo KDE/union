@@ -45,6 +45,18 @@ void TabElement::update(const QStyleOption *option)
     auto directionEnum = QMetaEnum::fromType<Direction>();
     e->setAttribute(u"direction"_s, QString::fromLocal8Bit(directionEnum.valueToKey(quint64(m_direction))));
 
+    if (!m_iconElement) {
+        m_iconElement = emplaceChildElement<IconSubElement>(style(), widget());
+        m_iconElement->setVisible(false);
+    }
+
+    if (!m_indicatorElement) {
+        m_indicatorElement = emplaceChildElement<IndicatorSubElement>(style(), widget(), SubElementNames::CloseButton);
+        if (auto tabBar = qobject_cast<QTabBar *>(widget())) {
+            m_indicatorElement->setVisible(tabBar->tabsClosable());
+        }
+    }
+
     if (!option) {
         return AbstractElement::update(option);
     }
@@ -55,33 +67,24 @@ void TabElement::update(const QStyleOption *option)
             element->setText(tabOption->text);
         });
 
-        withFirstChild<IconSubElement>(!tabOption->icon.isNull(), [&](auto element) {
-            element->setIcon(tabOption->icon);
-            element->setSize(tabOption->iconSize);
-        });
+        m_iconElement->setIcon(tabOption->icon);
+        m_iconElement->setSize(tabOption->iconSize);
+        if (tabOption->icon.isNull()) {
+            m_iconElement->setVisible(false);
+        } else {
+            m_iconElement->resetVisible();
+        }
 
         e->setHint(u"first"_s, tabOption->position == QStyleOptionTab::Beginning);
         e->setHint(u"last"_s, tabOption->position == QStyleOptionTab::End);
 
         m_leftButtonSize = tabOption->leftButtonSize;
         m_rightButtonSize = tabOption->rightButtonSize;
-
-        auto tabBar = qobject_cast<QTabBar *>(widget());
-        if (tabBar) {
-            if (tabBar->tabsClosable()) {
-                auto indicator = firstChildOfType<IndicatorSubElement>();
-                if (!indicator) {
-                    emplaceChildElement<IndicatorSubElement>(style(), widget(), SubElementNames::CloseButton);
-                }
-            } else {
-                removeChildElement(firstChildOfType<IndicatorSubElement>());
-            }
-        }
     } else {
-        auto indicator = firstChildOfType<IndicatorSubElement>();
-        if (indicator) {
-            indicator->element()->setStates(states(option));
-            indicator->update(option);
+        if (m_indicatorElement) {
+            m_indicatorElement->element()->setStates(states(option));
+            m_indicatorElement->update(option);
+            m_indicatorElement->resetVisible();
             return;
         }
     }
@@ -285,12 +288,26 @@ Union::Element::States TabElement::states(const QStyleOption *option) const
 std::optional<qreal> TabElement::pixelMetric([[maybe_unused]] const QStyleOption *option, QStyle::PixelMetric pixelMetric) const
 {
     switch (pixelMetric) {
-    case QStyle::PM_TabBarTabHSpace: {
+    case QStyle::PM_TabBarTabHSpace:
         return propertyWrapper().averageHPadding() * 2;
-    }
-    case QStyle::PM_TabBarTabVSpace: {
+    case QStyle::PM_TabBarTabVSpace:
         return propertyWrapper().averageVPadding() * 2;
-    }
+    case QStyle::PM_TabCloseIndicatorWidth:
+        if (m_indicatorElement) {
+            return m_indicatorElement->propertyWrapper().width();
+        }
+        break;
+    case QStyle::PM_TabCloseIndicatorHeight:
+        if (m_indicatorElement) {
+            return m_indicatorElement->propertyWrapper().height();
+        }
+        break;
+    case QStyle::PM_TabBarIconSize:
+    case QStyle::PM_SmallIconSize:
+        if (m_iconElement) {
+            return m_iconElement->propertyWrapper().maximumDimension();
+        }
+        break;
     default:
         break;
     }

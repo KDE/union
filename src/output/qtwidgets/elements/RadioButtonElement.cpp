@@ -49,6 +49,10 @@ void RadioButtonElement::update(const QStyleOption *option)
         m_indicatorElement = emplaceChildElement<IndicatorSubElement>(style(), widget());
     }
 
+    if (!m_iconElement) {
+        m_iconElement = emplaceChildElement<IconSubElement>(style(), widget());
+    }
+
     if (auto buttonOption = qstyleoption_cast<const QStyleOptionButton *>(option); buttonOption) {
         e->setHint(u"with-icon"_s, !buttonOption->icon.isNull());
 
@@ -56,10 +60,9 @@ void RadioButtonElement::update(const QStyleOption *option)
             element->setText(buttonOption->text);
         });
 
-        withFirstChild<IconSubElement>(!buttonOption->icon.isNull(), [&](auto element) {
-            element->setIcon(buttonOption->icon);
-            element->setSize(buttonOption->iconSize);
-        });
+        m_iconElement->setIcon(buttonOption->icon);
+        m_iconElement->setSize(buttonOption->iconSize);
+        m_iconElement->setVisible(!buttonOption->icon.isNull());
     }
 
     AbstractElement::update(option);

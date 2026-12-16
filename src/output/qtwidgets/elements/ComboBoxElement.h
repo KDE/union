@@ -9,6 +9,7 @@ namespace Union
 {
 namespace Widgets
 {
+class IconSubElement;
 class IndicatorSubElement;
 
 class ComboBoxElement : public AbstractElement
@@ -32,6 +33,7 @@ private:
     bool m_editable = false;
     bool m_hasFrame = true;
 
+    std::shared_ptr<IconSubElement> m_iconElement = nullptr;
     std::shared_ptr<IndicatorSubElement> m_indicatorElement = nullptr;
 };
 

@@ -7,6 +7,7 @@
 #include <QCheckBox>
 #include <QRadioButton>
 
+#include "IconSubElement.h"
 #include "IndicatorSubElement.h"
 #include "TextSubElement.h"
 
@@ -104,7 +105,11 @@ std::optional<qreal> CheckableElement::pixelMetric([[maybe_unused]] const QStyle
     case QStyle::PM_ExclusiveIndicatorHeight:
         return m_indicatorElement->propertyWrapper().height();
     case QStyle::PM_ButtonIconSize:
-        return std::max(propertyWrapper().iconSize().width(), propertyWrapper().iconSize().height());
+    case QStyle::PM_SmallIconSize:
+        if (m_iconElement) {
+            return m_iconElement->propertyWrapper().maximumDimension();
+        }
+        break;
     default:
         break;
     }

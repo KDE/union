@@ -132,7 +132,7 @@ std::optional<qreal> ToolBarElement::pixelMetric(const QStyleOption *option, QSt
     case QStyle::PM_ToolBarItemMargin:
         return propertyWrapper().averagePadding();
     case QStyle::PM_ToolBarIconSize:
-        return propertyWrapper().iconSize().width();
+        return 0;
     default:
         break;
     }

@@ -216,7 +216,10 @@ std::optional<qreal> HeaderViewElement::pixelMetric([[maybe_unused]] const QStyl
     case QStyle::PM_HeaderGripMargin:
         return propertyWrapper().averagePadding();
     case QStyle::PM_HeaderMarkSize:
-        return propertyWrapper().iconSize().width();
+        if (auto icon = firstChildOfType<IconSubElement>()) {
+            return icon->propertyWrapper().maximumDimension();
+        }
+        break;
     default:
         break;
     }

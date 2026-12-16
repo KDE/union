@@ -9,6 +9,7 @@ namespace Union
 {
 namespace Widgets
 {
+class IconSubElement;
 
 class LineEditElement : public AbstractElement
 {
@@ -29,6 +30,7 @@ protected:
 private:
     bool m_hasFrame = true;
     std::optional<QBrush> m_backgroundBrush;
+    std::shared_ptr<IconSubElement> m_iconElement;
 };
 }
 }

@@ -11,6 +11,9 @@ namespace Union
 {
 namespace Widgets
 {
+class IconSubElement;
+class IndicatorSubElement;
+
 class TabElement : public AbstractElement
 {
     Q_OBJECT
@@ -60,6 +63,9 @@ protected:
     void doLayout() override;
 
 private:
+    std::shared_ptr<IconSubElement> m_iconElement;
+    std::shared_ptr<IndicatorSubElement> m_indicatorElement;
+
     bool m_isImmutable = false;
     Direction m_direction = Direction::Top;
     QSize m_leftButtonSize;

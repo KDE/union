@@ -50,12 +50,14 @@ void ComboBoxElement::update(const QStyleOption *option)
             element->setText(comboOption->currentText);
         });
 
-        withFirstChild<IconSubElement>(!comboOption->currentIcon.isNull(), [&](auto element) {
-            element->setIcon(comboOption->currentIcon);
-            if (!comboOption->iconSize.isNull()) {
-                element->setSize(comboOption->iconSize);
-            }
-        });
+        if (!m_iconElement) {
+            m_iconElement = emplaceChildElement<IconSubElement>(style(), widget());
+        }
+        m_iconElement->setIcon(comboOption->currentIcon);
+        if (!comboOption->iconSize.isNull()) {
+            m_iconElement->setSize(comboOption->iconSize);
+        }
+        m_iconElement->setVisible(!comboOption->currentIcon.isNull());
     }
 
     if (widget()) {
@@ -138,6 +140,7 @@ std::optional<QRectF> ComboBoxElement::subControlRect([[maybe_unused]] const QSt
             auto r = m_indicatorElement->rect();
             return UnionStyle::visualRect(direction(), rect(), r);
         }
+        break;
     }
     case QStyle::SC_ComboBoxEditField: {
         QRectF textRect = rect();
@@ -165,7 +168,10 @@ std::optional<qreal> ComboBoxElement::pixelMetric([[maybe_unused]] const QStyleO
     case QStyle::PM_ComboBoxFrameWidth:
         return propertyWrapper().averageBorderSize();
     case QStyle::PM_SmallIconSize:
-        return propertyWrapper().iconSize().width();
+        if (m_iconElement) {
+            return m_iconElement->propertyWrapper().maximumDimension();
+        }
+        break;
     default:
         break;
     }
