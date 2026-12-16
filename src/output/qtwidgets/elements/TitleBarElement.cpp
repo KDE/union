@@ -24,6 +24,16 @@ static TypeMapping::Registration titlebarRegistration{[] {
                                          QStyle::PM_TitleBarHeight,
                                          QStyle::PM_TitleBarButtonSize,
                                          QStyle::PM_TitleBarButtonIconSize>();
+    TypeMapping::registerFallbackElement<TitleBarElement,
+                                         QStyle::StandardPixmap,
+                                         QStyle::SP_TitleBarMenuButton,
+                                         QStyle::SP_TitleBarMinButton,
+                                         QStyle::SP_TitleBarMaxButton,
+                                         QStyle::SP_TitleBarCloseButton,
+                                         QStyle::SP_TitleBarNormalButton,
+                                         QStyle::SP_TitleBarShadeButton,
+                                         QStyle::SP_TitleBarUnshadeButton,
+                                         QStyle::SP_TitleBarContextHelpButton>();
 }};
 
 TitleBarElement::TitleBarElement(const UnionStyle *style, QWidget *widget)
@@ -57,38 +67,31 @@ void TitleBarElement::update(const QStyleOption *option)
         m_text->setText(titleBarOption->text);
         if (!m_normalButton) {
             m_normalButton = emplaceChildElement<IndicatorSubElement>(style(), widget(), SubElementNames::RestoreButton);
-            const auto icon = style()->unionIcon(m_normalButton->properties(), u"window-restore-symbolic"_s);
-            m_normalButton->setIcon(icon);
+            m_normalButton->setIcon(standardPixmap(option, QStyle::SP_TitleBarNormalButton).value_or(QIcon()));
         }
         if (!m_helpButton) {
             m_helpButton = emplaceChildElement<IndicatorSubElement>(style(), widget(), SubElementNames::HelpButton);
-            const auto icon = style()->unionIcon(m_helpButton->properties(), u"help-contextual-symbolic"_s);
-            m_helpButton->setIcon(icon);
+            m_helpButton->setIcon(standardPixmap(option, QStyle::SP_TitleBarContextHelpButton).value_or(QIcon()));
         }
         if (!m_minimizeButton) {
             m_minimizeButton = emplaceChildElement<IndicatorSubElement>(style(), widget(), SubElementNames::MinimizeButton);
-            const auto icon = style()->unionIcon(m_minimizeButton->properties(), u"window-minimize-symbolic"_s);
-            m_minimizeButton->setIcon(icon);
+            m_minimizeButton->setIcon(standardPixmap(option, QStyle::SP_TitleBarMinButton).value_or(QIcon()));
         }
         if (!m_maximizeButton) {
             m_maximizeButton = emplaceChildElement<IndicatorSubElement>(style(), widget(), SubElementNames::MaximizeButton);
-            const auto icon = style()->unionIcon(m_maximizeButton->properties(), u"window-maximize-symbolic"_s);
-            m_maximizeButton->setIcon(icon);
+            m_maximizeButton->setIcon(standardPixmap(option, QStyle::SP_TitleBarMaxButton).value_or(QIcon()));
         }
         if (!m_closeButton) {
             m_closeButton = emplaceChildElement<IndicatorSubElement>(style(), widget(), SubElementNames::CloseButton);
-            const auto icon = style()->unionIcon(m_closeButton->properties(), u"window-close-symbolic"_s);
-            m_closeButton->setIcon(icon);
+            m_closeButton->setIcon(standardPixmap(option, QStyle::SP_TitleBarCloseButton).value_or(QIcon()));
         }
         if (!m_menuButton) {
             m_menuButton = emplaceChildElement<IndicatorSubElement>(style(), widget(), SubElementNames::SystemMenuButton);
-            const auto icon = style()->unionIcon(m_menuButton->properties(), u"application-menu-symbolic"_s);
-            m_menuButton->setIcon(icon);
+            m_menuButton->setIcon(standardPixmap(option, QStyle::SP_TitleBarMenuButton).value_or(QIcon()));
         }
         if (!m_shadeButton) {
             m_shadeButton = emplaceChildElement<IndicatorSubElement>(style(), widget(), SubElementNames::ShadeButton);
-            const auto icon = style()->unionIcon(m_shadeButton->properties(), u"window-shade-symbolic"_s);
-            m_shadeButton->setIcon(icon);
+            m_shadeButton->setIcon(standardPixmap(option, QStyle::SP_TitleBarShadeButton).value_or(QIcon()));
         }
     }
     AbstractElement::update(option);
@@ -193,6 +196,44 @@ std::optional<qreal> TitleBarElement::pixelMetric([[maybe_unused]] const QStyleO
             return m_icon->propertyWrapper().width();
         }
         break;
+    default:
+        break;
+    }
+    return std::nullopt;
+}
+
+std::optional<QIcon> TitleBarElement::standardPixmap([[maybe_unused]] const QStyleOption *option, QStyle::StandardPixmap pixmap) const
+{
+    switch (pixmap) {
+    case QStyle::SP_TitleBarMenuButton:
+        if (m_menuButton) {
+            return style()->unionIcon(m_menuButton->properties(), u"application-menu-symbolic"_s);
+        }
+    case QStyle::SP_TitleBarMinButton:
+        if (m_minimizeButton) {
+            return style()->unionIcon(m_minimizeButton->properties(), u"window-minimize-symbolic"_s);
+        }
+    case QStyle::SP_TitleBarMaxButton:
+        if (m_maximizeButton) {
+            return style()->unionIcon(m_maximizeButton->properties(), u"window-maximize-symbolic"_s);
+        }
+    case QStyle::SP_TitleBarCloseButton:
+        if (m_closeButton) {
+            return style()->unionIcon(m_closeButton->properties(), u"window-close-symbolic"_s);
+        }
+    case QStyle::SP_TitleBarNormalButton:
+        if (m_normalButton) {
+            return style()->unionIcon(m_normalButton->properties(), u"window-restore-symbolic"_s);
+        }
+    case QStyle::SP_TitleBarShadeButton:
+    case QStyle::SP_TitleBarUnshadeButton:
+        if (m_shadeButton) {
+            return style()->unionIcon(m_shadeButton->properties(), u"window-shade-symbolic"_s);
+        }
+    case QStyle::SP_TitleBarContextHelpButton:
+        if (m_helpButton) {
+            return style()->unionIcon(m_helpButton->properties(), u"help-contextual-symbolic"_s);
+        }
     default:
         break;
     }
