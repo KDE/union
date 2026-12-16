@@ -35,7 +35,7 @@ void TextSubElement::update(const QStyleOption *option)
     }
 
     m_enabled = option->state.testFlag(QStyle::State_Enabled);
-    auto unionColor = safePropertyLookup(properties(), Union::Color{}, &StylePropertyGroup::text, &TextPropertyGroup::color);
+    auto unionColor = safePropertyLookup(properties(), Union::Color{}, &StylePropertyGroup::display, &DisplayPropertyGroup::color);
     m_color = unionColor.toQColor();
     if (option->palette.resolveMask() <= 0) {
         m_color = option->palette.text().color();

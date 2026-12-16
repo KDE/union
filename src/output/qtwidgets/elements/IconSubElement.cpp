@@ -49,7 +49,7 @@ void IconSubElement::setSize(QSize size)
 
 void IconSubElement::update(const QStyleOption *option)
 {
-    auto unionColor = safePropertyLookup(properties(), Union::Color{}, &StylePropertyGroup::icon, &IconPropertyGroup::color);
+    auto unionColor = safePropertyLookup(properties(), Union::Color{}, &StylePropertyGroup::display, &DisplayPropertyGroup::color);
     m_color = unionColor.toQColor();
     if (option) {
         if (option->palette.resolveMask() > 0) {
