@@ -3,10 +3,10 @@
 
 #include <QtTest>
 
-#include "../../../src/output/qtquick/plugin/positioner/Layout.h"
+#include "../../../src/Layouter.h"
 
 using namespace std::string_literals;
-using namespace Union::Quick;
+using namespace Union;
 
 template<>
 struct std::formatter<QPointF> : public std::formatter<std::string, char> {
@@ -272,18 +272,18 @@ class TestPositionerLayout : public QObject
         return result;
     }
 
-    Layout layoutFromData(const LayoutData &data)
+    std::unique_ptr<Layouter> layoutFromData(const LayoutData &data)
     {
-        Layout layout;
-        layout.size = data.size;
-        layout.spacing = data.spacing;
-        layout.padding = data.padding;
-        layout.inset = data.inset;
+        auto layout = std::make_unique<Layouter>();
+        layout->size = data.size;
+        layout->spacing = data.spacing;
+        layout->padding = data.padding;
+        layout->inset = data.inset;
 
         const auto containers = {
-            std::make_pair(&layout.itemContainer, data.item),
-            std::make_pair(&layout.backgroundContainer, data.background),
-            std::make_pair(&layout.contentContainer, data.content),
+            std::make_pair(&layout->itemContainer, data.item),
+            std::make_pair(&layout->backgroundContainer, data.background),
+            std::make_pair(&layout->contentContainer, data.content),
         };
         for (const auto &[container, containerData] : containers) {
             if (!containerData) {
@@ -302,7 +302,7 @@ class TestPositionerLayout : public QObject
                 }
 
                 for (auto itemData : std::as_const(bucketData->items)) {
-                    LayoutItem item;
+                    Layouter::LayoutItem item;
                     item.implicitSize = itemData.implicitSize;
                     item.minimumSize = itemData.minimumSize;
                     item.margins = itemData.margins;
@@ -343,12 +343,12 @@ private Q_SLOTS:
         QFETCH(LayoutData, expectedData);
 
         auto layout = layoutFromData(layoutData);
-        layout.layout();
+        layout->layout();
 
         const auto containers = {
-            std::make_tuple("item"s, &layout.itemContainer, expectedData.item),
-            std::make_tuple("background"s, &layout.backgroundContainer, expectedData.background),
-            std::make_tuple("content"s, &layout.contentContainer, expectedData.content),
+            std::make_tuple("item"s, &layout->itemContainer, expectedData.item),
+            std::make_tuple("background"s, &layout->backgroundContainer, expectedData.background),
+            std::make_tuple("content"s, &layout->contentContainer, expectedData.content),
         };
         for (const auto &[containerName, container, expectedContainer] : containers) {
             if (!expectedContainer.has_value()) {
