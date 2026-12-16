@@ -349,6 +349,9 @@ int UnionStyle::pixelMetric(PixelMetric metric, const QStyleOption *option, cons
 QIcon UnionStyle::standardIcon(QStyle::StandardPixmap pixmap, const QStyleOption *option, const QWidget *widget) const
 {
     auto e = element(widget, option);
+    if (!e) {
+        e = fallbackElement<QStyle::StandardPixmap>(this, pixmap);
+    }
     if (e) {
         e->update(option);
         if (auto p = e->standardPixmap(option, pixmap); p) {
