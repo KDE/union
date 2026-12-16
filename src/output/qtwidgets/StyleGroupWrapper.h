@@ -42,7 +42,6 @@ public:
     QMarginsF borderSize() const;
     qreal averageBorderSize() const;
 
-    QSizeF iconSize() const;
 
     QMarginsF margins() const;
 

@@ -148,13 +148,6 @@ qreal StyleGroupWrapper::averageBorderSize() const
     return (b.left() + b.right() + b.top() + b.bottom()) / 4;
 }
 
-QSizeF StyleGroupWrapper::iconSize() const
-{
-    auto width = safePropertyLookup(m_properties, 0.0, &StylePropertyGroup::icon, &IconPropertyGroup::width);
-    auto height = safePropertyLookup(m_properties, 0.0, &StylePropertyGroup::icon, &IconPropertyGroup::height);
-    return QSizeF(width, height);
-}
-
 int StyleGroupWrapper::textFlags(Qt::LayoutDirection direction) const
 {
     int textFlags = 0;
