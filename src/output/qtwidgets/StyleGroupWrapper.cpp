@@ -152,11 +152,11 @@ QSizeF StyleGroupWrapper::iconSize() const
 
 int StyleGroupWrapper::textFlags(Qt::LayoutDirection direction) const
 {
-    int textFlags = Qt::AlignVCenter;
-    auto horizontalAlignment = toQtHorizontalAlignment(
-        m_properties->safePropertyLookup(Alignment::Start, &StylePropertyGroup::layout, &LayoutPropertyGroup::alignment, &AlignmentPropertyGroup::horizontal));
-    auto verticalAlignment = toQtVerticalAlignment(
-        m_properties->safePropertyLookup(Alignment::Center, &StylePropertyGroup::layout, &LayoutPropertyGroup::alignment, &AlignmentPropertyGroup::vertical));
+    int textFlags = 0;
+    Qt::Alignment horizontalAlignment =
+        Qt::AlignmentFlag(m_properties->safePropertyLookup(HorizontalTextAlignment::Start, &StylePropertyGroup::text, &TextPropertyGroup::horizontalAlignment));
+    Qt::Alignment verticalAlignment =
+        Qt::AlignmentFlag(m_properties->safePropertyLookup(VerticalTextAlignment::Middle, &StylePropertyGroup::text, &TextPropertyGroup::verticalAlignment));
 
     horizontalAlignment = UnionStyle::visualAlignment(direction, horizontalAlignment);
     verticalAlignment = UnionStyle::visualAlignment(direction, verticalAlignment);

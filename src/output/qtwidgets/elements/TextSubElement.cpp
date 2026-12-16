@@ -52,7 +52,13 @@ bool TextSubElement::draw(const QStyleOption *option, QPainter *painter, [[maybe
         return true;
     }
 
-    int textFlags = Qt::AlignLeading | Qt::AlignVCenter;
+    int textFlags = 0;
+    auto horizontalAlign =
+        safePropertyLookup(properties(), Union::Properties::HorizontalTextAlignment::Start, &StylePropertyGroup::text, &TextPropertyGroup::horizontalAlignment);
+    textFlags |= int(horizontalAlign);
+    auto verticalAlign =
+        safePropertyLookup(properties(), Union::Properties::VerticalTextAlignment::Middle, &StylePropertyGroup::text, &TextPropertyGroup::verticalAlignment);
+    textFlags |= int(verticalAlign);
     auto font = safePropertyLookup(properties(), painter->font(), &StylePropertyGroup::text, &TextPropertyGroup::font, &FontPropertyGroup::toQFont);
     textFlags = propertyWrapper().textFlags(m_direction);
     if (isFlagSet(AbstractElementFlag::DrawMnemonics)) {
