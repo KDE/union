@@ -178,8 +178,25 @@ void UnionStyle::drawPrimitive(QStyle::PrimitiveElement primitive, const QStyleO
         }
     }
 
-    // Handle some items that are just duplicates of the above, or need fallback
+    QIcon icon;
+    // These primitives are just drawing icons inside a rectangle,
+    // so always draw them.
     switch (primitive) {
+    case QStyle::PE_IndicatorArrowDown:
+        icon = standardIcon(SP_ArrowDown, option, widget);
+        break;
+    case QStyle::PE_IndicatorArrowLeft:
+        icon = standardIcon(SP_ArrowLeft, option, widget);
+        break;
+    case QStyle::PE_IndicatorArrowRight:
+        icon = standardIcon(SP_ArrowRight, option, widget);
+        break;
+    case QStyle::PE_IndicatorArrowUp:
+        icon = standardIcon(SP_ArrowUp, option, widget);
+        break;
+    case QStyle::PE_IndicatorColumnViewArrow:
+        icon = standardIcon(SP_ArrowForward, option, widget);
+        break;
     case QStyle::PE_IndicatorMenuCheckMark:
     case QStyle::PE_IndicatorItemViewItemCheck:
         drawPrimitive(PE_IndicatorCheckBox, option, painter, widget);
@@ -192,9 +209,6 @@ void UnionStyle::drawPrimitive(QStyle::PrimitiveElement primitive, const QStyleO
             drawPrimitive(PE_IndicatorArrowDown, option, painter, widget);
         }
         return;
-    case QStyle::PE_IndicatorColumnViewArrow:
-        drawPrimitive(PE_IndicatorArrowRight, option, painter, widget);
-        return;
     default:
         break;
         // Unhandled:
@@ -205,6 +219,18 @@ void UnionStyle::drawPrimitive(QStyle::PrimitiveElement primitive, const QStyleO
         // QStyle::PE_IndicatorDockWidgetResizeHandle
         // QStyle::PE_CustomBase
     }
+    // Draw a plain icon
+    if (!icon.isNull() && option) {
+        const qreal dpr = painter->device() ? painter->device()->devicePixelRatioF() : qApp->devicePixelRatio();
+        auto iconSize = option->rect.size();
+        auto enabled = option->state.testFlag(QStyle::State_Enabled);
+        const QPixmap pixmap = icon.pixmap(iconSize, dpr, enabled ? QIcon::Normal : QIcon::Disabled);
+        painter->save();
+        drawItemPixmap(painter, option->rect, Qt::AlignCenter, pixmap);
+        painter->restore();
+        return;
+    }
+
     QCommonStyle::drawPrimitive(primitive, option, painter, widget);
 }
 
