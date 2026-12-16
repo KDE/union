@@ -28,6 +28,7 @@ public:
     QSizeF size() const;
     qreal width() const;
     qreal height() const;
+    qreal maximumDimension() const;
 
     QMarginsF padding() const;
     qreal averagePadding() const;

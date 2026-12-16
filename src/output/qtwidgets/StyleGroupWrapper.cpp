@@ -87,6 +87,11 @@ qreal StyleGroupWrapper::height() const
     return safePropertyLookup(m_properties, 0.0, &StylePropertyGroup::layout, &LayoutPropertyGroup::height);
 }
 
+qreal StyleGroupWrapper::maximumDimension() const
+{
+    return std::max(width(), height());
+}
+
 QMarginsF StyleGroupWrapper::padding() const
 {
     return safePropertyLookup(m_properties, QMarginsF{}, &StylePropertyGroup::layout, &LayoutPropertyGroup::padding, &SizePropertyGroup::toMargins);
