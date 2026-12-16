@@ -52,9 +52,26 @@ void SpinBoxElement::update(const QStyleOption *option)
             m_increaseIcon = emplaceChildElement<IndicatorSubElement>(style(), widget(), SubElementNames::Increase);
             m_increaseIcon->setIcon(style()->unionIcon(properties(), m_usesArrows ? u"arrow-up-symbolic"_s : u"spinbox-increase"_s));
         }
+
         if (!m_decreaseIcon) {
             m_decreaseIcon = emplaceChildElement<IndicatorSubElement>(style(), widget(), SubElementNames::Decrease);
             m_decreaseIcon->setIcon(style()->unionIcon(properties(), m_usesArrows ? u"arrow-down-symbolic"_s : u"spinbox-decrease"_s));
+        }
+
+        if (m_increaseIcon->element()) {
+            auto disabled = !spinboxOpt->stepEnabled.testFlag(QAbstractSpinBox::StepUpEnabled);
+            m_increaseIcon->element()->setState(Union::Element::State::Disabled, disabled);
+            auto hovered = spinboxOpt->activeSubControls.testFlag(QStyle::SC_SpinBoxUp);
+            m_increaseIcon->element()->setState(Union::Element::State::Hovered, hovered && !disabled);
+            m_increaseIcon->update(option);
+        }
+
+        if (m_decreaseIcon->element()) {
+            auto disabled = !spinboxOpt->stepEnabled.testFlag(QAbstractSpinBox::StepDownEnabled);
+            m_decreaseIcon->element()->setState(Union::Element::State::Disabled, disabled);
+            auto hovered = spinboxOpt->activeSubControls.testFlag(QStyle::SC_SpinBoxDown);
+            m_decreaseIcon->element()->setState(Union::Element::State::Hovered, hovered && !disabled);
+            m_decreaseIcon->update(option);
         }
     }
     AbstractElement::update(option);
