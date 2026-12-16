@@ -151,8 +151,13 @@ std::optional<QRectF> SpinBoxElement::subControlRect([[maybe_unused]] const QSty
         }
     case QStyle::SC_SpinBoxFrame:
         return rect();
-    case QStyle::SC_SpinBoxEditField:
-        return rect();
+    case QStyle::SC_SpinBoxEditField: {
+        auto r = rect();
+        if (m_hasButtons) {
+            r.setWidth(r.width() - std::max(m_increaseIcon->rect().width(), m_decreaseIcon->rect().width()));
+        }
+        return r;
+    }
     default:
         return std::nullopt;
     }
