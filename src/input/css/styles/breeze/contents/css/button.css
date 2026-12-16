@@ -90,7 +90,7 @@ toolbar extension
     {
         border-color: var(--button-active-border-highlight-color);
 
-        &.with-menu-button > indicator {
+        &.with-menu-button::part(indicator) {
             border-color: var(--button-active-border-highlight-color);
         }
     }
@@ -252,17 +252,17 @@ roundbutton.flat
     }
 
     &.with-menu-button {
-        & > indicator {
+        &::part(indicator) {
             border-left: none;
         }
 
-        &:hovered > indicator {
+        &:hovered::part(indicator) {
             border-left: var(--button-border-highlight);
         }
     }
 
     &.menu-open {
-        & > indicator {
+        &::part(indicator) {
             border-left: var(--button-border-highlight);
         }
     }

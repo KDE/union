@@ -68,6 +68,12 @@ progressbar
         height: 200px;
     }
 
+    &::part(text) {
+        layout-alignment: content fill center 0;
+        text-align: end;
+        color: var(--window-text-color);
+    }
+
     &::part(filled) {
         layout-alignment-container: background;
         width: 50px;
@@ -133,19 +139,10 @@ dial
         }
     }
 
-    & > tickarea {
-        background-color: rgba(255, 0, 255, 0.25);
-    }
-
     &.horizontal
     {
         width: 200px;
         height: 6px;
-        border-radius: 20px;
-
-        & > filled {
-            border-radius: 20px;
-        }
 
         &::part(tick-mark) {
             width: var(--bar-tickmark-thickness);

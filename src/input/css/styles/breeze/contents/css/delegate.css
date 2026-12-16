@@ -19,7 +19,8 @@ itemdelegate,
 checkdelegate,
 radiodelegate,
 switchdelegate,
-swipedelegate
+swipedelegate,
+itemviewitem
 {
     padding: var(--delegate-total-padding);
     inset: var(--delegate-spacing);
@@ -184,8 +185,6 @@ swipedelegate
  * we do not allow layouting inside it. */
 itemviewitem {
     inset: 2px;
-    text-wrap-mode: no-wrap;
-    text-elide: right;
     padding: var(--medium-spacing);
     height: 36px; /* 32px + inset(2px + 2px) */
 
@@ -197,6 +196,11 @@ itemviewitem {
     &::part(checkbox) {
         width: var(--small-element-size);
         height: var(--small-element-size);
+    }
+
+    &::part(text) {
+        text-wrap-mode: no-wrap;
+        text-elide: right;
     }
 
     &[position="invalid"] {
@@ -251,7 +255,7 @@ itemviewitem {
         }
     }
 
-    & > branch {
+    &::part(branch) {
         width: var(--medium-element-size);
         height: var(--icon-size-small);
         color: var(--view-text-color);
@@ -259,12 +263,12 @@ itemviewitem {
         layout-alignment: item start center -1;
     }
 
-    &.expanded > branch {
+    &.expanded::part(branch) {
         icon-name: "arrow-down-symbolic"
     }
 
     &:disabled {
-        & > branch {
+        &::part(branch) {
             color: var(--view-disabled-text-color);
         }
     }

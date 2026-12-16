@@ -342,29 +342,36 @@ groupbox {
 dockwidget {
     width: var(--small-element-size);
     height: var(--small-element-size);
+    padding: var(--small-spacing);
     color: var(--header-text-color);
     background-color: var(--header-background-color);
     box-shadow: 0px 2px var(--popup-shadow-size) 0px rgba(0, 0, 0, 0.2);
-    icon-alignment: content center center 0;
-    text-alignment: content center center 1;
-    padding: var(--small-spacing);
+
     &:visual-focus,
     &:active-focus {
         border: 1px solid var(--highlight-color);
     }
 
-    floatbutton,
-    closebutton {
+    &::part(icon) {
+        layout-alignment: content center center 0;
+    }
+
+    &::part(text) {
+        layout-alignment: content center center 1;
+    }
+
+    &::part(float),
+    &::part(close) {
         width: var(--small-element-size);
         height: var(--small-element-size);
     }
 
-    floatbutton {
+    &::part(float) {
         layout-alignment: content start center 0;
         icon-name: "window-restore";
     }
 
-    closebutton {
+    &::part(close) {
         layout-alignment: content end center 0;
         icon-name: "window-close-symbolic";
     }
@@ -394,60 +401,62 @@ titlebar {
     height: var(--small-element-size);
     color: var(--header-text-color);
     background-color: var(--header-background-color);
-    icon-alignment: content center fill 0;
-    text-alignment: content center fill 1;
-    icon-size: var(--icon-size-small);
 
-    systemmenu,
-    minimizebutton,
-    maximizebutton,
-    closebutton,
-    normalbutton,
-    shadebutton,
-    helpbutton {
+    &::part(icon) {
+        width: var(--icon-size-small);
+        height: var(--icon-size-small);
+        layout-alignment: content center fill 0;
+    }
+
+    &::part(text) {
+        layout-alignment: content center fill 1;
+    }
+
+    &::part(systemmenu),
+    &::part(minimize),
+    &::part(maximize),
+    &::part(close),
+    &::part(restore),
+    &::part(shade),
+    &::part(help) {
         width: var(--small-element-size);
         height: var(--small-element-size);
     }
 
-    systemmenu {
+    &::part(systemmenu) {
         layout-alignment: content start fill 0;
         icon-name: "application-menu-symbolic";
     }
-    minimizebutton {
+    &::part(minimize) {
         layout-alignment: content end fill 0;
         icon-name: "window-minimize-symbolic";
     }
-    maximizebutton {
+    &::part(maximize) {
         layout-alignment: content end fill 1;
         icon-name: "window-maximize-symbolic";
     }
-    closebutton {
+    &::part(close) {
         layout-alignment: content end fill 2;
         icon-name: "window-close-symbolic";
     }
-    shadebutton {
+    &::part(shade) {
         layout-alignment: content start fill 2;
         icon-name: "window-shade-symbolic";
     }
-    helpbutton {
+    &::part(help) {
         layout-alignment: content start fill -1;
         icon-name: "help-contextual-symbolic";
     }
-
-    normalbutton {
+    &::part(restore) {
         layout-alignment: content start fill 1;
+        icon-name: "window-restore-symbolic";
     }
 
-    &.maximized {
-        maximizebutton {
-            icon-name: "window-restore-symbolic";
-        }
+    &.maximized::part(maximizebutton) {
+        icon-name: "window-restore-symbolic";
     }
 
-    &.minimized {
-        minimizebutton {
-            icon-name: "empty";
-        }
+    &.minimized::part(minimize) {
+        icon-name: "empty";
     }
-
 }

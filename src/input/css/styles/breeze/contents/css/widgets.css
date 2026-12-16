@@ -23,18 +23,18 @@ toolbox {
 }
 
 toolbar {
-    & > handle {
+    &::part(handle) {
         border: 1px solid var(--window-border-color);
     }
     &.header,
     &.footer {
-        & > handle {
+        &::part(handle) {
             border-top: none;
             border-bottom: none;
             height: var(--medium-element-size);
             width: 4px;
         }
-        & > separator {
+        &::part(separator) {
             width: 1px;
             height: var(--medium-element-size);
             inset-top: 4px;
@@ -43,13 +43,13 @@ toolbar {
     }
     &.left,
     &.right {
-        & > handle {
+        &::part(handle) {
             border-left: none;
             border-right: none;
             height: var(--small-element-size);
             width: 4px;
         }
-        & > separator {
+        &::part(separator) {
             height: 1px;
             width: var(--medium-element-size);
             inset-left: 4px;
@@ -57,54 +57,3 @@ toolbar {
         }
     }
 }
-
-/* Primitive Elements */
-
-indicatorarrowup {
-    icon-name: "arrow-up-symbolic";
-    color: var(--window-text-color);
-}
-
-indicatorarrowdown {
-    icon-name: "arrow-down-symbolic";
-    color: var(--window-text-color);
-}
-
-indicatorarrowleft {
-    icon-name: "arrow-left-symbolic";
-    color: var(--window-text-color);
-}
-
-indicatorarrowright {
-    icon-name: "arrow-right-symbolic";
-    color: var(--window-text-color);
-}
-
-indicatorbuttondropdown {
-    icon-name: "arrow-down-symbolic";
-    color: var(--window-text-color);
-}
-
-/* Pixel Metrics. Anything named "size" only uses Width property */
-
-smalliconsize {
-    width: var(--icon-size-small);
-}
-
-listviewiconsize {
-    width: var(--icon-size-smallmedium);
-}
-
-iconviewiconsize {
-    width: var(--icon-size-medium);
-}
-
-largeiconsize,
-messageboxiconsize {
-    width: var(--icon-size-large);
-}
-
-textcursorwidth {
-    width: 1px;
-}
-

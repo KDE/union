@@ -141,7 +141,6 @@ menuseparator {
 
     &.with-title {
         height: var(--large-element-size);
-        text-alignment: content start center 0;
         layout-alignment-horizontal: end;
         background-color: transparent;
         padding: var(--small-spacing);
@@ -153,6 +152,10 @@ menuseparator {
 
         color: mix(var(--window-background-color), var(--window-text-color), 0.5);
         border-bottom: 1px solid var(--window-border-color);
+
+        &::part(text) {
+            layout-alignment: content start center 0;
+        }
 
         &:disabled {
             color: mix(var(--window-background-color), var(--window-disabled-text-color), 0.5);
