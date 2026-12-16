@@ -53,10 +53,5 @@ int textFlagsFromProperties(const Union::StylePropertyGroupPtr &properties);
  */
 QRectF centerRect(const QRectF &rect, qreal width, qreal height);
 
-/*!
- * \brief Tries to match styleOption type to a potential element.
- * Used when widget is null.
- */
-QString styleOptionToElementName(const QStyleOption *option);
 }
 }
