@@ -27,6 +27,10 @@ static TypeMapping::Registration toolBarRegistration{[] {
                                          QStyle::PM_ToolBarItemSpacing,
                                          QStyle::PM_ToolBarItemMargin,
                                          QStyle::PM_ToolBarIconSize>();
+    TypeMapping::registerFallbackElement<ToolBarElement,
+                                         QStyle::StandardPixmap,
+                                         QStyle::SP_ToolBarHorizontalExtensionButton,
+                                         QStyle::SP_ToolBarVerticalExtensionButton>();
 }};
 
 ToolBarElement::ToolBarElement(const UnionStyle *style, QWidget *widget)
@@ -100,7 +104,7 @@ bool ToolBarElement::draw(const QStyleOption *option, QPainter *painter, DrawVar
         }
     }, what);
     return handled;
-    /* clang-format off */
+    /* clang-format on */
 }
 
 std::optional<QRectF> Union::Widgets::ToolBarElement::subElementRect([[maybe_unused]] const QStyleOption *option, QStyle::SubElement subElement) const
@@ -139,9 +143,24 @@ std::optional<qreal> ToolBarElement::pixelMetric(const QStyleOption *option, QSt
     return std::nullopt;
 }
 
+std::optional<QIcon> ToolBarElement::standardPixmap([[maybe_unused]] const QStyleOption *option, QStyle::StandardPixmap pixmap) const
+{
+    if (m_extension) {
+        switch (pixmap) {
+        case QStyle::SP_ToolBarHorizontalExtensionButton:
+            return style()->unionIcon(m_extension->properties(), u"arrow-right"_s);
+        case QStyle::SP_ToolBarVerticalExtensionButton:
+            return style()->unionIcon(m_extension->properties(), u"arrow-left"_s);
+        default:
+            break;
+        }
+    }
+    return std::nullopt;
+}
+
 qreal ToolBarElement::extent(const QStyleOption *option, std::shared_ptr<IndicatorSubElement> subElement) const
 {
-    if (!subElement){
+    if (!subElement) {
         return 0;
     }
     if (auto toolBarOption = qstyleoption_cast<const QStyleOptionToolBar *>(option)) {
