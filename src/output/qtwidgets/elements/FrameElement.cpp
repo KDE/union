@@ -135,7 +135,6 @@ bool FrameElement::draw([[maybe_unused]] const QStyleOption *option, QPainter *p
             case QStyle::PE_Frame:
             case QStyle::PE_FrameStatusBarItem:
             case QStyle::PE_FrameDefaultButton:
-            case QStyle::PE_FrameFocusRect:
             case QStyle::PE_FrameGroupBox:
             case QStyle::PE_FrameLineEdit:
             case QStyle::PE_FrameMenu:
@@ -156,6 +155,10 @@ bool FrameElement::draw([[maybe_unused]] const QStyleOption *option, QPainter *p
                 drawBackground(painter);
                 handled = true;
                 break;
+            case QStyle::PE_FrameFocusRect:
+                // We dont want to draw this item when handling Frame elements,
+                // as it adds glitchy looking frames around ItemViewItems.
+                handled = true;
             default:
                 break;
             }
