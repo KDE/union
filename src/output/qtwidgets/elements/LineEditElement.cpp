@@ -22,7 +22,7 @@ static TypeMapping::Registration lineEditRegistration{[] {
 }};
 
 LineEditElement::LineEditElement(const UnionStyle *style, QWidget *widget)
-    : AbstractElement(style, widget)
+    : FrameElement(style, widget)
 {
 }
 
@@ -69,7 +69,7 @@ void LineEditElement::update(const QStyleOption *option)
     AbstractElement::update(option);
 }
 
-bool LineEditElement::draw([[maybe_unused]] const QStyleOption *option, QPainter *painter, DrawVariant what) const
+bool LineEditElement::draw(const QStyleOption *option, QPainter *painter, DrawVariant what) const
 {
     // For spinboxes and comboboxes, we do not want to draw this element
     // TODO: maybe this should be handleable by the CSS
@@ -91,7 +91,7 @@ bool LineEditElement::draw([[maybe_unused]] const QStyleOption *option, QPainter
         }
     }
 
-    return false;
+    return FrameElement::draw(option, painter, what);
 }
 
 void LineEditElement::drawBackground(QPainter *painter, UnionPainter::Parts parts) const
@@ -112,11 +112,10 @@ void LineEditElement::drawBackground(QPainter *painter, UnionPainter::Parts part
     unionPainter.draw();
 }
 
-std::optional<QSizeF>
-LineEditElement::contentsSize([[maybe_unused]] const QStyleOption *option, QSizeF contentsSizeFromStyle, QStyle::ContentsType contentsType) const
+std::optional<QSizeF> LineEditElement::contentsSize(const QStyleOption *option, QSizeF contentsSizeFromStyle, QStyle::ContentsType contentsType) const
 {
     if (contentsType != QStyle::CT_LineEdit) {
-        return std::nullopt;
+        return FrameElement::contentsSize(option, contentsSizeFromStyle, contentsType);
     }
 
     // LineEdit wants much more simplified size in Widgets, we ignore the width/height set in CSS.
@@ -124,16 +123,16 @@ LineEditElement::contentsSize([[maybe_unused]] const QStyleOption *option, QSize
     return contentsSizeFromStyle.grownBy(padding);
 }
 
-std::optional<QRectF> LineEditElement::subElementRect([[maybe_unused]] const QStyleOption *option, QStyle::SubElement element) const
+std::optional<QRectF> LineEditElement::subElementRect(const QStyleOption *option, QStyle::SubElement element) const
 {
     if (element == QStyle::SE_LineEditContents) {
         auto r = propertyWrapper().backgroundRectangle(rect());
         return UnionStyle::visualRect(direction(), rect(), r.marginsRemoved(propertyWrapper().padding()));
     }
-    return std::nullopt;
+    return FrameElement::subElementRect(option, element);
 }
 
-std::optional<qreal> LineEditElement::pixelMetric([[maybe_unused]] const QStyleOption *option, QStyle::PixelMetric pixelMetric) const
+std::optional<qreal> LineEditElement::pixelMetric(const QStyleOption *option, QStyle::PixelMetric pixelMetric) const
 {
     switch (pixelMetric) {
     case QStyle::PM_DefaultFrameWidth:
@@ -151,5 +150,5 @@ std::optional<qreal> LineEditElement::pixelMetric([[maybe_unused]] const QStyleO
     default:
         break;
     }
-    return std::nullopt;
+    return FrameElement::pixelMetric(option, pixelMetric);
 }

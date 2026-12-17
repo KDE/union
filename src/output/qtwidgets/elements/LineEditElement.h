@@ -3,7 +3,7 @@
 
 #pragma once
 
-#include "AbstractElement.h"
+#include "FrameElement.h"
 
 namespace Union
 {
@@ -11,7 +11,7 @@ namespace Widgets
 {
 class IconSubElement;
 
-class LineEditElement : public AbstractElement
+class LineEditElement : public FrameElement
 {
     Q_OBJECT
 
