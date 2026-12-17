@@ -24,6 +24,11 @@ Union::StylePropertyGroupPtr StyleGroupWrapper::properties() const
     return m_properties;
 }
 
+bool StyleGroupWrapper::isVisible() const
+{
+    return safePropertyLookup(m_properties, true, &StylePropertyGroup::display, &DisplayPropertyGroup::visible);
+}
+
 QSizeF StyleGroupWrapper::adjustSize(QSizeF contentsSize, bool includesAveragePadding) const
 {
     if (!m_properties) {

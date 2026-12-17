@@ -33,6 +33,30 @@ QWidget *AbstractElement::widget() const
     return m_widget;
 }
 
+bool AbstractElement::isVisible() const
+{
+    if (m_explicitVisible) {
+        return m_explicitVisible.value();
+    }
+
+    return propertyWrapper().isVisible();
+}
+
+bool AbstractElement::hasExplicitVisibility() const
+{
+    return m_explicitVisible.has_value();
+}
+
+void AbstractElement::setVisible(bool visible)
+{
+    m_explicitVisible = visible;
+}
+
+void AbstractElement::resetVisible()
+{
+    m_explicitVisible = std::nullopt;
+}
+
 AbstractElement::AbstractElementFlags AbstractElement::flags() const
 {
     return m_flags;
@@ -327,6 +351,10 @@ void AbstractElement::setParentElement(const AbstractElement::Ptr &newParentElem
 
 void AbstractElement::drawBackground(QPainter *painter, UnionPainter::Parts parts) const
 {
+    if (!isVisible()) {
+        return;
+    }
+
     UnionPainter unionPainter(painter, m_elementProperties.properties());
     unionPainter.setParts(parts);
     unionPainter.setRect(m_rect);

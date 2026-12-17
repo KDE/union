@@ -42,6 +42,11 @@ public:
     const UnionStyle *style() const;
     QWidget *widget() const;
 
+    bool isVisible() const;
+    bool hasExplicitVisibility() const;
+    void setVisible(bool visible);
+    void resetVisible();
+
     AbstractElementFlags flags() const;
     void setFlags(AbstractElementFlags newFlags);
     void setFlag(AbstractElementFlag flag, bool apply = true);
@@ -161,6 +166,10 @@ protected:
     void drawChildren(const QStyleOption *option, QPainter *painter, DrawVariant what = std::nullopt) const
     {
         for (const auto &child : std::as_const(m_childElements)) {
+            if (!child->isVisible()) {
+                continue;
+            }
+
             if constexpr (std::is_same_v<FilterType, void>) {
                 child->draw(option, painter, what);
             } else if (qobject_cast<FilterType *>(child.get())) {
@@ -192,6 +201,7 @@ private:
     Qt::LayoutDirection m_direction = Qt::LayoutDirectionAuto;
     bool m_changed = true;
     bool m_layoutDirty = true;
+    std::optional<bool> m_explicitVisible = std::nullopt;
 };
 
 // Helper type for std::visit()

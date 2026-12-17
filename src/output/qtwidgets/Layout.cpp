@@ -111,6 +111,10 @@ QList<Union::Layouter::LayoutItem> WidgetsLayouter::createItems(AbstractElement 
     // Prepare all subelements
     const auto subElements = parent->childElements();
     for (const auto &subElement : subElements) {
+        if (!subElement->isVisible()) {
+            continue;
+        }
+
         // NOTE: Currently text and icon are part of the main element, but eventually
         // will be moved as their own elements<
         const auto properties = subElement->properties();

@@ -19,6 +19,8 @@ public:
 
     StylePropertyGroupPtr properties() const;
 
+    bool isVisible() const;
+
     QSizeF adjustSize(QSizeF contentsSize, bool includesAveragePadding) const;
 
     QRectF backgroundRectangle(const QRectF &input);
