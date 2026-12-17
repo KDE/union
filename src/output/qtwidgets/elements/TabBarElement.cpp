@@ -279,13 +279,14 @@ std::shared_ptr<TabElement> TabBarElement::findTabElement(const QStyleOption *op
         return m_tabCloseButtons.value(buttonWidget);
     }
 
-    auto tabBar = qobject_cast<QTabBar *>(widget());
-    for (int i = 0; i < tabBar->count(); ++i) {
-        if (tabBar->tabButton(i, QTabBar::RightSide) == buttonWidget) {
-            auto tabElement = m_tabElements.value(i);
-            if (tabElement) {
-                m_tabCloseButtons.insert(buttonWidget, tabElement);
-                return tabElement;
+    if (auto tabBar = qobject_cast<QTabBar *>(widget())) {
+        for (int i = 0; i < tabBar->count(); ++i) {
+            if (tabBar->tabButton(i, QTabBar::RightSide) == buttonWidget) {
+                auto tabElement = m_tabElements.value(i);
+                if (tabElement) {
+                    m_tabCloseButtons.insert(buttonWidget, tabElement);
+                    return tabElement;
+                }
             }
         }
     }
