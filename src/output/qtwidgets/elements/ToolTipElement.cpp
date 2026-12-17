@@ -18,7 +18,7 @@ static TypeMapping::Registration toolTipRegistration{[] {
 }};
 
 ToolTipElement::ToolTipElement(const UnionStyle *style, QWidget *widget)
-    : AbstractElement(style, widget)
+    : FrameElement(style, widget)
 {
     if (widget) {
         widget->setAttribute(Qt::WA_TranslucentBackground);
@@ -38,7 +38,7 @@ void ToolTipElement::update(const QStyleOption *option)
     AbstractElement::update(option);
 }
 
-bool ToolTipElement::draw([[maybe_unused]] const QStyleOption *option, QPainter *painter, DrawVariant what) const
+bool ToolTipElement::draw(const QStyleOption *option, QPainter *painter, DrawVariant what) const
 {
     if (std::holds_alternative<QStyle::PrimitiveElement>(what)) {
         if (std::get<QStyle::PrimitiveElement>(what) == QStyle::PE_PanelTipLabel) {
@@ -47,10 +47,10 @@ bool ToolTipElement::draw([[maybe_unused]] const QStyleOption *option, QPainter 
         }
     }
 
-    return false;
+    return FrameElement::draw(option, painter, what);
 }
 
-std::optional<QRectF> Union::Widgets::ToolTipElement::subElementRect([[maybe_unused]] const QStyleOption *option, QStyle::SubElement element) const
+std::optional<QRectF> Union::Widgets::ToolTipElement::subElementRect(const QStyleOption *option, QStyle::SubElement element) const
 {
     switch (element) {
     case QStyle::SE_ShapedFrameContents:
@@ -61,10 +61,10 @@ std::optional<QRectF> Union::Widgets::ToolTipElement::subElementRect([[maybe_unu
         break;
     }
 
-    return std::nullopt;
+    return FrameElement::subElementRect(option, element);
 }
 
-std::optional<qreal> ToolTipElement::pixelMetric([[maybe_unused]] const QStyleOption *option, QStyle::PixelMetric pixelMetric) const
+std::optional<qreal> ToolTipElement::pixelMetric(const QStyleOption *option, QStyle::PixelMetric pixelMetric) const
 {
     switch (pixelMetric) {
     case QStyle::PM_ToolTipLabelFrameWidth:
@@ -72,5 +72,5 @@ std::optional<qreal> ToolTipElement::pixelMetric([[maybe_unused]] const QStyleOp
     default:
         break;
     }
-    return std::nullopt;
+    return FrameElement::pixelMetric(option, pixelMetric);
 }

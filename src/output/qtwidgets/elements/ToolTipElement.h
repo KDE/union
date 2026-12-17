@@ -3,14 +3,14 @@
 
 #pragma once
 
-#include "AbstractElement.h"
+#include "FrameElement.h"
 
 namespace Union
 {
 namespace Widgets
 {
 
-class ToolTipElement : public AbstractElement
+class ToolTipElement : public FrameElement
 {
     Q_OBJECT
 
