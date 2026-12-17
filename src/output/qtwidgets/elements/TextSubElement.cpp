@@ -61,7 +61,7 @@ bool TextSubElement::draw(const QStyleOption *option, QPainter *painter, [[maybe
     auto verticalAlign =
         safePropertyLookup(properties(), Union::Properties::VerticalTextAlignment::Middle, &StylePropertyGroup::text, &TextPropertyGroup::verticalAlignment);
     textFlags |= int(verticalAlign);
-
+    auto text = m_text;
     auto font = safePropertyLookup(properties(), painter->font(), &StylePropertyGroup::text, &TextPropertyGroup::font, &FontPropertyGroup::toQFont);
     textFlags = propertyWrapper().textFlags(m_direction);
     if (isFlagSet(AbstractElementFlag::DrawMnemonics)) {
@@ -71,10 +71,13 @@ bool TextSubElement::draw(const QStyleOption *option, QPainter *painter, [[maybe
     // Ensure we always make room to draw the text
     auto r = rect();
     if (option) {
-        auto textSize = option->fontMetrics.size(textFlags, m_text);
+        const auto textSize = option->fontMetrics.size(textFlags, text);
+        const auto elide = safePropertyLookup(properties(), TextElide::None, &StylePropertyGroup::text, &TextPropertyGroup::elide);
+        const auto hasMnemonic = isFlagSet(AbstractElementFlag::DrawMnemonics) ? Qt::TextShowMnemonic : 0;
         if (textSize.height() > rect().height()) {
             r = centerRect(rect(), rect().width(), textSize.height());
         }
+        text = option->fontMetrics.elidedText(text, toQtElideMode(elide), r.width(), hasMnemonic);
     }
 
     auto color =
@@ -90,7 +93,7 @@ bool TextSubElement::draw(const QStyleOption *option, QPainter *painter, [[maybe
     painter->setFont(font);
     // We handle disabled/enabled colors for text in CSS, we don't want the
     // drawing to do anything with it.
-    style()->drawItemText(painter, r.toRect(), textFlags, QPalette{}, true, m_text);
+    style()->drawItemText(painter, r.toRect(), textFlags, QPalette{}, true, text);
     painter->restore();
 
     return true;
