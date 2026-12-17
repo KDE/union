@@ -160,13 +160,12 @@ int StyleGroupWrapper::textFlags(Qt::LayoutDirection direction) const
     verticalAlignment = UnionStyle::visualAlignment(direction, verticalAlignment);
 
     const auto textAlign = horizontalAlignment | verticalAlignment;
-    auto textWrap =
-        toQtWrapMode(m_properties->safePropertyLookup(Union::Properties::TextWrapMode::NoWrap, &StylePropertyGroup::text, &TextPropertyGroup::wrapMode));
+    auto textWrapMode = toQtWrapMode(textWrap());
     textFlags |= textAlign;
     // Do not add wrap flags if we get DontClip
     // This could be done better
-    if (textWrap != Qt::TextDontClip) {
-        textFlags |= textWrap;
+    if (textWrapMode != Qt::TextDontClip) {
+        textFlags |= textWrapMode;
     }
     return textFlags;
 }
@@ -177,10 +176,12 @@ QMarginsF StyleGroupWrapper::margins() const
     return margins;
 }
 
-// QRectF StyleGroupWrapper::visualRect(const QRectF &rect) const
-// {
-//     if (m_style && m_styleOption) {
-//         return m_style->visualRect(m_styleOption->direction, m_styleOption->rect, rect);
-//     }
-//     return rect;
-// }
+Union::Properties::TextElide StyleGroupWrapper::textElide() const
+{
+    return safePropertyLookup(m_properties, TextElide::None, &StylePropertyGroup::text, &TextPropertyGroup::elide);
+}
+
+Union::Properties::TextWrapMode StyleGroupWrapper::textWrap() const
+{
+    return safePropertyLookup(m_properties, TextWrapMode::NoWrap, &StylePropertyGroup::text, &TextPropertyGroup::wrapMode);
+}

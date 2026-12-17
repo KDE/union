@@ -46,7 +46,9 @@ public:
     QMarginsF margins() const;
 
     int textFlags(Qt::LayoutDirection direction) const;
-    // QString elidedText(const QString &text, const QRectF &textRect, ) const;
+
+    Union::Properties::TextElide textElide() const;
+    Union::Properties::TextWrapMode textWrap() const;
 
     /*!
      * \brief Helper method for returning visualRect from style(),
