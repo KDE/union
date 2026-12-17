@@ -53,11 +53,11 @@ void IconSubElement::update(const QStyleOption *option)
     auto e = ensureElement();
     e->setSubElement(m_subElement);
 
-    auto unionColor = safePropertyLookup(properties(), Union::Color{}, &StylePropertyGroup::display, &DisplayPropertyGroup::color);
-    m_color = unionColor.toQColor();
     if (option) {
         if (option->palette.resolveMask() > 0) {
             m_color = option->palette.text().color();
+        } else {
+            m_color = QColor{};
         }
         m_enabled = option->state.testFlag(QStyle::State_Enabled);
     }
@@ -76,6 +76,8 @@ bool IconSubElement::draw([[maybe_unused]] const QStyleOption *option, QPainter 
     if (unionIcon.isNull()) {
         unionIcon = m_icon;
     }
+
+    // TODO: Do something with m_color
 
     const qreal dpr = painter->device() ? painter->device()->devicePixelRatioF() : qApp->devicePixelRatio();
     auto iconSize = m_size.isEmpty() ? rect().size() : m_size;

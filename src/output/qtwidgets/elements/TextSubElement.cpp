@@ -38,14 +38,12 @@ void TextSubElement::update(const QStyleOption *option)
         return AbstractElement::update(option);
     }
 
-    m_enabled = option->state.testFlag(QStyle::State_Enabled);
-    auto unionColor = safePropertyLookup(properties(), Union::Color{}, &StylePropertyGroup::display, &DisplayPropertyGroup::color);
-    m_color = unionColor.toQColor();
-    if (option->palette.resolveMask() <= 0) {
-        m_color = option->palette.text().color();
-    }
-
     m_direction = option->direction;
+    if (option->palette.resolveMask() != 0) {
+        m_color = option->palette.text().color();
+    } else {
+        m_color = QColor{};
+    }
 
     AbstractElement::update(option);
 }
@@ -79,10 +77,20 @@ bool TextSubElement::draw(const QStyleOption *option, QPainter *painter, [[maybe
         }
     }
 
+    auto color =
+        m_color.isValid() ? m_color : safePropertyLookup(properties(), Union::Color{}, &StylePropertyGroup::display, &DisplayPropertyGroup::color).toQColor();
+    if (!color.isValid() && option) {
+        // If we don't have an explicit text color and also not a valid color
+        // from the style, fall back to using palette text color.
+        color = option->palette.text().color();
+    }
+
     painter->save();
-    painter->setPen(m_color);
+    painter->setPen(color);
     painter->setFont(font);
-    style()->drawItemText(painter, r.toRect(), textFlags, QPalette{}, m_enabled, m_text);
+    // We handle disabled/enabled colors for text in CSS, we don't want the
+    // drawing to do anything with it.
+    style()->drawItemText(painter, r.toRect(), textFlags, QPalette{}, true, m_text);
     painter->restore();
 
     return true;
