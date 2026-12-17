@@ -43,8 +43,8 @@ void ItemViewElement::update(const QStyleOption *option)
 {
     const auto viewItemOption = qstyleoption_cast<const QStyleOptionViewItem *>(option);
     m_hasCheckBox = viewItemOption ? viewItemOption->features.testFlag(QStyleOptionViewItem::HasCheckIndicator) : false;
-    m_hasIcon = viewItemOption ? !viewItemOption->icon.isNull() : false;
-    m_hasText = viewItemOption ? !viewItemOption->text.isEmpty() : false;
+    m_hasIcon = viewItemOption ? viewItemOption->features.testFlag(QStyleOptionViewItem::HasDecoration) : false;
+    m_hasText = viewItemOption ? viewItemOption->features.testFlag(QStyleOptionViewItem::HasDisplay) : false;
     m_hasChildren = viewItemOption ? viewItemOption->state.testFlag(QStyle::State_Children) : false;
     m_position = viewItemOption ? viewItemOption->decorationPosition : QStyleOptionViewItem::Left;
 
