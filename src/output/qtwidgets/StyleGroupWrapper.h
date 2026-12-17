@@ -49,12 +49,6 @@ public:
     // QString elidedText(const QString &text, const QRectF &textRect, ) const;
 
     /*!
-     * \brief Updates the outline and dropshadow for the element,
-     * if it has the graphics widget added.
-     */
-    // void updateGraphicsEffect(const QRectF &rect, const Union::StylePropertyGroupPtr &properties = nullptr) const;
-
-    /*!
      * \brief Helper method for returning visualRect from style(),
      * using styleoption direction.
      */
