@@ -57,6 +57,37 @@ void AbstractElement::resetVisible()
     m_explicitVisible = std::nullopt;
 }
 
+bool AbstractElement::isEnabled() const
+{
+    if (m_explicitEnabled) {
+        return m_explicitEnabled.value();
+    }
+
+    if (widget()) {
+        return widget()->isEnabled();
+    }
+
+    return true;
+}
+
+void AbstractElement::setEnabled(bool enabled)
+{
+    if (enabled == m_explicitEnabled) {
+        return;
+    }
+
+    m_explicitEnabled = enabled;
+    m_changed = true;
+}
+
+void AbstractElement::resetEnabled()
+{
+    if (m_explicitEnabled) {
+        m_explicitEnabled = std::nullopt;
+        m_changed = true;
+    }
+}
+
 AbstractElement::AbstractElementFlags AbstractElement::flags() const
 {
     return m_flags;
@@ -380,7 +411,6 @@ Union::Element::States AbstractElement::states(const QStyleOption *option) const
         states.setFlag(Element::State::VisualFocus, state.testFlag(QStyle::State_KeyboardFocusChange) && state.testFlag(QStyle::State_HasFocus));
         states.setFlag(Element::State::Pressed, state.testFlag(QStyle::State_Sunken));
         states.setFlag(Element::State::Checked, state.testFlag(QStyle::State_On));
-        states.setFlag(Element::State::Disabled, !state.testFlag(QStyle::State_Enabled));
 
         if (state.testFlag(QStyle::State_Raised)) {
             states.setFlag(Element::State::Pressed, false);
@@ -391,11 +421,9 @@ Union::Element::States AbstractElement::states(const QStyleOption *option) const
         }
     }
 
-    if (widget()) {
-        // Override enabled flag from styleoption as that does not seem to be
-        // reliable.
-        states.setFlag(Element::State::Disabled, !widget()->isEnabled());
-    }
+    // State_Enabled of StyleOption is unreliable, instead read the enabled
+    // state from the widget, unless explicitly set.
+    states.setFlag(Union::Element::State::Disabled, !isEnabled());
 
     return states;
 }

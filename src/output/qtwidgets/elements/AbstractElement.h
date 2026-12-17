@@ -35,7 +35,6 @@ public:
         ContentsSizeIncludesAveragePadding = 1 << 0,
         DrawMnemonics = 1 << 1,
         SubElement = 1 << 2,
-        IgnoreRectFromOption = 1 << 3,
     };
     Q_DECLARE_FLAGS(AbstractElementFlags, AbstractElementFlag)
 
@@ -46,6 +45,10 @@ public:
     bool hasExplicitVisibility() const;
     void setVisible(bool visible);
     void resetVisible();
+
+    bool isEnabled() const;
+    void setEnabled(bool enabled);
+    void resetEnabled();
 
     AbstractElementFlags flags() const;
     void setFlags(AbstractElementFlags newFlags);
@@ -202,6 +205,7 @@ private:
     bool m_changed = true;
     bool m_layoutDirty = true;
     std::optional<bool> m_explicitVisible = std::nullopt;
+    std::optional<bool> m_explicitEnabled = std::nullopt;
 };
 
 // Helper type for std::visit()
