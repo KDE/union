@@ -34,9 +34,14 @@ void MenuItemElement::update(const QStyleOption *option)
     m_hasSubMenu = menuItemOption ? (menuItemOption->menuItemType == QStyleOptionMenuItem::SubMenu) : false;
     m_hasCheckBox = menuItemOption ? (menuItemOption->checkType == QStyleOptionMenuItem::NonExclusive) : false;
     m_hasRadioButton = menuItemOption ? (menuItemOption->checkType == QStyleOptionMenuItem::Exclusive) : false;
-    m_hasText = menuItemOption ? !menuItemOption->text.isEmpty() : false;
     m_hasIcon = (menuItemOption ? menuItemOption->maxIconWidth > 0 : false) && !QApplication::testAttribute(Qt::AA_DontShowIconsInMenus);
     m_hasCheckableItems = menuItemOption ? menuItemOption->menuHasCheckableItems : false;
+
+    if (menuItemOption) {
+        setEnabled(menuItemOption->state.testFlag(QStyle::State_Enabled));
+    } else {
+        resetEnabled();
+    }
 
     // Setup type
     auto e = ensureElement();
@@ -51,7 +56,7 @@ void MenuItemElement::update(const QStyleOption *option)
     if (m_hasSubMenu) {
         hints.append(u"with-submenu"_s);
     }
-    if (m_isSeparator && m_hasText) {
+    if (m_isSeparator && !menuItemOption->text.isNull()) {
         hints.append(u"with-title"_s);
     }
     if (m_hasRadioButton) {
@@ -60,64 +65,86 @@ void MenuItemElement::update(const QStyleOption *option)
     e->setHints(hints);
 
     // Add icon
-    withFirstChild<IconSubElement>(m_hasIcon, [&](auto element) {
-        element->setIcon(menuItemOption->icon);
-        if (element->propertyWrapper().width() > menuItemOption->maxIconWidth) {
-            element->setSize(QSize(menuItemOption->maxIconWidth, menuItemOption->maxIconWidth));
-        }
-    });
-
-    // Add checkbox
-    if (m_hasCheckableItems) {
-        if (!m_indicatorElement) {
-            m_indicatorElement = emplaceChildElement<IndicatorSubElement>(style(), widget());
+    if (!m_iconElement) {
+        m_iconElement = emplaceChildElement<IconSubElement>(style(), widget());
+    }
+    if (m_hasIcon) {
+        m_iconElement->resetVisible();
+        m_iconElement->setIcon(menuItemOption->icon);
+        if (m_iconElement->propertyWrapper().width() > menuItemOption->maxIconWidth) {
+            m_iconElement->setSize(QSize(menuItemOption->maxIconWidth, menuItemOption->maxIconWidth));
         }
     } else {
-        removeChildElement(m_indicatorElement);
-        m_indicatorElement = nullptr;
+        m_iconElement->setVisible(false);
     }
+
+    // Add checkbox
+    if (!m_indicatorElement) {
+        m_indicatorElement = emplaceChildElement<IndicatorSubElement>(style(), widget());
+    }
+    m_indicatorElement->setVisible(m_hasCheckableItems);
 
     // Add submenu arrow
     if (!m_arrowElement) {
         m_arrowElement = emplaceChildElement<IndicatorSubElement>(style(), widget(), SubElementNames::Arrow);
     }
     m_arrowElement->setIcon(style()->unionIcon(properties(), u"arrow-right-symbolic"_s));
+    m_arrowElement->setVisible(m_hasSubMenu);
 
     // Add text
-    withFirstChild<TextSubElement>(m_hasText, [&](auto element) {
-        element->setText(menuItemOption->text);
-    });
+    auto text = menuItemOption ? menuItemOption->text : QString{};
+    auto shortcutText = QString{};
+    const int tabPosition(text.indexOf(QLatin1Char('\t')));
+    if (tabPosition >= 0) {
+        shortcutText = text.mid(tabPosition + 1);
+        text = text.left(tabPosition);
+    }
+
+    if (!m_textElement) {
+        m_textElement = emplaceChildElement<TextSubElement>(style(), widget());
+    }
+    m_textElement->setText(text);
+
+    if (!m_shortcutTextElement) {
+        m_shortcutTextElement = emplaceChildElement<TextSubElement>(style(), widget(), SubElementNames::Shortcut);
+    }
+    m_shortcutTextElement->setText(shortcutText);
+    m_shortcutTextElement->setVisible(!shortcutText.isEmpty());
 
     AbstractElement::update(option);
 }
 
 bool MenuItemElement::draw(const QStyleOption *option, QPainter *painter, DrawVariant what) const
 {
+    /* clang-format off */
     auto handled = false;
     std::visit(overloaded{//
-                          [](std::nullopt_t) { },
-                          [](QStyle::ComplexControl) { },
-                          [&](QStyle::ControlElement controlElement) {
-                              switch (controlElement) {
-                              case QStyle::CE_MenuItem:
-                                  drawBackground(painter);
-                                  drawChildren<IconSubElement>(option, painter, std::nullopt);
-                                  drawChildren<TextSubElement>(option, painter, std::nullopt);
-                                  if ((m_hasCheckBox || m_hasRadioButton) && m_indicatorElement) {
-                                      m_indicatorElement->draw(option, painter, std::nullopt);
-                                  }
-                                  if (m_hasSubMenu && m_arrowElement) {
-                                      m_arrowElement->draw(option, painter, std::nullopt);
-                                  }
-                                  handled = true;
-                                  break;
-                              default:
-                                  break;
-                              }
-                          },
-                          [](QStyle::PrimitiveElement) { }},
-               what);
+        [](std::nullopt_t) { },
+        [](QStyle::ComplexControl) { },
+        [&](QStyle::ControlElement controlElement) {
+            switch (controlElement) {
+            case QStyle::CE_MenuItem:
+                drawBackground(painter);
+                // We want to have an indicator for spacing, but should only
+                // draw it when we actually have a checkable item.
+                if (m_hasCheckBox || m_hasRadioButton) {
+                    drawChildren<IndicatorSubElement>(option, painter);
+                }
+                drawChildren<IconSubElement>(option, painter);
+                drawChildren<TextSubElement>(option, painter);
+                if (m_arrowElement->isVisible()) {
+                    m_arrowElement->draw(option, painter);
+                }
+                handled = true;
+                break;
+            default:
+                break;
+            }
+        },
+        [](QStyle::PrimitiveElement) { }
+    }, what);
     return handled;
+    /* clang-format on */
 }
 
 std::optional<QSizeF> MenuItemElement::contentsSize(const QStyleOption *option, QSizeF contentsSizeFromStyle, QStyle::ContentsType contentsType) const
@@ -151,10 +178,11 @@ std::optional<QSizeF> MenuItemElement::contentsSize(const QStyleOption *option, 
                 itemSize.rwidth() += m_arrowElement->rect().width() + spacing;
             }
             if (m_indicatorElement && m_hasCheckableItems) {
-                itemSize.rwidth() += m_indicatorElement->rect().width() + spacing;
+                auto margins = m_indicatorElement->propertyWrapper().margins();
+                itemSize.rwidth() += m_indicatorElement->rect().width() + spacing + margins.left() + margins.right();
             }
-            if (!m_shortcutText.isEmpty()) {
-                itemSize.rwidth() += spacing;
+            if (m_shortcutTextElement) {
+                itemSize.rwidth() += m_shortcutTextElement->rect().width() + spacing;
             }
             // Ensure we are at least the size of contentsSizeFromStyle
             itemSize = itemSize.expandedTo(contentsSizeFromStyle);
@@ -170,13 +198,25 @@ std::optional<qreal> MenuItemElement::pixelMetric([[maybe_unused]] const QStyleO
 {
     switch (pixelMetric) {
     case QStyle::PM_SmallIconSize:
-        if (auto icon = firstChildOfType<IconSubElement>()) {
-            return icon->propertyWrapper().maximumDimension();
+        if (m_iconElement) {
+            return m_iconElement->propertyWrapper().maximumDimension();
         }
         break;
     case QStyle::PM_MenuButtonIndicator:
         if (m_hasSubMenu) {
             return m_arrowElement->propertyWrapper().width();
+        }
+        break;
+    case QStyle::PM_IndicatorWidth:
+        if (m_indicatorElement) {
+            auto margins = m_indicatorElement->propertyWrapper().margins();
+            return m_indicatorElement->propertyWrapper().width() + margins.left() + margins.right();
+        }
+        break;
+    case QStyle::PM_IndicatorHeight:
+        if (m_indicatorElement) {
+            auto margins = m_indicatorElement->propertyWrapper().margins();
+            return m_indicatorElement->propertyWrapper().height() + margins.top() + margins.bottom();
         }
         break;
     default:

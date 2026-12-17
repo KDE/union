@@ -45,41 +45,47 @@ void MenuElement::update(const QStyleOption *option)
 
 bool MenuElement::draw(const QStyleOption *option, QPainter *painter, DrawVariant what) const
 {
+    /* clang-format off */
     bool handled = false;
-    std::visit(overloaded{//
-                          [](std::nullopt_t) { },
-                          [&](QStyle::ControlElement control) {
-                              switch (control) {
-                              case QStyle::CE_MenuItem:
-                                  if (auto menuOption = qstyleoption_cast<const QStyleOptionMenuItem *>(option)) {
-                                      auto subElement = m_items.value(menuOption->text);
-                                      if (subElement) {
-                                          subElement->draw(option, painter, what);
-                                          handled = true;
-                                      }
-                                  }
-                                  break;
-                              default:
-                                  break;
-                              }
-                          },
-                          [](QStyle::ComplexControl) { },
-                          [&](QStyle::PrimitiveElement primitive) {
-                              switch (primitive) {
-                              case QStyle::PE_PanelMenu:
-                                  drawBackground(painter);
-                                  handled = true;
-                                  break;
-                              case QStyle::PE_FrameMenu:
-                                  drawBackground(painter, UnionPainter::Parts::FrameOnly);
-                                  handled = true;
-                                  break;
-                              default:
-                                  break;
-                              }
-                          }},
-               what);
+    std::visit(overloaded {
+        [](std::nullopt_t) { },
+        [&](QStyle::ControlElement control) {
+            switch (control) {
+            case QStyle::CE_MenuItem:
+                if (auto menuOption = qstyleoption_cast<const QStyleOptionMenuItem *>(option)) {
+                    auto subElement = m_items.value(menuOption->text);
+                    if (subElement) {
+                        subElement->draw(option, painter, what);
+                        handled = true;
+                    }
+                }
+                break;
+            case QStyle::CE_MenuEmptyArea:
+                drawBackground(painter);
+                handled = true;
+                break;
+            default:
+                break;
+            }
+        },
+        [](QStyle::ComplexControl) { },
+        [&](QStyle::PrimitiveElement primitive) {
+            switch (primitive) {
+            case QStyle::PE_PanelMenu:
+                drawBackground(painter);
+                handled = true;
+                break;
+            case QStyle::PE_FrameMenu:
+                drawBackground(painter, UnionPainter::Parts::FrameOnly);
+                handled = true;
+                break;
+            default:
+                break;
+            }
+        }
+    }, what);
     return handled;
+    /* clang-format on */
 }
 
 std::optional<QSizeF> MenuElement::contentsSize(const QStyleOption *option, QSizeF contentsSizeFromStyle, QStyle::ContentsType contentsType) const
@@ -97,12 +103,18 @@ std::optional<QSizeF> MenuElement::contentsSize(const QStyleOption *option, QSiz
 
 std::optional<qreal> MenuElement::pixelMetric(const QStyleOption *option, QStyle::PixelMetric pixelMetric) const
 {
-    if (pixelMetric == QStyle::PM_MenuButtonIndicator || pixelMetric == QStyle::PM_SmallIconSize) {
-        auto menuOption = qstyleoption_cast<const QStyleOptionMenuItem *>(option);
-        auto subElement = menuOption ? m_items.value(menuOption->text, nullptr) : nullptr;
+    std::optional<qreal> result;
+    if (auto menuOption = qstyleoption_cast<const QStyleOptionMenuItem *>(option)) {
+        auto subElement = m_items.value(menuOption->text, nullptr);
         if (subElement) {
-            return subElement->pixelMetric(option, pixelMetric);
+            result = subElement->pixelMetric(option, pixelMetric);
         }
+    } else if (auto item = firstChildOfType<MenuItemElement>()) {
+        result = item->pixelMetric(option, pixelMetric);
+    }
+
+    if (result) {
+        return result;
     }
 
     switch (pixelMetric) {
@@ -114,8 +126,28 @@ std::optional<qreal> MenuElement::pixelMetric(const QStyleOption *option, QStyle
         return propertyWrapper().averageBorderSize();
     case QStyle::PM_MenuDesktopFrameWidth:
         return 0; // Fusion also returns 0, likely unused
+    case QStyle::PM_SubMenuOverlap:
+        return 0;
     default:
         break;
     }
+    return std::nullopt;
+}
+
+std::optional<int> MenuElement::styleHint([[maybe_unused]] const QStyleOption *option, QStyle::StyleHint styleHint) const
+{
+    switch (styleHint) {
+    case QStyle::SH_Menu_AllowActiveAndDisabled:
+    case QStyle::SH_Menu_FadeOutOnHide:
+    case QStyle::SH_Menu_FlashTriggeredItem:
+        return false;
+    case QStyle::SH_Menu_SupportsSections:
+        return true;
+    case QStyle::SH_Menu_Mask:
+        return 0;
+    default:
+        break;
+    }
+
     return std::nullopt;
 }

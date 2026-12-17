@@ -4,12 +4,14 @@
 #pragma once
 
 #include "AbstractElement.h"
-#include "IndicatorSubElement.h"
 
 namespace Union
 {
 namespace Widgets
 {
+class IconSubElement;
+class IndicatorSubElement;
+class TextSubElement;
 
 class MenuItemElement : public AbstractElement
 {
@@ -27,6 +29,9 @@ public:
     Union::Element::States states(const QStyleOption *option) const override;
 
 private:
+    std::shared_ptr<IconSubElement> m_iconElement;
+    std::shared_ptr<TextSubElement> m_textElement;
+    std::shared_ptr<TextSubElement> m_shortcutTextElement;
     std::shared_ptr<IndicatorSubElement> m_indicatorElement;
     std::shared_ptr<IndicatorSubElement> m_arrowElement;
 
@@ -34,10 +39,8 @@ private:
     bool m_hasSubMenu = false;
     bool m_hasCheckBox = false;
     bool m_hasRadioButton = false;
-    bool m_hasText = false;
     bool m_hasIcon = false;
     bool m_hasCheckableItems = false;
-    QString m_shortcutText;
     QIcon m_subMenuArrow;
 };
 }

@@ -149,17 +149,7 @@ QList<Union::Layouter::LayoutItem> WidgetsLayouter::createItems(AbstractElement 
             }
         } else if (auto textElement = qobject_pointer_cast<TextSubElement>(subElement)) {
             auto optionText = textElement->text();
-            //     // if we are a menuitem and have a shortcut, we need to split the text with /t and place them according their alignments
-            // const int tabPosition(optionText.indexOf(QLatin1Char('\t')));
-            //     if (tabPosition >= 0) {
-            //         QString accelerator(optionText.mid(tabPosition + 1));
-            //         // TODO Menu shortcut text needs a proper subelement
-            //         // if (subElement == ElementString::ShortcutText) {
-            //         //     optionText = optionText.mid(tabPosition + 1);
-            //         // } else {
-            //         optionText = optionText.left(tabPosition);
-            //         // }
-            //     }
+
             // When layouting, ensure we take mnemonics into account
             auto textFlags = propertyWrapper.textFlags(subElement->direction());
             textFlags |= Qt::TextShowMnemonic;
