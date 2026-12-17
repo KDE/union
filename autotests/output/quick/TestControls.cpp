@@ -189,6 +189,8 @@ private Q_SLOTS:
 #if QT_VERSION >= QT_VERSION_CHECK(6, 10, 0)
         QTest::addRow("HorizontalHeaderViewDelegate") << "HorizontalHeaderViewDelegate"
                                                       << QVariantMap{{u"headerView"_s, QVariant::fromValue(nullptr)},
+                                                                     {u"column"_s, 0},
+                                                                     {u"row"_s, 0},
                                                                      {u"selected"_s, false},
                                                                      {u"current"_s, false},
                                                                      {u"editing"_s, false},
@@ -196,6 +198,8 @@ private Q_SLOTS:
                                                                      {u"tableView"_s, QVariant::fromValue(nullptr)}};
         QTest::addRow("VerticalHeaderViewDelegate") << "VerticalHeaderViewDelegate"
                                                     << QVariantMap{{u"headerView"_s, QVariant::fromValue(nullptr)},
+                                                                   {u"column"_s, 0},
+                                                                   {u"row"_s, 0},
                                                                    {u"selected"_s, false},
                                                                    {u"current"_s, false},
                                                                    {u"editing"_s, false},
