@@ -150,10 +150,10 @@ menuseparator {
         /* TODO: italic, underline, or separator next to the text */
         font-weight: bold;
 
-        color: mix(var(--window-background-color), var(--window-text-color), 0.5);
         border-bottom: 1px solid var(--window-border-color);
 
         &::part(text) {
+            color: mix(var(--window-background-color), var(--window-text-color), 0.5);
             layout-alignment: content start center 0;
         }
 
