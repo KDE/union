@@ -31,7 +31,6 @@ void MenuElement::update(const QStyleOption *option)
 {
     auto e = ensureElement();
     e->setType(ElementNames::Menu);
-    AbstractElement::update(option);
     if (auto menuOption = qstyleoption_cast<const QStyleOptionMenuItem *>(option)) {
         auto subElement = m_items.value(menuOption->text, nullptr);
         if (!subElement) {
@@ -44,6 +43,7 @@ void MenuElement::update(const QStyleOption *option)
     if (properties() && widget() && !m_shadowRenderer) {
         m_shadowRenderer = std::make_unique<ShadowRenderer>(properties());
     }
+    AbstractElement::update(option);
 }
 
 bool MenuElement::draw(const QStyleOption *option, QPainter *painter, DrawVariant what) const
