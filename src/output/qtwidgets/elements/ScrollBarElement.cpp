@@ -196,3 +196,17 @@ std::optional<qreal> ScrollBarElement::pixelMetric([[maybe_unused]] const QStyle
     }
     return std::nullopt;
 }
+
+std::optional<int> Union::Widgets::ScrollBarElement::styleHint([[maybe_unused]] const QStyleOption *option, QStyle::StyleHint styleHint) const
+{
+    switch (styleHint) {
+    case QStyle::SH_ScrollBar_Transient:
+        return false;
+    case QStyle::SH_ScrollBar_ContextMenu:
+        return true;
+    default:
+        break;
+    }
+
+    return std::nullopt;
+}
