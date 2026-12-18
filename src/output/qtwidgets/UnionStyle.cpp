@@ -221,17 +221,21 @@ void UnionStyle::drawPrimitive(QStyle::PrimitiveElement primitive, const QStyleO
     }
     // Draw a plain icon
     if (!icon.isNull() && option) {
-        const qreal dpr = painter->device() ? painter->device()->devicePixelRatioF() : qApp->devicePixelRatio();
-        auto iconSize = option->rect.size();
-        auto enabled = option->state.testFlag(QStyle::State_Enabled);
-        const QPixmap pixmap = icon.pixmap(iconSize, dpr, enabled ? QIcon::Normal : QIcon::Disabled);
-        painter->save();
-        drawItemPixmap(painter, option->rect, Qt::AlignCenter, pixmap);
-        painter->restore();
+        drawIcon(painter, option->rect, icon, option->state.testFlag(QStyle::State_Enabled));
         return;
     }
 
     QCommonStyle::drawPrimitive(primitive, option, painter, widget);
+}
+
+void UnionStyle::drawIcon(QPainter *painter, const QRectF &rect, const QIcon &icon, bool enabled) const
+{
+    const qreal dpr = painter->device() ? painter->device()->devicePixelRatioF() : qApp->devicePixelRatio();
+    auto iconSize = rect.size();
+    const QPixmap pixmap = icon.pixmap(iconSize.toSize(), dpr, enabled ? QIcon::Normal : QIcon::Disabled);
+    painter->save();
+    drawItemPixmap(painter, rect, Qt::AlignCenter, pixmap);
+    painter->restore();
 }
 
 QSize UnionStyle::sizeFromContents(QStyle::ContentsType contentsType, const QStyleOption *option, const QSize &contentsSize, const QWidget *widget) const
@@ -721,10 +725,10 @@ QString UnionStyle::standardPixmapToIconName(QStyle::StandardPixmap pixmap, Qt::
         {QStyle::SP_LineEditClearButton, u"edit-clear"_s},
         {QStyle::SP_DialogSaveAllButton, u"document-save-all"_s},
         {QStyle::SP_FileDialogStart, direction == Qt::LayoutDirection::RightToLeft ? u"arrow-left-symbolic"_s : u"arrow-right-symbolic"_s},
-        {QStyle::SP_ArrowBack, direction == Qt::LayoutDirection::RightToLeft ? u"arrow-left-symbolic"_s : u"arrow-right-symbolic"_s},
+        {QStyle::SP_ArrowForward, direction == Qt::LayoutDirection::RightToLeft ? u"arrow-left-symbolic"_s : u"arrow-right-symbolic"_s},
+        {QStyle::SP_ArrowBack, direction == Qt::LayoutDirection::RightToLeft ? u"arrow-right-symbolic"_s : u"arrow-left-symbolic"_s},
         {QStyle::SP_FileDialogBack, direction == Qt::LayoutDirection::RightToLeft ? u"arrow-right-symbolic"_s : u"arrow-left-symbolic"_s},
         {QStyle::SP_FileDialogEnd, direction == Qt::LayoutDirection::RightToLeft ? u"arrow-right-symbolic"_s : u"arrow-left-symbolic"_s},
-        {QStyle::SP_ArrowForward, direction == Qt::LayoutDirection::RightToLeft ? u"arrow-right-symbolic"_s : u"arrow-left-symbolic"_s},
     };
     return hashMap.value(pixmap, QString{});
 }

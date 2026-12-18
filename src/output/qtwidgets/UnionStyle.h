@@ -135,6 +135,8 @@ public:
 
     QIcon unionIcon(const Union::StylePropertyGroupPtr &properties, const QString &defaultName) const;
 
+    void drawIcon(QPainter *painter, const QRectF &rect, const QIcon &icon, bool enabled) const;
+
 private:
     void setMnemonics(bool enabled);
 

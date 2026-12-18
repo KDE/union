@@ -78,15 +78,9 @@ bool IconSubElement::draw([[maybe_unused]] const QStyleOption *option, QPainter 
     }
 
     // TODO: Do something with m_color
-
-    const qreal dpr = painter->device() ? painter->device()->devicePixelRatioF() : qApp->devicePixelRatio();
     auto iconSize = m_size.isEmpty() ? rect().size() : m_size;
-    const QPixmap pixmap = unionIcon.pixmap(iconSize.toSize(), dpr, m_enabled ? QIcon::Normal : QIcon::Disabled);
-    painter->save();
     const auto paintRect = centerRect(rect(), iconSize.width(), iconSize.height());
-    style()->drawItemPixmap(painter, paintRect, Qt::AlignCenter, pixmap);
-    painter->restore();
-
+    style()->drawIcon(painter, paintRect, unionIcon, m_enabled);
     return true;
 }
 

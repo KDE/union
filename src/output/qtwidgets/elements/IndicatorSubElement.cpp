@@ -53,13 +53,7 @@ bool IndicatorSubElement::drawAtRect(QPainter *painter, const QRectF &rect) cons
     if (unionIcon.isNull()) {
         return true;
     }
-
-    const qreal dpr = painter->device() ? painter->device()->devicePixelRatioF() : qApp->devicePixelRatio();
-    auto iconSize = rect.size();
-    const QPixmap pixmap = unionIcon.pixmap(iconSize.toSize(), dpr, m_enabled ? QIcon::Normal : QIcon::Disabled);
-    painter->save();
-    style()->drawItemPixmap(painter, rect, Qt::AlignCenter, pixmap);
-    painter->restore();
+    style()->drawIcon(painter, rect, unionIcon, m_enabled);
 
     return true;
 }
