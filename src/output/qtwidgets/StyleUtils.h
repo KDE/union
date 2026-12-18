@@ -53,5 +53,10 @@ int textFlagsFromProperties(const Union::StylePropertyGroupPtr &properties);
  */
 QRectF centerRect(const QRectF &rect, qreal width, qreal height);
 
+/*!
+ * \brief Returns the closest matching size from the icon sizes for the given size.
+ * For example, if asked 20x20 size, it will return 16x16.
+ */
+QSize iconSizeForSize(QSizeF size, const QIcon &icon);
 }
 }

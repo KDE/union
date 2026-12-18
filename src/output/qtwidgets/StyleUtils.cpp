@@ -211,3 +211,36 @@ QRectF Union::Widgets::centerRect(const QRectF &rect, qreal width, qreal height)
 {
     return {rect.left() + (rect.width() - width) / 2, rect.top() + (rect.height() - height) / 2, width, height};
 }
+
+// Find a matching icon size for the given size
+QSize Union::Widgets::iconSizeForSize(QSizeF size, const QIcon &icon)
+{
+    if (icon.isNull()) {
+        return size.toSize();
+    }
+
+    auto availableSizes = icon.availableSizes();
+    if (availableSizes.isEmpty()) {
+        return icon.actualSize(size.toSize());
+    }
+
+    std::ranges::sort(availableSizes, [](QSize first, QSize second) {
+        return first.width() < second.width();
+    });
+
+    auto smallest = availableSizes.end();
+    for (auto itr = availableSizes.begin(); itr != availableSizes.end(); ++itr) {
+        if (itr->width() > size.width() || itr->height() > size.height()) {
+            if (itr != availableSizes.begin()) {
+                smallest = itr - 1;
+            }
+            break;
+        }
+    }
+
+    if (smallest == availableSizes.end()) {
+        return icon.actualSize(size.toSize());
+    } else {
+        return *smallest;
+    }
+}

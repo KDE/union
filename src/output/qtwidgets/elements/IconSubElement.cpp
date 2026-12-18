@@ -38,7 +38,7 @@ QSize IconSubElement::size() const
 
 void IconSubElement::setSize(QSize size)
 {
-    auto scaledSize = iconSizeForSize(size);
+    auto scaledSize = iconSizeForSize(size, m_icon);
     if (scaledSize == m_size) {
         return;
     }
@@ -84,35 +84,3 @@ bool IconSubElement::draw([[maybe_unused]] const QStyleOption *option, QPainter 
     return true;
 }
 
-// Find a matching icon size for the given size
-QSize IconSubElement::iconSizeForSize(QSizeF size) const
-{
-    if (m_icon.isNull()) {
-        return size.toSize();
-    }
-
-    auto availableSizes = m_icon.availableSizes();
-    if (availableSizes.isEmpty()) {
-        return m_icon.actualSize(size.toSize());
-    }
-
-    std::ranges::sort(availableSizes, [](QSize first, QSize second) {
-        return first.width() < second.width();
-    });
-
-    auto smallest = availableSizes.end();
-    for (auto itr = availableSizes.begin(); itr != availableSizes.end(); ++itr) {
-        if (itr->width() > size.width() || itr->height() > size.height()) {
-            if (itr != availableSizes.begin()) {
-                smallest = itr - 1;
-            }
-            break;
-        }
-    }
-
-    if (smallest == availableSizes.end()) {
-        return m_icon.actualSize(size.toSize());
-    } else {
-        return *smallest;
-    }
-}
