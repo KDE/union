@@ -7,6 +7,7 @@
 
 #include <QAbstractItemView>
 #include <QApplication>
+#include <QFormLayout>
 #include <QGraphicsView>
 #include <QKeyEvent>
 #include <QMainWindow>
@@ -506,6 +507,14 @@ int UnionStyle::styleHint(StyleHint hint, const QStyleOption *option, const QWid
         return true;
     case SH_UnderlineShortcut:
         return m_showMnemonics;
+    case SH_FormLayoutFormAlignment:
+        return Qt::AlignLeft | Qt::AlignTop;
+    case SH_FormLayoutLabelAlignment:
+        return Qt::AlignRight;
+    case SH_FormLayoutFieldGrowthPolicy:
+        return QFormLayout::ExpandingFieldsGrow;
+    case SH_FormLayoutWrapPolicy:
+        return QFormLayout::DontWrapRows;
     default:
         return QCommonStyle::styleHint(hint, option, widget, returnData);
     }
