@@ -71,12 +71,8 @@ T.TreeViewDelegate {
 
     text: model.display ?? ""
 
-    icon {
-        width: (contentItem as P.DefaultContentItem)?.iconWidth ?? 0.0
-        height: (contentItem as P.DefaultContentItem)?.iconHeight ?? 0.0
-        color: (contentItem as P.DefaultContentItem)?.iconColor ?? "transparent"
-        name: model.decoration ?? ""
-    }
+    icon.name: model.decoration ?? ""
+    P.IconHelper { control: control }
 
     Item {
         id: indentItem

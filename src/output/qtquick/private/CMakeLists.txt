@@ -12,6 +12,7 @@ ecm_target_qml_sources(UnionQuickPrivate SOURCES
     DefaultContentItem.qml
     DefaultIndicator.qml
     DisplayAttribute.qml
+    IconHelper.qml
     PlaceholderText.qml
     SpinBoxHelper.qml
     SwitchIndicator.qml

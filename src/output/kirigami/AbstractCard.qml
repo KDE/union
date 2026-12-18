@@ -6,6 +6,7 @@ import QtQuick
 import org.kde.kirigami.templates as KT
 
 import org.kde.union.impl as Union
+import org.kde.union.private as P
 
 KT.AbstractCard {
     id: control
@@ -39,12 +40,7 @@ KT.AbstractCard {
 
     opacity: Union.Style.properties.display.opacity ?? 1.0
 
-    icon {
-        width: Union.Style.properties.icon.width
-        height: Union.Style.properties.icon.height
-        name: Union.Style.properties.icon.name
-        source: Union.Style.properties.icon.source
-    }
+    P.IconHelper { control: control }
 
     background: Union.StyledRectangle {
         // Workaround for Card expecting background to be a QtQuick Rectangle.

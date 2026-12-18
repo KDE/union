@@ -57,12 +57,6 @@ T.CheckDelegate {
 
     hoverEnabled: Application.styleHints.useHoverEffects
 
-    icon {
-        width: (contentItem as P.DefaultContentItem)?.iconWidth ?? 0.0
-        height: (contentItem as P.DefaultContentItem)?.iconHeight ?? 0.0
-        color: (contentItem as P.DefaultContentItem)?.iconColor ?? "transparent"
-    }
-
     Union.Positioner.positionItems: [contentItem, indicator]
 
     indicator: P.DefaultIndicator { }
@@ -70,4 +64,6 @@ T.CheckDelegate {
     contentItem: P.DefaultContentItem { control: control }
 
     background: Union.StyledRectangle {}
+
+    P.IconHelper { control: control }
 }

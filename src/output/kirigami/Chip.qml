@@ -48,15 +48,9 @@ KT.Chip {
 
     opacity: Union.Style.properties.display.opacity ?? 1.0
 
-    icon {
-        color: palette.buttonText
-        width: Union.Style.properties.icon.width
-        height: Union.Style.properties.icon.height
-        name: Union.Style.properties.icon.name
-        source: Union.Style.properties.icon.source
-    }
-
     Union.Positioner.positionItems: [contentItem, indicator]
+
+    P.IconHelper { control: control }
 
     contentItem: P.DefaultContentItem { control: control }
 

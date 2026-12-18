@@ -56,11 +56,7 @@ T.SwipeDelegate {
 
     Union.Positioner.positionItems: [contentItem]
 
-    icon {
-        width: (contentItem as P.DefaultContentItem)?.iconWidth ?? 0.0
-        height: (contentItem as P.DefaultContentItem)?.iconHeight ?? 0.0
-        color: (contentItem as P.DefaultContentItem)?.iconColor ?? "transparent"
-    }
+    P.IconHelper { control: control }
 
     contentItem: P.DefaultContentItem { control: control }
 

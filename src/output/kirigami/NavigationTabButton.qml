@@ -73,15 +73,9 @@ KT.NavigationTabButton {
 
     opacity: Union.Style.properties.display.opacity ?? 1.0
 
-    icon {
-        color: Union.Style.properties.icon.color
-        width: Union.Style.properties.icon.width
-        height: Union.Style.properties.icon.height
-        name: Union.Style.properties.icon.name
-        source: Union.Style.properties.icon.source
-    }
-
     display: T.AbstractButton.TextUnderIcon
+
+    P.IconHelper { control: control }
 
     contentItem: P.DefaultContentItem { control: control }
 
