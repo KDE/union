@@ -19,6 +19,7 @@ public:
 
     void update(const QStyleOption *option) override;
     bool draw(const QStyleOption *option, QPainter *painter, DrawVariant what = std::nullopt) const override;
+    std::optional<qreal> pixelMetric(const QStyleOption *option, QStyle::PixelMetric pixelMetric) const override;
 
 private:
     bool m_itemIsOpen = false;

@@ -58,3 +58,17 @@ bool BranchElement::draw(const QStyleOption *option, QPainter *painter, DrawVari
     }
     return false;
 }
+
+std::optional<qreal> BranchElement::pixelMetric([[maybe_unused]] const QStyleOption *option, QStyle::PixelMetric pixelMetric) const
+{
+    switch (pixelMetric) {
+    case QStyle::PM_SmallIconSize:
+        if (auto icon = firstChildOfType<IconSubElement>()) {
+            return icon->propertyWrapper().maximumDimension();
+        }
+        break;
+    default:
+        break;
+    }
+    return std::nullopt;
+}
