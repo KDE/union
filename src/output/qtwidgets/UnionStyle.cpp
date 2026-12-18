@@ -203,12 +203,28 @@ void UnionStyle::drawPrimitive(QStyle::PrimitiveElement primitive, const QStyleO
         return;
     case QStyle::PE_IndicatorHeaderArrow:
         // Fallback
-        if (option->state.testFlags(State_UpArrow)) {
-            drawPrimitive(PE_IndicatorArrowUp, option, painter, widget);
-        } else if (option->state.testFlags(State_DownArrow)) {
-            drawPrimitive(PE_IndicatorArrowDown, option, painter, widget);
+        if (option) {
+            if (option->state.testFlags(State_UpArrow)) {
+                drawPrimitive(PE_IndicatorArrowUp, option, painter, widget);
+            } else if (option->state.testFlags(State_DownArrow)) {
+                drawPrimitive(PE_IndicatorArrowDown, option, painter, widget);
+            }
         }
         return;
+    case QStyle::PE_IndicatorBranch: {
+        // Fallback for items that do not provide enough context
+        if (option && option->state.testFlag(QStyle::State_Children)) {
+            icon = standardIcon(SP_ArrowForward, option, widget);
+            if (option->state.testFlag(QStyle::State_Open)) {
+                icon = standardIcon(SP_ArrowDown, option, widget);
+            }
+            const auto smallIconSize = pixelMetric(PM_SmallIconSize, option, widget);
+            const auto iconSize = iconSizeForSize(QSize(smallIconSize, smallIconSize), icon);
+            const auto arrowRect = centerRect(option->rect, iconSize.width(), iconSize.height());
+            drawIcon(painter, arrowRect, icon, option->state.testFlag(QStyle::State_Enabled));
+        }
+        return;
+    }
     default:
         break;
         // Unhandled:

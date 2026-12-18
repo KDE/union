@@ -52,6 +52,11 @@ void BranchElement::update(const QStyleOption *option)
 
 bool BranchElement::draw(const QStyleOption *option, QPainter *painter, DrawVariant what) const
 {
+    // As this element is a subelement, we need a parent for proper context.
+    // Otherwise rely on our fallback system.
+    if (!parentElement()) {
+        return false;
+    }
     if (auto primitive = std::get_if<QStyle::PrimitiveElement>(&what); primitive && *primitive == QStyle::PE_IndicatorBranch && m_hasChildren) {
         drawChildren(option, painter);
         return true;
