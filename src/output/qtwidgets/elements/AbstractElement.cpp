@@ -123,8 +123,8 @@ Union::Element::Ptr AbstractElement::ensureElement()
 
 AbstractElement::Ptr Union::Widgets::AbstractElement::parentElement() const
 {
-    if (m_parentElement) {
-        return m_parentElement;
+    if (auto parent = m_parentElement.lock()) {
+        return parent;
     } else if (widget() && widget()->parentWidget()) {
         return style()->element(widget()->parentWidget(), nullptr);
     } else {
@@ -372,7 +372,7 @@ void AbstractElement::setElement(const Union::Element::Ptr &element)
 
 void AbstractElement::setParentElement(const AbstractElement::Ptr &newParentElement)
 {
-    if (newParentElement == m_parentElement) {
+    if (newParentElement == m_parentElement.lock()) {
         return;
     }
 

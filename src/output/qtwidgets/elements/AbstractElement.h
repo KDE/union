@@ -196,7 +196,8 @@ private:
     AbstractElementFlags m_flags;
     QWidget *m_widget = nullptr;
     QList<AbstractElement::Ptr> m_childElements;
-    AbstractElement::Ptr m_parentElement = nullptr;
+    // The parent owns its children, so a child refers to it without keeping it alive.
+    std::weak_ptr<AbstractElement> m_parentElement;
 
     WidgetsLayouter m_layout;
 
