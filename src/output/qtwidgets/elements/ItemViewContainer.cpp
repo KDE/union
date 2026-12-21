@@ -37,7 +37,9 @@ void ItemViewContainer::update(const QStyleOption *option)
         return;
     }
 
-    FrameElement::update(option);
+    if (option && ((option->type == QStyleOption::SO_Default) || (option->type == QStyleOption::SO_Frame))) {
+        FrameElement::update(option);
+    }
 }
 
 std::optional<QRectF> ItemViewContainer::subElementRect(const QStyleOption *option, QStyle::SubElement element) const
