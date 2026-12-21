@@ -70,7 +70,7 @@ progressbar
 
     &::part(text) {
         layout-alignment: content fill center 0;
-        text-align: end;
+        text-align: center;
         color: var(--window-text-color);
     }
 
