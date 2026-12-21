@@ -58,6 +58,12 @@ void ButtonElement::update(const QStyleOption *option)
     e->setHint(u"with-menu"_s, buttonOption->features.testFlag(QStyleOptionButton::HasMenu));
     e->setHint(u"command-link-button"_s, buttonOption->features.testFlag(QStyleOptionButton::CommandLinkButton));
 
+    if (!buttonOption->icon.isNull() && buttonOption->text.isEmpty()) {
+        e->setAttribute(u"display"_s, u"icon-only"_s);
+    } else if (buttonOption->icon.isNull() && !buttonOption->text.isEmpty()) {
+        e->setAttribute(u"display"_s, u"text-only"_s);
+    }
+
     auto text = firstChildOfType<TextSubElement>();
     if (!text) {
         text = emplaceChildElement<TextSubElement>(style(), widget());
@@ -68,11 +74,11 @@ void ButtonElement::update(const QStyleOption *option)
         m_iconElement = emplaceChildElement<IconSubElement>(style(), widget());
     }
     m_iconElement->setIcon(buttonOption->icon);
-    m_iconElement->setSize(buttonOption->iconSize);
-    m_iconElement->setVisible(!buttonOption->icon.isNull());
+    if (buttonOption->iconSize.isValid()) {
+        m_iconElement->setSize(buttonOption->iconSize);
+    }
 
     withFirstChild<IndicatorSubElement>(buttonOption->features.testFlag(QStyleOptionButton::HasMenu), [](auto) { });
-
     AbstractElement::update(option);
 }
 

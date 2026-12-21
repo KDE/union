@@ -169,10 +169,13 @@ toolbar extension
         &.with-menu::part(indicator) {
             visibility: hidden;
         }
+
+        &::part(icon) {
+            layout-alignment: item center center 0;
+        }
     }
 
-    &[display="text-only"]::part(icon)
-    {
+    &[display="text-only"]::part(icon) {
         visibility: hidden;
     }
 
