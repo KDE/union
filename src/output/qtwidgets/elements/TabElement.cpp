@@ -223,9 +223,11 @@ TabElement::contentsSize([[maybe_unused]] const QStyleOption *option, QSizeF con
         hardcodedSpacing += 4;
         actualSpacing += spacing;
     }
-    if (firstChildOfType<IconSubElement>()) {
-        hardcodedSpacing += 4;
-        actualSpacing += spacing;
+    if (auto icon = firstChildOfType<IconSubElement>()) {
+        if (icon->isVisible()) {
+            hardcodedSpacing += 4;
+            actualSpacing += spacing;
+        }
     }
 
     if (m_direction == Direction::Top || m_direction == Direction::Bottom) {
