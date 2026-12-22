@@ -49,7 +49,12 @@ bool AbstractElement::hasExplicitVisibility() const
 
 void AbstractElement::setVisible(bool visible)
 {
+    if (m_explicitVisible == visible) {
+        return;
+    }
+
     m_explicitVisible = visible;
+    m_layoutDirty = true;
 }
 
 void AbstractElement::resetVisible()
