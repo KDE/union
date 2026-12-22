@@ -30,8 +30,8 @@ T.TextField {
     implicitWidth: implicitBackgroundWidth + leftInset + rightInset
                    || Math.max(contentWidth, placeholder.implicitWidth) + leftPadding + rightPadding
     implicitHeight: Math.max(implicitBackgroundHeight + topInset + bottomInset,
-                             contentHeight + topPadding + bottomPadding,
-                             placeholder.implicitHeight + topPadding + bottomPadding)
+                             Math.max(contentHeight, placeholder.implicitHeight,
+                                      Math.ceil(passwordMetrics.height)) + topPadding + bottomPadding)
 
     hoverEnabled: Application.styleHints.useHoverEffects
 
@@ -53,6 +53,14 @@ T.TextField {
 
     horizontalAlignment: Union.Style.properties.text.horizontalAlignment ?? Qt.AlignLeft
     verticalAlignment: Union.Style.properties.text.verticalAlignment ?? Qt.AlignVCenter
+
+    // Reserve room for the password mask and the tall full-block glyph even when neither is visible.
+    // See https://qt-project.atlassian.net/browse/QTBUG-152845
+    TextMetrics {
+        id: passwordMetrics
+        font: control.font
+        text: control.passwordCharacter + "\u2588"
+    }
 
     P.PlaceholderText {
         id: placeholder
