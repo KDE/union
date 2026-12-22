@@ -286,14 +286,14 @@ Union::Selector CssLoader::createSelector(const cssparser::SelectorPart &part)
         case cssparser::AttributeMatch::Operator::Exists:
             return Union::Selector::create<Union::SelectorType::AttributeExists>(name);
         case cssparser::AttributeMatch::Operator::Equals:
-            return Union::Selector::create<Union::SelectorType::AttributeEquals>(std::make_pair(name, to_qvariant(attributeMatch.value())));
+            return Union::Selector::create<Union::SelectorType::AttributeEquals>(name, to_qvariant(attributeMatch.value()));
         case cssparser::AttributeMatch::Operator::Includes:
         case cssparser::AttributeMatch::Operator::Prefixed:
         case cssparser::AttributeMatch::Operator::Suffixed:
             // TODO The above should technically not be substring matches
         case cssparser::AttributeMatch::Operator::Substring: {
             auto value = QString::fromStdString(attributeMatch.value().get<std::string>());
-            return Union::Selector::create<Union::SelectorType::AttributeSubstringMatch>(std::make_pair(name, value));
+            return Union::Selector::create<Union::SelectorType::AttributeSubstringMatch>(name, value);
         }
         case cssparser::AttributeMatch::Operator::DashMatch:
             // TODO

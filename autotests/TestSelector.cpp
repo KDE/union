@@ -166,10 +166,10 @@ private Q_SLOTS:
         emptySelector = Selector::create<SelectorType::AttributeExists>(Identifier{});
         QVERIFY2(!emptySelector.matches(emptyElement.get()), "Empty Attribute Exists selector should not match an empty element");
 
-        emptySelector = Selector::create<SelectorType::AttributeEquals>(std::make_pair(Identifier{}, QVariant{}));
+        emptySelector = Selector::create<SelectorType::AttributeEquals>(Identifier{}, QVariant{});
         QVERIFY2(!emptySelector.matches(emptyElement.get()), "Empty Attribute Equals selector should not match an empty element");
 
-        emptySelector = Selector::create<SelectorType::AttributeSubstringMatch>(std::make_pair(Identifier{}, QString{}));
+        emptySelector = Selector::create<SelectorType::AttributeSubstringMatch>(Identifier{}, QString{});
         QVERIFY2(!emptySelector.matches(emptyElement.get()), "Empty Attribute Substring Match selector should not match an empty element");
     }
 
@@ -214,10 +214,10 @@ private Q_SLOTS:
             Selector::create<SelectorType::Hint>(Identifier{u"hint"}),
             Selector::create<SelectorType::DescendantCombinator>(),
             Selector::create<SelectorType::AttributeExists>(Identifier{u"attribute"}),
-            Selector::create<SelectorType::AttributeEquals>(std::pair(Identifier{u"attribute"}, QVariant::fromValue(1.234))),
-            Selector::create<SelectorType::AttributeSubstringMatch>(std::pair(Identifier{u"other-attribute"}, u"val"_s)),
             Selector::create<SelectorType::ChildCombinator>(),
             Selector::create<SelectorType::AnyElement>(),
+            Selector::create<SelectorType::AttributeEquals>(Identifier{u"attribute"}, QVariant::fromValue(1.234)),
+            Selector::create<SelectorType::AttributeSubstringMatch>(Identifier{u"other-attribute"}, u"val"_s),
         };
 
         QByteArray data;
@@ -253,11 +253,10 @@ private Q_SLOTS:
         auto attribute = QJsonArray{QJsonObject{{u"attributes"_s, QJsonObject{{u"test"_s, u"value"_s}}}}};
         QTest::addRow("attribute_exists") << attribute << SelectorList{Selector::create<SelectorType::AttributeExists>(Identifier{u"test"})};
         QTest::addRow("attribute_equals") << attribute
-                                          << SelectorList{Selector::create<SelectorType::AttributeEquals>(
-                                                 std::make_pair(Identifier{u"test"}, QVariant::fromValue(u"value"_s)))};
+                                          << SelectorList{
+                                                 Selector::create<SelectorType::AttributeEquals>(Identifier{u"test"}, QVariant::fromValue(u"value"_s))};
         QTest::addRow("attribute_substring") << attribute
-                                             << SelectorList{
-                                                    Selector::create<SelectorType::AttributeSubstringMatch>(std::make_pair(Identifier{u"test"}, (u"lu"_s)))};
+                                             << SelectorList{Selector::create<SelectorType::AttributeSubstringMatch>(Identifier{u"test"}, (u"lu"_s))};
 
         auto structure = QJsonArray{
             QJsonObject{{u"type"_s, u"test"_s}},

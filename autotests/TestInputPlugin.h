@@ -86,11 +86,11 @@ Union::SelectorList jsonToSelectorList(const QJsonArray &json)
         }
 
         for (const auto &[key, value] : entry[u"attributes_equals"].toObject().asKeyValueRange()) {
-            result.append(Selector::create<SelectorType::AttributeEquals>(std::make_pair(Identifier{key}, value.toVariant())));
+            result.append(Selector::create<SelectorType::AttributeEquals>(Identifier{key}, value.toVariant()));
         }
 
         for (const auto &[key, value] : entry[u"attributes_substring"].toObject().asKeyValueRange()) {
-            result.append(Selector::create<SelectorType::AttributeSubstringMatch>(std::make_pair(Identifier{key}, value.toString())));
+            result.append(Selector::create<SelectorType::AttributeSubstringMatch>(Identifier{key}, value.toString()));
         }
     }
 

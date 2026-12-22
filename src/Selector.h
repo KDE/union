@@ -100,17 +100,17 @@ struct Empty {
 // arguments.
 template <SelectorType type, typename T> constexpr bool ArgumentTypesMatch = false;
 template <> inline constexpr bool ArgumentTypesMatch<SelectorType::AnyElement, Empty> = true;
-template <> inline constexpr bool ArgumentTypesMatch<SelectorType::ChildCombinator, Empty> = true;
-template <> inline constexpr bool ArgumentTypesMatch<SelectorType::DescendantCombinator, Empty> = true;
-template <> inline constexpr bool ArgumentTypesMatch<SelectorType::SubElementCombinator, Empty> = true;
 template <typename T> constexpr bool ArgumentTypesMatch<SelectorType::Type, T> = std::is_same_v<T, Identifier>;
 template <typename T> constexpr bool ArgumentTypesMatch<SelectorType::SubElement, T> = std::is_same_v<T, Identifier>;
 template <typename T> constexpr bool ArgumentTypesMatch<SelectorType::Id, T> = std::is_same_v<T, Identifier>;
 template <typename T> constexpr bool ArgumentTypesMatch<SelectorType::State, T> = std::is_same_v<T, Element::State>;
 template <typename T> constexpr bool ArgumentTypesMatch<SelectorType::Hint, T> = std::is_same_v<T, Identifier>;
 template <typename T> constexpr bool ArgumentTypesMatch<SelectorType::AttributeExists, T> = std::is_same_v<T, Identifier>;
-template <typename T> constexpr bool ArgumentTypesMatch<SelectorType::AttributeEquals, T> = std::is_same_v<T, std::pair<Identifier, QVariant>>;
-template <typename T> constexpr bool ArgumentTypesMatch<SelectorType::AttributeSubstringMatch, T> = std::is_same_v<T, std::pair<Identifier, QString>>;
+template <typename T> constexpr bool ArgumentTypesMatch<SelectorType::AttributeEquals, T> = std::is_same_v<T, std::tuple<Identifier, QVariant>>;
+template <typename T> constexpr bool ArgumentTypesMatch<SelectorType::AttributeSubstringMatch, T> = std::is_same_v<T, std::tuple<Identifier, QString>>;
+template <> inline constexpr bool ArgumentTypesMatch<SelectorType::ChildCombinator, Empty> = true;
+template <> inline constexpr bool ArgumentTypesMatch<SelectorType::DescendantCombinator, Empty> = true;
+template <> inline constexpr bool ArgumentTypesMatch<SelectorType::SubElementCombinator, Empty> = true;
 /* clang-format on */
 
 // Partial type-erasure implementation for Selector.
@@ -252,6 +252,14 @@ public:
         return Selector(std::make_shared<detail::SelectorPrivateModel<type, std::decay_t<DataType>>>(std::forward<DataType>(data)));
     }
 
+    template<SelectorType type, typename FirstType, typename... OtherTypes>
+        requires detail::ArgumentTypesMatch<type, std::tuple<std::decay_t<FirstType>, std::decay_t<OtherTypes>...>>
+    inline static Selector create(FirstType &&first, OtherTypes &&...other)
+    {
+        using DataType = std::tuple<std::decay_t<FirstType>, std::decay_t<OtherTypes>...>;
+        return Selector(std::make_shared<detail::SelectorPrivateModel<type, DataType>>(std::make_tuple(first, other...)));
+    }
+
 private:
     Selector(const std::shared_ptr<const detail::SelectorPrivateConcept> &_d);
 
@@ -307,6 +315,17 @@ UNION_EXPORT QDebug operator<<(QDebug debug, const Union::SelectorList &selector
 
 UNION_EXPORT QDataStream &operator<<(QDataStream &stream, const Union::SelectorList &selectors);
 UNION_EXPORT QDataStream &operator>>(QDataStream &stream, Union::SelectorList &selectors);
+
+template<typename... Elements>
+UNION_EXPORT QDataStream &operator<<(QDataStream &stream, const std::tuple<Elements...> &elements)
+{
+    std::apply(
+        [&stream](const Elements &...args) {
+            ((stream << args), ...);
+        },
+        elements);
+    return stream;
+}
 
 /*!
  * \relates Union::SelectorList

@@ -201,76 +201,85 @@ void appendFromStream<SelectorType::AttributeExists>(QDataStream &stream, Union:
 
 /***** SelectorType::AttributeEquals *****/
 template<>
-UNION_EXPORT int SelectorPrivateModel<SelectorType::AttributeEquals, std::pair<Identifier, QVariant>>::weight() const
+UNION_EXPORT int SelectorPrivateModel<SelectorType::AttributeEquals, std::tuple<Identifier, QVariant>>::weight() const
 {
     return 10;
 }
 
 template<>
-UNION_EXPORT bool SelectorPrivateModel<SelectorType::AttributeEquals, std::pair<Identifier, QVariant>>::matches(Element *element) const
+UNION_EXPORT bool SelectorPrivateModel<SelectorType::AttributeEquals, std::tuple<Identifier, QVariant>>::matches(Element *element) const
 {
-    if (data.first.isEmpty() || data.second.isNull()) {
+    auto attribute = std::get<Identifier>(data);
+    auto value = std::get<QVariant>(data);
+
+    if (attribute.isEmpty() || value.isNull()) {
         return false;
     }
 
-    const auto value = element->attribute(data.first);
-    if (!value.isValid()) {
+    const auto elementValue = element->attribute(attribute);
+    if (!elementValue.isValid()) {
         return false;
     }
 
-    if (value.typeId() == QMetaType::QString) {
-        return value.toString().compare(data.second.toString(), Qt::CaseInsensitive) == 0;
+    if (elementValue.typeId() == QMetaType::QString) {
+        return elementValue.toString().compare(value.toString(), Qt::CaseInsensitive) == 0;
     } else {
-        return value == data.second;
+        return elementValue == value;
     }
 }
 
 template<>
-UNION_EXPORT QString SelectorPrivateModel<SelectorType::AttributeEquals, std::pair<Identifier, QVariant>>::toString() const
+UNION_EXPORT QString SelectorPrivateModel<SelectorType::AttributeEquals, std::tuple<Identifier, QVariant>>::toString() const
 {
-    return u"AttributeEquals(key=%1, value=%2)"_s.arg(data.first, data.second.toString());
+    return u"AttributeEquals(key=%1, value=%2)"_s.arg(std::get<Identifier>(data), std::get<QVariant>(data).toString());
 }
 
 template<>
 void appendFromStream<SelectorType::AttributeEquals>(QDataStream &stream, Union::SelectorList &destination)
 {
-    std::pair<Identifier, QVariant> data;
-    stream >> data;
-    destination.append(Selector::create<SelectorType::AttributeEquals>(data));
+    Identifier attribute;
+    QVariant value;
+    stream >> attribute >> value;
+    destination.append(Selector::create<SelectorType::AttributeEquals>(attribute, value));
 }
 
 /***** SelectorType::AttributeSubstringMatch *****/
 template<>
-UNION_EXPORT int SelectorPrivateModel<SelectorType::AttributeSubstringMatch, std::pair<Identifier, QString>>::weight() const
+UNION_EXPORT int SelectorPrivateModel<SelectorType::AttributeSubstringMatch, std::tuple<Identifier, QString>>::weight() const
 {
     return 10;
 }
 
 template<>
-UNION_EXPORT bool SelectorPrivateModel<SelectorType::AttributeSubstringMatch, std::pair<Identifier, QString>>::matches(Element *element) const
+UNION_EXPORT bool SelectorPrivateModel<SelectorType::AttributeSubstringMatch, std::tuple<Identifier, QString>>::matches(Element *element) const
 {
-    if (data.first.isEmpty() || data.second.isNull()) {
+    auto attribute = std::get<Identifier>(data);
+    auto subString = std::get<QString>(data);
+
+    if (attribute.isEmpty() || subString.isEmpty()) {
         return false;
     }
 
-    if (element->hasAttribute(data.first)) {
-        return element->attribute(data.first).toString().contains(data.second, Qt::CaseSensitivity::CaseInsensitive);
+    if (element->hasAttribute(attribute)) {
+        return element->attribute(attribute).toString().contains(subString, Qt::CaseSensitivity::CaseInsensitive);
     }
     return false;
 }
 
 template<>
-UNION_EXPORT QString SelectorPrivateModel<SelectorType::AttributeSubstringMatch, std::pair<Identifier, QString>>::toString() const
+UNION_EXPORT QString SelectorPrivateModel<SelectorType::AttributeSubstringMatch, std::tuple<Identifier, QString>>::toString() const
 {
-    return u"AttributeSubstringMatch(key=%1, value=%2)"_s.arg(data.first, data.second);
+    return u"AttributeSubstringMatch(key=%1, value=%2)"_s.arg(std::get<Identifier>(data), std::get<QString>(data));
 }
 
 template<>
 void appendFromStream<SelectorType::AttributeSubstringMatch>(QDataStream &stream, Union::SelectorList &destination)
 {
-    std::pair<Identifier, QString> data;
-    stream >> data;
-    destination.append(Selector::create<SelectorType::AttributeSubstringMatch>(data));
+    // std::tuple<Identifier, QString> data;
+    Identifier attribute;
+    QString subString;
+    stream >> attribute >> subString;
+    destination.append(Selector::create<SelectorType::AttributeSubstringMatch>(attribute, subString));
 }
 
 /***** SelectorType::AnyElement *****/
