@@ -27,7 +27,7 @@ public:
 
 private:
     SelectorList createSelectorList(const cssparser::Selector &selector);
-    Selector createSelector(const cssparser::SelectorPart &part);
+    Selector createSelector(const cssparser::SelectorPart &part, const Identifier &ns);
 
     void createProperties(StylePropertyGroup *output, std::span<const cssparser::Property> properties);
 

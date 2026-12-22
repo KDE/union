@@ -253,13 +253,37 @@ bool CssLoader::load(Style::Ptr style)
 Union::SelectorList CssLoader::createSelectorList(const cssparser::Selector &selector)
 {
     Union::SelectorList result;
-    std::ranges::transform(selector.parts(), std::back_inserter(result), [this](const auto &part) {
-        return createSelector(part);
-    });
+
+    const auto parts = selector.parts();
+    for (auto itr = parts.begin(); itr != parts.end(); ++itr) {
+        // Namespaces are parsed from CSS as a separate selector part but are
+        // arguments for the type and any selectors in Union. Handle them by
+        // providing the namespace as an extra argument to
+        Identifier ns;
+        if (itr->kind() == cssparser::SelectorPart::Kind::Namespace) {
+            auto namespaceValue = itr->namespaceValue();
+            switch (namespaceValue.value().type()) {
+            case cssparser::NamespaceValue::Type::None:
+                break;
+            case cssparser::NamespaceValue::Type::NoNamespace:
+                ns = Selector::NoNamespace;
+                break;
+            case cssparser::NamespaceValue::Type::Any:
+                ns = Selector::AnyNamespace;
+                break;
+            case cssparser::NamespaceValue::Type::Explicit:
+                ns = namespaceValue.value().name();
+                break;
+            }
+            result.append(createSelector((*++itr), ns));
+        } else {
+            result.append(createSelector(*itr, QString{}));
+        }
+    }
     return result;
 }
 
-Union::Selector CssLoader::createSelector(const cssparser::SelectorPart &part)
+Union::Selector CssLoader::createSelector(const cssparser::SelectorPart &part, const Identifier &ns)
 {
     switch (part.kind()) {
     case cssparser::SelectorPart::Kind::Unknown:
@@ -268,9 +292,9 @@ Union::Selector CssLoader::createSelector(const cssparser::SelectorPart &part)
         // Ignore
         break;
     case cssparser::SelectorPart::Kind::AnyElement:
-        return Union::Selector::create<Union::SelectorType::AnyElement>(Identifier{});
+        return Union::Selector::create<Union::SelectorType::AnyElement>(ns);
     case cssparser::SelectorPart::Kind::Type:
-        return Union::Selector::create<Union::SelectorType::Type>(Identifier{part.value().get<std::string>()}, Identifier{});
+        return Union::Selector::create<Union::SelectorType::Type>(Identifier{part.value().get<std::string>()}, ns);
     case cssparser::SelectorPart::Kind::Id:
         return Union::Selector::create<Union::SelectorType::Id>(Identifier{part.value().get<std::string>()});
     case cssparser::SelectorPart::Kind::PseudoClass: {
@@ -314,6 +338,8 @@ Union::Selector CssLoader::createSelector(const cssparser::SelectorPart &part)
         return Union::Selector::create<Union::SelectorType::ChildCombinator>();
     case cssparser::SelectorPart::Kind::PartCombinator:
         return Union::Selector::create<Union::SelectorType::SubElementCombinator>();
+    case cssparser::SelectorPart::Kind::Namespace:
+        break;
     }
 
     return Union::Selector::create();
