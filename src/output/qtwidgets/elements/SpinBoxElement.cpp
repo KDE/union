@@ -127,10 +127,10 @@ std::optional<QSizeF> SpinBoxElement::contentsSize(const QStyleOption *option, Q
     if (m_hasButtons) {
         auto topButton = subControlRect(option, QStyle::SC_SpinBoxUp).value_or(QRectF()).size();
         auto bottomButton = subControlRect(option, QStyle::SC_SpinBoxDown).value_or(QRectF()).size();
-        const auto buttonWidth = topButton.expandedTo(bottomButton).width();
+        const auto buttonWidth = std::max(topButton.width(), bottomButton.width());
         size.rwidth() += buttonWidth + propertyWrapper().spacing();
     }
-
+    size.rwidth() += propertyWrapper().padding().left() + propertyWrapper().padding().right() + propertyWrapper().averageBorderSize();
     return size;
 }
 
