@@ -16,6 +16,7 @@ using namespace Qt::StringLiterals;
 struct ElementProperties {
     QString type;
     QString id;
+    QString elementNamespace;
     Element::States states;
     QList<Identifier> hints;
     QHash<Identifier, QVariant> attributes;
@@ -31,6 +32,10 @@ ElementProperties jsonToElementProperties(const QJsonObject &json)
 
     if (json.contains(u"id")) {
         result.id = json.value(u"id").toString();
+    }
+
+    if (json.contains(u"namespace")) {
+        result.elementNamespace = json.value(u"namespace").toString();
     }
 
     if (json.contains(u"states")) {
@@ -77,6 +82,7 @@ ElementList structureFromJson(const QJsonArray &json)
         auto element = Element::create();
         element->setType(properties.type);
         element->setId(properties.id);
+        element->setElementNamespace(properties.elementNamespace);
         element->setStates(properties.states);
         element->setHints(properties.hints);
         element->setAttributes(properties.attributes);
@@ -218,17 +224,19 @@ private Q_SLOTS:
     {
         const auto list = SelectorList{
             Selector::create<SelectorType::Type>(Identifier{u"type"}, Identifier{}),
+            Selector::create<SelectorType::Type>(Identifier{u"type"}, Identifier{u"namespace"}),
             Selector::create<SelectorType::Id>(Identifier{u"id"}),
+            Selector::create<SelectorType::SubElement>(Identifier{u"subElement"}),
             Selector::create<SelectorType::ChildCombinator>(),
             Selector::create<SelectorType::State>(Element::State::Highlighted),
             Selector::create<SelectorType::Hint>(Identifier{u"hint"}),
             Selector::create<SelectorType::DescendantCombinator>(),
             Selector::create<SelectorType::AttributeExists>(Identifier{u"attribute"}),
-            Selector::create<SelectorType::ChildCombinator>(),
-            Selector::create<SelectorType::AnyElement>(),
             Selector::create<SelectorType::AttributeEquals>(Identifier{u"attribute"}, QVariant::fromValue(1.234)),
             Selector::create<SelectorType::AttributeSubstringMatch>(Identifier{u"other-attribute"}, u"val"_s),
+            Selector::create<SelectorType::SubElementCombinator>(),
             Selector::create<SelectorType::AnyElement>(Identifier{}),
+            Selector::create<SelectorType::AnyElement>(Identifier{u"namespace"}),
         };
 
         QByteArray data;
