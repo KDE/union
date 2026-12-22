@@ -112,6 +112,8 @@ public:
     bool isDirty() const;
     void markDirty();
 
+    void markLayoutDirty();
+
     virtual void update(const QStyleOption *option);
 
     using DrawVariant = std::variant<std::nullopt_t, QStyle::ControlElement, QStyle::ComplexControl, QStyle::PrimitiveElement>;

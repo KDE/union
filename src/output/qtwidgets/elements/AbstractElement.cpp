@@ -218,6 +218,11 @@ void AbstractElement::markDirty()
     m_changed = true;
 }
 
+void AbstractElement::markLayoutDirty()
+{
+    m_layoutDirty = true;
+}
+
 void AbstractElement::update(const QStyleOption *option)
 {
     if (option && !m_flags.testFlag(AbstractElementFlag::SubElement)) {
