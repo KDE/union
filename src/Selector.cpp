@@ -12,6 +12,26 @@
 using namespace Union;
 using namespace Qt::StringLiterals;
 
+const Identifier Selector::AnyNamespace = u"__union_any_namespace"_s;
+const Identifier Selector::NoNamespace = u"__union_no_namespace"_s;
+
+bool matchesNamespace(const Identifier &elementNS, const Identifier &selectorNS)
+{
+    if (selectorNS == Selector::AnyNamespace) {
+        return true;
+    }
+
+    if (selectorNS == Selector::NoNamespace) {
+        return elementNS.isEmpty();
+    }
+
+    if (elementNS.isEmpty() && selectorNS.isEmpty()) {
+        return true;
+    }
+
+    return elementNS == selectorNS;
+}
+
 namespace Union::detail
 {
 template<SelectorType type>
@@ -30,29 +50,43 @@ SelectorPrivateConcept::~SelectorPrivateConcept() = default;
 
 /***** SelectorType::Type *****/
 template<>
-UNION_EXPORT int SelectorPrivateModel<SelectorType::Type, Identifier>::weight() const
+UNION_EXPORT int SelectorPrivateModel<SelectorType::Type, std::tuple<Identifier, Identifier>>::weight() const
 {
     return 1;
 }
 
 template<>
-UNION_EXPORT bool SelectorPrivateModel<SelectorType::Type, Identifier>::matches(Element *element) const
+UNION_EXPORT bool SelectorPrivateModel<SelectorType::Type, std::tuple<Identifier, Identifier>>::matches(Element *element) const
 {
-    return element->type() == data;
+    auto type = std::get<0>(data);
+    auto ns = std::get<1>(data);
+
+    if (!matchesNamespace(element->elementNamespace(), ns)) {
+        return false;
+    }
+
+    return element->type() == type;
 }
 
 template<>
-UNION_EXPORT QString SelectorPrivateModel<SelectorType::Type, Identifier>::toString() const
+UNION_EXPORT QString SelectorPrivateModel<SelectorType::Type, std::tuple<Identifier, Identifier>>::toString() const
 {
-    return u"Type(%1)"_s.arg(data);
+    auto type = std::get<0>(data);
+    auto ns = std::get<1>(data);
+    if (ns.isEmpty()) {
+        return u"Type(%1)"_s.arg(type);
+    } else {
+        return u"Type(%1, namespace=%2)"_s.arg(type, ns);
+    }
 }
 
 template<>
 void appendFromStream<SelectorType::Type>(QDataStream &stream, Union::SelectorList &destination)
 {
     Identifier type;
-    stream >> type;
-    destination.append(Selector::create<SelectorType::Type>(type));
+    Identifier ns;
+    stream >> type >> ns;
+    destination.append(Selector::create<SelectorType::Type>(type, ns));
 }
 
 /***** SelectorType::SubElement *****/
@@ -284,21 +318,37 @@ void appendFromStream<SelectorType::AttributeSubstringMatch>(QDataStream &stream
 
 /***** SelectorType::AnyElement *****/
 template<>
-UNION_EXPORT int SelectorPrivateModel<SelectorType::AnyElement, Empty>::weight() const
+UNION_EXPORT int SelectorPrivateModel<SelectorType::AnyElement, Identifier>::weight() const
 {
     return 0;
 }
 
 template<>
-UNION_EXPORT bool SelectorPrivateModel<SelectorType::AnyElement, Empty>::matches([[maybe_unused]] Element *element) const
+UNION_EXPORT bool SelectorPrivateModel<SelectorType::AnyElement, Identifier>::matches([[maybe_unused]] Element *element) const
 {
+    if (!matchesNamespace(element->elementNamespace(), data)) {
+        return false;
+    }
+
     return bool(element);
 }
 
 template<>
-UNION_EXPORT QString SelectorPrivateModel<SelectorType::AnyElement, Empty>::toString() const
+UNION_EXPORT QString SelectorPrivateModel<SelectorType::AnyElement, Identifier>::toString() const
 {
-    return u"AnyElement"_s;
+    if (data.isEmpty()) {
+        return u"AnyElement"_s;
+    } else {
+        return u"AnyElement(namespace=%1)"_s.arg(data);
+    }
+}
+
+template<>
+void appendFromStream<SelectorType::AnyElement>(QDataStream &stream, Union::SelectorList &destination)
+{
+    Identifier data;
+    stream >> data;
+    destination.append(Selector::create<SelectorType::AnyElement>(data));
 }
 
 /***** SelectorType::ChildCombinator *****/

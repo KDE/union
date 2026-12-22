@@ -268,9 +268,9 @@ Union::Selector CssLoader::createSelector(const cssparser::SelectorPart &part)
         // Ignore
         break;
     case cssparser::SelectorPart::Kind::AnyElement:
-        return Union::Selector::create<Union::SelectorType::AnyElement>();
+        return Union::Selector::create<Union::SelectorType::AnyElement>(Identifier{});
     case cssparser::SelectorPart::Kind::Type:
-        return Union::Selector::create<Union::SelectorType::Type>(Identifier{part.value().get<std::string>()});
+        return Union::Selector::create<Union::SelectorType::Type>(Identifier{part.value().get<std::string>()}, Identifier{});
     case cssparser::SelectorPart::Kind::Id:
         return Union::Selector::create<Union::SelectorType::Id>(Identifier{part.value().get<std::string>()});
     case cssparser::SelectorPart::Kind::PseudoClass: {

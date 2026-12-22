@@ -40,7 +40,7 @@ Union::SelectorList jsonToSelectorList(const QJsonArray &json)
     Union::SelectorList result;
     for (const auto &entry : json) {
         if (entry[u"universal"].toBool()) {
-            result.append(Selector::create<SelectorType::AnyElement>());
+            result.append(Selector::create<SelectorType::AnyElement>(Identifier{}));
             continue;
         }
 
@@ -55,7 +55,7 @@ Union::SelectorList jsonToSelectorList(const QJsonArray &json)
         }
 
         if (auto type = entry[u"type"].toString(); !type.isEmpty()) {
-            result.append(Selector::create<SelectorType::Type>(Identifier{type}));
+            result.append(Selector::create<SelectorType::Type>(Identifier{type}, Identifier{}));
         }
 
         if (auto id = entry[u"id"].toString(); !id.isEmpty()) {

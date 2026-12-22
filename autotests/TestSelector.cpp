@@ -150,7 +150,7 @@ private Q_SLOTS:
         Selector emptySelector = Selector::create();
         QVERIFY2(!emptySelector.matches(emptyElement.get()), "Empty selector should not match an empty element");
 
-        emptySelector = Selector::create<SelectorType::Type>(Identifier{});
+        emptySelector = Selector::create<SelectorType::Type>(Identifier{}, Identifier{});
         QVERIFY2(!emptySelector.matches(emptyElement.get()), "Empty Type selector should not match an empty element");
 
         emptySelector = Selector::create<SelectorType::Id>(Identifier{});
@@ -207,7 +207,7 @@ private Q_SLOTS:
     void testDataStream()
     {
         const auto list = SelectorList{
-            Selector::create<SelectorType::Type>(Identifier{u"type"}),
+            Selector::create<SelectorType::Type>(Identifier{u"type"}, Identifier{}),
             Selector::create<SelectorType::Id>(Identifier{u"id"}),
             Selector::create<SelectorType::ChildCombinator>(),
             Selector::create<SelectorType::State>(Element::State::Highlighted),
@@ -218,6 +218,7 @@ private Q_SLOTS:
             Selector::create<SelectorType::AnyElement>(),
             Selector::create<SelectorType::AttributeEquals>(Identifier{u"attribute"}, QVariant::fromValue(1.234)),
             Selector::create<SelectorType::AttributeSubstringMatch>(Identifier{u"other-attribute"}, u"val"_s),
+            Selector::create<SelectorType::AnyElement>(Identifier{}),
         };
 
         QByteArray data;
@@ -244,7 +245,8 @@ private Q_SLOTS:
         QTest::addColumn<QJsonArray>("structure");
         QTest::addColumn<SelectorList>("selectors");
 
-        QTest::addRow("type") << QJsonArray{QJsonObject{{u"type"_s, u"type"_s}}} << SelectorList{Selector::create<SelectorType::Type>(Identifier{u"type"})};
+        QTest::addRow("type") << QJsonArray{QJsonObject{{u"type"_s, u"type"_s}}}
+                              << SelectorList{Selector::create<SelectorType::Type>(Identifier{u"type"}, Identifier{})};
         QTest::addRow("id") << QJsonArray{QJsonObject{{u"id"_s, u"id"_s}}} << SelectorList{Selector::create<SelectorType::Id>(Identifier{u"id"})};
         QTest::addRow("state") << QJsonArray{QJsonObject{{u"states"_s, u"hovered"_s}}}
                                << SelectorList{Selector::create<SelectorType::State>(Element::State::Hovered)};
@@ -271,7 +273,7 @@ private Q_SLOTS:
                                   };
         QTest::addRow("descendant") << structure
                                     << SelectorList{
-                                           Selector::create<SelectorType::Type>(Identifier{u"test"}),
+                                           Selector::create<SelectorType::Type>(Identifier{u"test"}, Identifier{}),
                                            Selector::create<SelectorType::DescendantCombinator>(),
                                            Selector::create<SelectorType::State>(Element::State::Hovered),
                                        };

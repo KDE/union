@@ -99,8 +99,7 @@ struct Empty {
 // These ensure that, depending on selector type, we require the right list of
 // arguments.
 template <SelectorType type, typename T> constexpr bool ArgumentTypesMatch = false;
-template <> inline constexpr bool ArgumentTypesMatch<SelectorType::AnyElement, Empty> = true;
-template <typename T> constexpr bool ArgumentTypesMatch<SelectorType::Type, T> = std::is_same_v<T, Identifier>;
+template <typename T> constexpr bool ArgumentTypesMatch<SelectorType::Type, T> = std::is_same_v<T, std::tuple<Identifier,  Identifier>>;
 template <typename T> constexpr bool ArgumentTypesMatch<SelectorType::SubElement, T> = std::is_same_v<T, Identifier>;
 template <typename T> constexpr bool ArgumentTypesMatch<SelectorType::Id, T> = std::is_same_v<T, Identifier>;
 template <typename T> constexpr bool ArgumentTypesMatch<SelectorType::State, T> = std::is_same_v<T, Element::State>;
@@ -108,6 +107,7 @@ template <typename T> constexpr bool ArgumentTypesMatch<SelectorType::Hint, T> =
 template <typename T> constexpr bool ArgumentTypesMatch<SelectorType::AttributeExists, T> = std::is_same_v<T, Identifier>;
 template <typename T> constexpr bool ArgumentTypesMatch<SelectorType::AttributeEquals, T> = std::is_same_v<T, std::tuple<Identifier, QVariant>>;
 template <typename T> constexpr bool ArgumentTypesMatch<SelectorType::AttributeSubstringMatch, T> = std::is_same_v<T, std::tuple<Identifier, QString>>;
+template <typename T> constexpr bool ArgumentTypesMatch<SelectorType::AnyElement, T> = std::is_same_v<T, Identifier>;
 template <> inline constexpr bool ArgumentTypesMatch<SelectorType::ChildCombinator, Empty> = true;
 template <> inline constexpr bool ArgumentTypesMatch<SelectorType::DescendantCombinator, Empty> = true;
 template <> inline constexpr bool ArgumentTypesMatch<SelectorType::SubElementCombinator, Empty> = true;
@@ -259,6 +259,9 @@ public:
         using DataType = std::tuple<std::decay_t<FirstType>, std::decay_t<OtherTypes>...>;
         return Selector(std::make_shared<detail::SelectorPrivateModel<type, DataType>>(std::make_tuple(first, other...)));
     }
+
+    static const Identifier AnyNamespace;
+    static const Identifier NoNamespace;
 
 private:
     Selector(const std::shared_ptr<const detail::SelectorPrivateConcept> &_d);
