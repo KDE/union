@@ -11,6 +11,7 @@ ecm_add_tests(
     TestColor.cpp
     TestStylePackage.cpp
     TestIdentifier.cpp
+    TestLayouter.cpp
     LINK_LIBRARIES Qt6::Test Union::Union
 )
 
