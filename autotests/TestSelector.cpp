@@ -92,6 +92,7 @@ struct TestData {
     SelectorList selectors;
     ElementList structure;
     bool matchExpected = true;
+    QString error;
 };
 
 QList<TestData> testDataFromJson()
@@ -102,7 +103,7 @@ QList<TestData> testDataFromJson()
     for (const auto &entry : std::filesystem::directory_iterator(data.toStdString())) {
         QFile file(entry.path());
         if (!file.open(QFile::ReadOnly)) {
-            return result;
+            continue;
         }
 
         QJsonParseError error;
@@ -110,8 +111,11 @@ QList<TestData> testDataFromJson()
         file.close();
 
         if (error.error != QJsonParseError::NoError) {
-            qWarning() << "JSON file" << entry.path().filename().string() << "failed to parse:" << qPrintable(error.errorString());
-            return result;
+            TestData testData;
+            testData.name = QString::fromStdString(entry.path().stem());
+            testData.error = u"JSON file "_s + QString::fromStdString(entry.path().filename().string()) + u" failed to parse: " + error.errorString();
+            result.append(testData);
+            continue;
         }
 
         ElementList structure = structureFromJson(json[u"structure"].toArray());
@@ -120,19 +124,23 @@ QList<TestData> testDataFromJson()
 
         const auto matching_keys = matching.keys();
         for (auto item : matching_keys) {
-            SelectorList selectors = jsonToSelectorList(matching.value(item).toArray());
-            QString name = QString::fromStdString(entry.path().stem()) + u"_matches_" + item;
-
-            result.emplace_back(name, selectors, structure, true);
+            TestData testData;
+            testData.selectors = jsonToSelectorList(matching.value(item).toArray());
+            testData.name = QString::fromStdString(entry.path().stem()) + u"_matches_" + item;
+            testData.structure = structure;
+            testData.matchExpected = true;
+            result.append(testData);
         }
 
         auto failing = json[u"failing_selectors"].toObject();
         const auto failing_keys = failing.keys();
         for (auto item : failing_keys) {
-            SelectorList selectors = jsonToSelectorList(failing.value(item).toArray());
-            QString name = QString::fromStdString(entry.path().stem()) + u"_no_match_" + item;
-
-            result.emplace_back(name, selectors, structure, false);
+            TestData testData;
+            testData.selectors = jsonToSelectorList(failing.value(item).toArray());
+            testData.name = QString::fromStdString(entry.path().stem()) + u"_no_match_" + item;
+            testData.structure = structure;
+            testData.matchExpected = false;
+            result.append(testData);
         }
     }
 
@@ -178,12 +186,11 @@ private Q_SLOTS:
         QTest::addColumn<ElementList>("structure");
         QTest::addColumn<SelectorList>("selectors");
         QTest::addColumn<bool>("expected");
+        QTest::addColumn<QString>("error");
 
         const auto data = testDataFromJson();
-        QVERIFY(!data.isEmpty());
-
         for (const auto &entry : data) {
-            QTest::addRow("%s", entry.name.toUtf8().data()) << entry.structure << entry.selectors << entry.matchExpected;
+            QTest::addRow("%s", entry.name.toUtf8().data()) << entry.structure << entry.selectors << entry.matchExpected << entry.error;
         }
     }
 
@@ -192,6 +199,9 @@ private Q_SLOTS:
         QFETCH(QList<Element::Ptr>, structure);
         QFETCH(SelectorList, selectors);
         QFETCH(bool, expected);
+        QFETCH(QString, error);
+
+        QVERIFY2(error.isEmpty(), error.toUtf8().data());
 
         if (selectors.matches(structure) != expected) {
             if (expected) {
