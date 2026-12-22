@@ -147,7 +147,7 @@ std::optional<QRectF> ButtonElement::subElementRect([[maybe_unused]] const QStyl
 std::optional<QSizeF>
 ButtonElement::contentsSize([[maybe_unused]] const QStyleOption *option, QSizeF contentsSizeFromStyle, QStyle::ContentsType contentsType) const
 {
-    if (contentsType != QStyle::CT_PushButton) {
+    if (contentsType != QStyle::CT_PushButton && contentsType != QStyle::CT_ToolButton) {
         return std::nullopt;
     }
 
