@@ -115,11 +115,11 @@ T.ComboBox {
 
         Union.Element.subElement: "Icon"
 
-        implicitWidth: Union.Style.properties.icon.width ?? 0
-        implicitHeight: Union.Style.properties.icon.height ?? 0
+        implicitWidth: Union.Style.properties.layout.width ?? 0
+        implicitHeight: Union.Style.properties.layout.height ?? 0
         name: control.Union.StyleHints.iconName
         source: control.Union.StyleHints.iconSource
-        color: Union.Style.properties.icon.color
+        color: Union.Style.properties.display.color
 
         visible: (name || source.toString()) && (Union.Style.properties.display.visible ?? true)
         opacity: Union.Style.properties.display.opacity ?? 1.0
