@@ -27,6 +27,12 @@ void TextSubElement::setText(const QString &text)
 
     m_text = text;
     markDirty();
+    // TODO: fix the change guard so that the layout can be switched
+    // without updating all properties
+    if (parentElement()) {
+        parentElement()->markDirty();
+        parentElement()->markLayoutDirty();
+    }
 }
 
 void TextSubElement::update(const QStyleOption *option)

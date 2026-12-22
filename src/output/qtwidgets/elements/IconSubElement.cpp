@@ -29,6 +29,9 @@ void IconSubElement::setIcon(const QIcon &icon)
 
     m_icon = icon;
     markDirty();
+    if (parentElement()) {
+        parentElement()->markLayoutDirty();
+    }
 }
 
 QSize IconSubElement::size() const
@@ -44,8 +47,13 @@ void IconSubElement::setSize(QSize size)
     }
 
     m_size = scaledSize;
-
     markDirty();
+    // TODO: fix the change guard so that the layout can be switched
+    // without updating all properties
+    if (parentElement()) {
+        parentElement()->markDirty();
+        parentElement()->markLayoutDirty();
+    }
 }
 
 void IconSubElement::update(const QStyleOption *option)
