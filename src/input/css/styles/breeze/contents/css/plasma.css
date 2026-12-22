@@ -1,0 +1,11 @@
+@namespace plasma "org.kde.plasma";
+
+plasma|* {
+    tabbar {
+        background: none;
+    }
+
+    page {
+        background: none;
+    }
+}
