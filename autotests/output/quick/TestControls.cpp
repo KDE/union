@@ -234,6 +234,18 @@ private Q_SLOTS:
         }
         delete instance;
     }
+
+    void testPageIndicator()
+    {
+        QTest::failOnWarning(QRegularExpression(u"Cannot set property on internal context"_s));
+
+        QQmlComponent component(&m_engine);
+        component.setData(QByteArrayLiteral("import org.kde.union\nPageIndicator { count: 3 }\n"), QUrl{});
+        QVERIFY2(!component.isError(), qPrintable(component.errorString()));
+
+        std::unique_ptr<QObject> instance{component.create(m_engine.rootContext())};
+        QVERIFY2(instance, qPrintable(component.errorString()));
+    }
 };
 
 QTEST_MAIN(TestControls)

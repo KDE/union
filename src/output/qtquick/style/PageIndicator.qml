@@ -2,7 +2,10 @@
 // SPDX-FileCopyrightText: 2017 The Qt Company Ltd.
 // SPDX-FileCopyrightText: 2025 Akseli Lahtinen <akselmo@akselmo.dev>
 
-pragma ComponentBehavior: Bound
+// Cannot use `pragma ComponentBehavior: Bound` here because QQuickPageIndicator
+// injects the `pressed` context property onto each delegate's QQmlContext, which
+// fails on internal bound contexts.
+// Workaround for QTBUG-138212
 
 import QtQuick
 import QtQuick.Templates as T
@@ -40,7 +43,9 @@ T.PageIndicator {
         required property int index
         Union.Element.subElement: "Delegate"
         Union.Element.states {
+            // qmllint disable unqualified
             highlighted: delegate.index === control.currentIndex
+            // qmllint enable unqualified
         }
     }
 
