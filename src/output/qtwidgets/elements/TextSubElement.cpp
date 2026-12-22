@@ -71,13 +71,18 @@ bool TextSubElement::draw(const QStyleOption *option, QPainter *painter, [[maybe
     // Ensure we always make room to draw the text
     auto r = rect();
     if (option) {
-        const auto textSize = option->fontMetrics.size(textFlags, text);
+        const auto textWidth = option->fontMetrics.boundingRect(text).width();
+        const auto textHeight = option->fontMetrics.size(textFlags, text).height();
+
         const auto elide = safePropertyLookup(properties(), TextElide::None, &StylePropertyGroup::text, &TextPropertyGroup::elide);
         const auto hasMnemonic = isFlagSet(AbstractElementFlag::DrawMnemonics) ? Qt::TextShowMnemonic : 0;
-        if (textSize.height() > rect().height()) {
-            r = centerRect(rect(), rect().width(), textSize.height());
+        if (textHeight > rect().height()) {
+            r = centerRect(rect(), rect().width(), textHeight);
         }
-        text = option->fontMetrics.elidedText(text, toQtElideMode(elide), r.width(), hasMnemonic);
+
+        if (textWidth > r.width()) {
+            text = option->fontMetrics.elidedText(text, toQtElideMode(elide), r.width(), hasMnemonic);
+        }
     }
 
     auto color =
