@@ -1,0 +1,48 @@
+{
+    "structure": [
+        {
+            "id": "id"
+        },
+        {
+            "type": "Type",
+            "namespace": "test"
+        }
+    ],
+    "matching_selectors": {
+        "exact": [
+            { "id": "id" },
+            { "descendant": true },
+            {
+                "type": "Type",
+                "namespace": "test"
+            }
+        ],
+        "skip_first": [
+            {
+                "type": "Type",
+                "namespace": "test"
+            }
+        ],
+        "any_with_namespace": [
+            {
+                "universal": true,
+                "namespace": "test"
+            }
+        ]
+    },
+    "failing_selectors": {
+        "wrong_namespace": [
+            {
+                "type": "type" ,
+                "namespace": "other"
+            }
+        ],
+        "no_namespace": [
+            { "type": "type" }
+        ],
+        "any_no_namespace": [
+            { "universal": true }
+        ]
+    }
+}
+
