@@ -160,7 +160,7 @@ bool ToolButtonElement::draw([[maybe_unused]] const QStyleOption *option, QPaint
 std::optional<QSizeF>
 ToolButtonElement::contentsSize([[maybe_unused]] const QStyleOption *option, QSizeF contentsSizeFromStyle, QStyle::ContentsType contentsType) const
 {
-    if (contentsType != QStyle::CT_ToolButton) {
+    if (contentsType != QStyle::CT_ToolButton && contentsType != QStyle::CT_PushButton) {
         return std::nullopt;
     }
 
