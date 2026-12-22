@@ -97,6 +97,7 @@ public:
         Hints = 1 << 3,
         Attributes = 1 << 4,
         SubElement = 1 << 5,
+        Namespace = 1 << 6,
     };
     Q_DECLARE_FLAGS(Changes, Change)
     Q_FLAG(Changes)
@@ -150,6 +151,16 @@ public:
     Identifier id() const;
     void setId(const Identifier &newId);
     Q_SIGNAL void idChanged();
+
+    /*!
+     * \property Union::Element::elementNamespace
+     *
+     * A unique string used to identify a group of elements.
+     */
+    Q_PROPERTY(Identifier elementNamespace READ elementNamespace WRITE setElementNamespace NOTIFY elementNamespaceChanged)
+    Identifier elementNamespace() const;
+    void setElementNamespace(const Identifier &newElementNamespace);
+    Q_SIGNAL void elementNamespaceChanged();
 
     /*!
      * \property Union::Element::states

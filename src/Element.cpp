@@ -24,6 +24,7 @@ public:
     Identifier type;
     Identifier subElement;
     Identifier id;
+    Identifier elementNamespace;
     Element::States states;
     IdentifierList hints;
     IdentifierVariantHash attributes;
@@ -91,6 +92,24 @@ void Element::setId(const Identifier &newId)
     sendChangeEvent(Change::Id);
 
     Q_EMIT idChanged();
+    Q_EMIT updated();
+}
+
+Identifier Element::elementNamespace() const
+{
+    return d->elementNamespace;
+}
+
+void Element::setElementNamespace(const Identifier &newElementNamespace)
+{
+    if (newElementNamespace == d->elementNamespace) {
+        return;
+    }
+
+    d->elementNamespace = newElementNamespace;
+
+    sendChangeEvent(Change::Namespace);
+    Q_EMIT elementNamespaceChanged();
     Q_EMIT updated();
 }
 
@@ -233,6 +252,10 @@ QString Element::toString() const
 
     if (!d->id.isEmpty()) {
         properties << u"id: "_s + QString{d->id};
+    }
+
+    if (!d->elementNamespace.isEmpty()) {
+        properties << u"namespace: "_s + QString{d->elementNamespace};
     }
 
     if (d->states != 0) {
