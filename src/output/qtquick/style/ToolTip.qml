@@ -10,6 +10,11 @@ import org.kde.union.impl as Union
 T.ToolTip {
     id: control
 
+    // Do not use this property. This is here to make it possible to use Union
+    // as a drop-in replacement for Plasma's PlasmaComponents3 without a whole
+    // bunch of things breaking. It does nothing.
+    property int textFormat
+
     Union.Element.type: "ToolTip"
     Union.Element.states {
         activeFocus: control.activeFocus
