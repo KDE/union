@@ -360,6 +360,16 @@ void QuickElement::setElementId(const QString &newId)
     m_element->setId(newId);
 }
 
+QString QuickElement::elementNamespace() const
+{
+    return m_element->elementNamespace();
+}
+
+void QuickElement::setElementNamespace(const QString &newNamespace)
+{
+    m_element->setElementNamespace(newNamespace);
+}
+
 QQmlListProperty<ElementHint> QuickElement::hints()
 {
     using HintFunctions = ListFunctions<ElementHint, &QuickElement::m_hints, &QuickElement::hintsChanged>;

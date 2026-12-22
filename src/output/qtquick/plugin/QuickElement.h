@@ -378,6 +378,16 @@ public:
     Q_SIGNAL void elementIdChanged();
 
     /*!
+     * \qmlattachedproperty string Element::elementNamespace
+     *
+     * The namespace of the element, which is used for grouping related elements.
+     */
+    Q_PROPERTY(QString elementNamespace READ elementNamespace WRITE setElementNamespace NOTIFY elementNamespaceChanged)
+    QString elementNamespace() const;
+    void setElementNamespace(const QString &newElementNamespace);
+    Q_SIGNAL void elementNamespaceChanged();
+
+    /*!
      * \qmlattachedproperty StatesGroup Element::states
      *
      * Grouped property to set the states of the element.
