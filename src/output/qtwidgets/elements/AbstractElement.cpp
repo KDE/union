@@ -130,11 +130,20 @@ AbstractElement::Ptr Union::Widgets::AbstractElement::parentElement() const
 {
     if (auto parent = m_parentElement.lock()) {
         return parent;
-    } else if (widget() && widget()->parentWidget()) {
-        return style()->element(widget()->parentWidget(), nullptr);
-    } else {
-        return nullptr;
+    } else if (widget()) {
+        auto parentWidget = widget()->parentWidget();
+        auto parentElement = style()->element(parentWidget, nullptr);
+        while (parentWidget && !parentElement) {
+            parentWidget = parentWidget->parentWidget();
+            parentElement = style()->element(parentWidget, nullptr);
+        }
+
+        if (parentElement) {
+            return parentElement;
+        }
     }
+
+    return nullptr;
 }
 
 QList<AbstractElement::Ptr> AbstractElement::childElements() const
