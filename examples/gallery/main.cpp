@@ -5,9 +5,13 @@
 #include <QCommandLineParser>
 #include <QQmlApplicationEngine>
 
+using namespace Qt::StringLiterals;
+
 int main(int argc, char **argv)
 {
     QApplication app(argc, argv);
+    app.setOrganizationDomain(u"org.kde.union"_s);
+    app.setApplicationName(u"gallery"_s);
 
     QQmlApplicationEngine engine;
     engine.loadFromModule("org.kde.union.gallery", "Main");

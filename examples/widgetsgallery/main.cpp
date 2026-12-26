@@ -6,9 +6,13 @@
 
 #include "mainwindow.h"
 
+using namespace Qt::StringLiterals;
+
 int main(int argc, char *argv[])
 {
     QApplication a(argc, argv);
+    a.setOrganizationDomain(u"org.kde.union"_s);
+    a.setApplicationName(u"widgets-gallery"_s);
     MainWindow mainWindow;
     mainWindow.show();
     return a.exec();
