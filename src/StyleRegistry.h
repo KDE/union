@@ -78,6 +78,11 @@ public:
      */
     static std::shared_ptr<StyleRegistry> instance();
 
+    /*!
+     * Returns a unique identifier for the current application.
+     */
+    static QString applicationId();
+
 private:
     static void cleanup();
 

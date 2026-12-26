@@ -251,4 +251,19 @@ std::shared_ptr<StyleRegistry> StyleRegistry::instance()
     return inst;
 }
 
+QString Union::StyleRegistry::applicationId()
+{
+    auto applicationId = QCoreApplication::applicationName();
+    if (!QCoreApplication::organizationDomain().isEmpty()) {
+        applicationId = u"%1.%2"_s.arg(QCoreApplication::organizationDomain(), applicationId);
+    }
+    // KAboutData sets the application ID as "desktopFileName" custom property on
+    // the application instance, prefer using that if it is set.
+    if (auto id = QCoreApplication::instance()->property("desktopFileName").toString(); !id.isEmpty()) {
+        applicationId = id;
+    }
+
+    return applicationId;
+}
+
 #include "StyleRegistry.moc"
