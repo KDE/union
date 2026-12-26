@@ -5,6 +5,8 @@
 
 #include <QQuickRenderControl>
 
+#include <StyleRegistry.h>
+
 #include "QuickElement.h"
 
 using namespace Union::Quick;
@@ -89,6 +91,9 @@ void WindowHandler::addWindow(QQuickWindow *window)
         created = true;
         element = qobject_cast<QuickElement *>(qmlAttachedPropertiesObject<QuickElement>(window));
     }
+    // Windows are basically the root elements of our applications. Ensure we
+    // set the right namespace on them for application specific styling to work.
+    element->setElementNamespace(StyleRegistry::applicationId());
 
     data.inactiveHint = new WindowInactiveHint(data.renderWindow, element);
     QQmlListReference(element, "hints").append(data.inactiveHint);

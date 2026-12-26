@@ -33,7 +33,7 @@
     --complementary-inactive-border-color: custom-color("kcolorscheme", "inactive", "header", "decoration", "frame");
 }
 
-applicationwindow
+*|applicationwindow
 {
     background-color: var(--window-active-background-color);
     color: var(--window-active-text-color);

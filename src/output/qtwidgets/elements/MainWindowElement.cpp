@@ -8,6 +8,8 @@
 #include <QMainWindow>
 #include <QToolBar>
 
+#include <StyleRegistry.h>
+
 using namespace Qt::StringLiterals;
 using namespace Union::Widgets;
 
@@ -28,6 +30,8 @@ void MainWindowElement::update(const QStyleOption *option)
 {
     auto e = ensureElement();
     e->setType(ElementNames::ApplicationWindow);
+
+    e->setElementNamespace(StyleRegistry::applicationId());
 
     if (auto mw = qobject_cast<QMainWindow *>(widget())) {
         e->setHint(u"inactive"_s, !mw->isActiveWindow());
