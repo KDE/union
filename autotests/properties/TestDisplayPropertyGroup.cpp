@@ -45,7 +45,7 @@ private Q_SLOTS:
         QVERIFY(!property->hasAnyValue());
 
         {
-            bool value;
+            bool value = false;
             property->setVisible(value);
             QVERIFY(property->hasAnyValue());
             property->setVisible(std::nullopt);

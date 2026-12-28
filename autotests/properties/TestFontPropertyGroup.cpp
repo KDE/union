@@ -92,7 +92,7 @@ private Q_SLOTS:
             QVERIFY(!property->hasAnyValue());
         }
         {
-            QFont::Capitalization value;
+            QFont::Capitalization value = QFont::SmallCaps;
             property->setCapitalization(value);
             QVERIFY(property->hasAnyValue());
             property->setCapitalization(std::nullopt);
