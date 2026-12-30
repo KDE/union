@@ -248,15 +248,12 @@ void AbstractElement::update(const QStyleOption *option)
             child->update(option);
         }
 
-        if (!propertiesChanged) {
-            if (m_layoutDirty) {
-                doLayout();
-            }
+        if (!propertiesChanged && !m_layoutDirty) {
             m_changed = false;
             return;
         }
 
-        if (m_widget) {
+        if (propertiesChanged && m_widget) {
             const auto children = m_widget->children();
             for (const auto &child : children) {
                 if (auto element = style()->element(qobject_cast<QWidget *>(child), nullptr)) {
@@ -271,7 +268,9 @@ void AbstractElement::update(const QStyleOption *option)
             auto effect = qobject_cast<UnionGraphicsEffect *>(m_widget->graphicsEffect());
             if (effect) {
                 effect->setDrawRect(m_rect);
-                effect->setProperties(m_elementProperties.properties());
+                if (propertiesChanged) {
+                    effect->setProperties(m_elementProperties.properties());
+                }
             }
         }
 
