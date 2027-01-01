@@ -19,5 +19,6 @@ Options:
   cmake-options: "-DBUILD_OUTPUT_QTWIDGETS=ON"
   run-qmllint: true
   enable-lsan: true
+  enable-ubsan: true
   json-validate-ignore:
   - autotests/TestStylePackageData/EmptyMetaDataStyle/metadata.json
